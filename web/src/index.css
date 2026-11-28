@@ -11,6 +11,9 @@ FORM: brief-pinned (brand tile + heliopt.com finish); no seed.
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
+/* plain :hover like the old CSS, so a tap on touch screens still shows hover states (v4 gates hover: behind @media (hover: hover)) */
+@custom-variant hover (&:hover);
+
 /* static: index.css itself reads these through var(), so emit every token, used by a utility or not */
 @theme static {
   --color-ground: #07111d;
