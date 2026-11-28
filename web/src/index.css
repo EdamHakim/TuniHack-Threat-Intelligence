@@ -90,6 +90,12 @@ FORM: brief-pinned (brand tile + heliopt.com finish); no seed.
   & > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, rgb(52 209 191 / 0.55), var(--color-teal)); }
 }
 
+/* the map box, shared by the lazy map and its loading placeholder in App */
+@utility map {
+  position: relative; height: min(64vh, 640px); min-height: 360px; overflow: hidden;
+  & canvas { display: block; }
+}
+
 @layer components {
 
 /* ---------- radar backdrop ---------- */
@@ -186,37 +192,6 @@ select option:checked { background: var(--teal-soft); color: var(--teal); }
 .toggle input:checked + span { color: var(--ice); }
 @keyframes banner-in { from { opacity: 0; translate: 0 -6px; } }
 @keyframes pulse { to { box-shadow: 0 0 0 10px rgb(255 107 107 / 0); } }
-
-/* ---------- burst strip (F11) ---------- */
-.trends { display: flex; align-items: center; gap: 10px; margin-top: 4px; min-width: 0; }
-.trends ul { list-style: none; margin: 0; padding: 0 0 2px; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.trends li.trends__more { border: 0; background: none; padding: 3px 4px; }
-.trends li { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgb(245 184 74 / 0.3); background: rgb(245 184 74 / 0.06); white-space: nowrap; font-size: 12.5px; }
-.trends li.is-ai { border-color: rgb(52 209 191 / 0.4); background: rgb(52 209 191 / 0.07); }
-.trends__stat { color: var(--amber); font-size: 12px; }
-.is-ai .trends__stat { color: var(--teal); }
-
-/* ---------- live threat map (F9) ---------- */
-.map { position: relative; height: min(64vh, 640px); min-height: 360px; overflow: hidden; }
-.map--loading { padding: 16px; }
-.map--loading .skeleton { height: 100%; }
-.map canvas { display: block; }
-.map__legend { position: absolute; left: 14px; bottom: 12px; list-style: none; margin: 0; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 4px 14px; border-radius: 14px; background: rgb(7 17 29 / 0.7); backdrop-filter: blur(8px); pointer-events: none; }
-.map__legend li { display: inline-flex; align-items: center; gap: 6px; }
-.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-.dot--ring { border: 1.5px solid var(--ice); background: var(--ground); }
-
-/* ---------- what-if profile edit (F12) ---------- */
-.whatif { margin-top: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: rgb(240 244 248 / 0.02); }
-.whatif__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.whatif__head p { margin: 0; color: var(--ice-2); }
-.whatif__grid { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 6px; }
-.whatif__fam { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 34px; padding: 2px 4px 2px 10px; border-radius: 10px; border: 1px solid transparent; font-size: 12.5px; color: var(--ice-2); }
-.whatif__fam.is-on { border-color: rgb(52 209 191 / 0.4); background: var(--teal-soft); color: var(--ice); }
-.whatif__fam label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
-.whatif__fam input { accent-color: var(--teal); }
-.whatif__fam select { font-size: 11.5px; max-width: 104px; flex: none; }
-.whatif__fam span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- pixel watchman (F14) ---------- */
 .mascot { position: fixed; left: 16px; right: 16px; bottom: 8px; height: 0; z-index: 40; pointer-events: none; }

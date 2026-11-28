@@ -377,9 +377,9 @@ export default function App() {
             graph === 'error' ? (
               <p className={STATE} role="alert">{t('map.error')}</p>
             ) : graph === 'loading' ? (
-              <div className="map map--loading"><span className="skeleton skeleton--block" /></div>
+              <div className="map p-4"><span className="skeleton skeleton--block h-full" /></div>
             ) : (
-              <Suspense fallback={<div className="map map--loading"><span className="skeleton skeleton--block" /></div>}>
+              <Suspense fallback={<div className="map p-4"><span className="skeleton skeleton--block h-full" /></div>}>
                 <ThreatMap key={profileId} graph={graph} rows={allRows} selected={selected} onSelect={(id) => select(id, true)} />
               </Suspense>
             )
