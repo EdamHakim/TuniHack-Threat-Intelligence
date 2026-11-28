@@ -20,12 +20,15 @@ def detect_alarms(series: DailySeries, as_of: date, cfg: Trends) -> TrendAlarm |
     cusum = 0.0
     run_start: date | None = None
     today_count = 0
-    today_ewma = cfg.ewma_floor
+    today_baseline = cfg.ewma_floor
 
     for d in days:
         count = float(series.counts.get(d, 0))
-        ewma = count if ewma is None else cfg.alpha * count + (1.0 - cfg.alpha) * ewma
-        residual = count - ewma
+        # residual against the baseline *before* today: updating the EWMA with today's count
+        # first would let a spike absorb a share (alpha) of itself
+        baseline = count if ewma is None else ewma
+        residual = count - baseline
+        ewma = cfg.alpha * count + (1.0 - cfg.alpha) * baseline
         cusum = max(0.0, cusum + residual - cfg.drift)
         if cusum > 0 and run_start is None:
             run_start = d
@@ -33,12 +36,12 @@ def detect_alarms(series: DailySeries, as_of: date, cfg: Trends) -> TrendAlarm |
             run_start = None
         if d == as_of:
             today_count = int(count)
-            today_ewma = ewma
+            today_baseline = baseline
 
     if cusum < cfg.threshold or today_count < cfg.min_count or run_start is None:
         return None
 
-    ratio = today_count / max(today_ewma, cfg.ewma_floor)
+    ratio = today_count / max(today_baseline, cfg.ewma_floor)
     return TrendAlarm(
         key=series.key,
         kind=series.kind,

@@ -57,4 +57,4 @@ def build_store(tmp_path: Path) -> Store:
 
 def build_ranker(store: Store) -> Ranker:
     s = get_settings()
-    return make_ranker(store, s.rank, s.pool_days)
+    return make_ranker(store, s.rank, s.pool_days, s.trends)

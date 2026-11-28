@@ -1,13 +1,19 @@
 """Build daily family and CWE birth series from the point-in-time store (F7)."""
 
+from __future__ import annotations
+
 from collections import defaultdict
 from collections.abc import Sequence
 from datetime import date, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from tunihack_ti.rank.families import FamilyMatcher
 from tunihack_ti.store import Store
 from tunihack_ti.trends.schema import DailySeries
+
+if TYPE_CHECKING:
+    # type only: importing tunihack_ti.rank here makes `import tunihack_ti.trends` circular
+    # (rank.ranking imports trends back)
+    from tunihack_ti.rank.families import FamilyMatcher
 
 
 def build_series(
