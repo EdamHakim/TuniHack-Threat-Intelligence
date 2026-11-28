@@ -126,5 +126,6 @@
   "mascot.missed": "I missed {cve}. It never reached the top 20 before CISA confirmed it on {date}.",
   "mascot.burst": "Look: {key} is getting about ×{stat} more new items than usual. A trend to watch.",
   "mascot.quiet": "Quiet day. Nothing new in the top 20, so I'm resting one eye.",
-  "mascot.top": "Top threat to watch today: {title}."
+  "mascot.top": "Top threat to watch today: {title}.",
+  "trends.more": "+{n} more"
 }

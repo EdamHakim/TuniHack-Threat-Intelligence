@@ -150,7 +150,7 @@ def update(
     ran_at = datetime.now(UTC)
     job.config.raw_dir.mkdir(parents=True, exist_ok=True)
     with ExitStack() as stack:
-        store = stack.enter_context(Store.from_snapshot(job.snapshot_dir))
+        store = stack.enter_context(Store.from_snapshot(job.snapshot_dir, writable=True))
         http = client or stack.enter_context(make_client())
         raw = Path(stack.enter_context(TemporaryDirectory(dir=job.config.raw_dir)))
         ctx = StepContext(store, http, job.config, raw, job.end, job.pool_days)

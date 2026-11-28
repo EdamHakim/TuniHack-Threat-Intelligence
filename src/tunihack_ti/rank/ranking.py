@@ -177,7 +177,7 @@ class Ranker:
                     id=f"asset:{a.family}", kind="asset", label=a.family, score=None
                 )
         stories: list[tuple[str, str, float | None, list[str]]] = [
-            (r.cve_id, r.title, r.score, [m.family for m in self._families(r.cve_id, as_of, names)])
+            (r.cve_id, r.title, r.score, [m.family for m in r.matches])  # matched while ranking
             for r in top
         ]
         for c in confirmed:
@@ -313,10 +313,17 @@ class Ranker:
 
 
 def record_title(row: dict[str, Any]) -> str:
-    """ "Vendor Product" from the CNA record, or "" when it names neither."""
+    """ "Vendor Product" from the CNA record, or "" when it names neither.
+
+    "+N" says how many more products the record lists, so a multi-product record
+    (Windows lists a dozen) is not read as only its first one.
+    """
+    products = row["products"] or []
+    more = len(set(products)) - 1
     parts = [
         row["vendors"][0] if row["vendors"] else "",
-        row["products"][0] if row["products"] else "",
+        products[0] if products else "",
+        f"+{more}" if more > 0 else "",
     ]
     return " ".join(p for p in parts if p)
 

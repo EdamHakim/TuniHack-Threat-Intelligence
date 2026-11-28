@@ -36,23 +36,32 @@ class FamilyMatcher:
         self._families = families
         self._max_edits = fuzzy_max_edits
         self._min_len = fuzzy_min_len
+        # shortcut: unbounded, one entry per distinct vendor/product list (~ snapshot CVE count)
+        self._cache: dict[tuple[tuple[str, ...], tuple[str, ...]], dict[str, Match]] = {}
 
     def match(
         self, vendors: Sequence[str], products: Sequence[str], wanted: Iterable[str]
     ) -> list[Match]:
         """The `wanted` families this CVE matches; a name without an alias matches nothing."""
-        vs = [v.lower() for v in vendors]
-        ps = [p.lower() for p in products]
-        matches: list[Match] = []
-        for name in wanted:
-            family = self._families.get(name)
-            if family is None:
-                continue
-            if any(self._holds(r, vs, ps) for r in family.core):
-                matches.append(Match(family=name, plugin=False))
-            elif any(self._holds(r, vs, ps) for r in family.plugin):
-                matches.append(Match(family=name, plugin=True))
-        return matches
+        found = self._all(tuple(vendors), tuple(products))
+        return [found[n] for n in wanted if n in found]
+
+    def _all(self, vendors: tuple[str, ...], products: tuple[str, ...]) -> dict[str, Match]:
+        # memoised on the record strings alone: every pool day and the trend series re-match the
+        # same CVEs, and a result depends on nothing else, so no as_of can leak through it
+        key = (vendors, products)
+        found = self._cache.get(key)
+        if found is None:
+            vs = [v.lower() for v in vendors]
+            ps = [p.lower() for p in products]
+            found = {}
+            for name, family in self._families.items():
+                if any(self._holds(r, vs, ps) for r in family.core):
+                    found[name] = Match(family=name, plugin=False)
+                elif any(self._holds(r, vs, ps) for r in family.plugin):
+                    found[name] = Match(family=name, plugin=True)
+            self._cache[key] = found
+        return found
 
     def _holds(self, rule: Rule, vendors: list[str], products: list[str]) -> bool:
         # vendor and product lists are not paired in the CNA record: any vendor × any product

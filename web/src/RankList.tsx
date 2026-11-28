@@ -1,6 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import type { StorySummary } from './api'
-import { num } from './format'
+import { num, score } from './format'
 import { useT } from './i18n'
 
 type Props = {
@@ -23,6 +23,8 @@ export default function RankList({ rows, selected, onSelect, muted, later, label
   useEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
   }, [selected])
+
+  const top = Math.max(...rows.map((r) => r.score.score), 1e-9) // meters are relative to the list's top score
 
   const onKey = (e: KeyboardEvent) => {
     const i = rows.findIndex((r) => r.id === selected)
@@ -69,9 +71,9 @@ export default function RankList({ rows, selected, onSelect, muted, later, label
             </div>
           </div>
           <div className="row__score" aria-label={`${t('score.score')} ${num(r.score.score)}`}>
-            <span className="mono">{r.score.score.toFixed(2)}</span>
+            <span className="mono">{score(r.score.score)}</span>
             <span className="meter" aria-hidden="true">
-              <span style={{ width: `${Math.min(1, r.score.score) * 100}%` }} />
+              <span style={{ width: `${(r.score.score / top) * 100}%` }} />
             </span>
           </div>
         </li>

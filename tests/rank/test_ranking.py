@@ -7,7 +7,7 @@ from rank_world import A, B, C, D, N, P, U, build_ranker
 
 from tunihack_ti.correlate import StoryNotFoundError, build_story
 from tunihack_ti.profiles import Asset, Profile, load_profiles
-from tunihack_ti.rank.ranking import Ranker
+from tunihack_ti.rank.ranking import Ranker, record_title
 
 K = 20
 
@@ -133,3 +133,9 @@ def test_graph_keeps_recent_confirmations_and_never_looks_ahead(store, sme):
     assert any(n.label.startswith("kev:") for n in g.nodes)
     before = ranker.graph(D - timedelta(days=1), K, sme)
     assert not any(n.label.startswith("kev:") for n in before.nodes)
+
+
+def test_title_counts_the_products_it_leaves_out():
+    row = {"vendors": ["Microsoft"], "products": ["Windows 10", "Server 2019", "Windows 10"]}
+    assert record_title(row) == "Microsoft Windows 10 +1"
+    assert record_title({"vendors": [], "products": None}) == ""

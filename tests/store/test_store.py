@@ -151,6 +151,13 @@ def test_snapshot_round_trip(store, tmp_path):
             assert copy.as_of(table, D) == store.as_of(table, D)
 
 
+def test_writable_snapshot_keeps_keys_for_update_mode(store, tmp_path):
+    store.export_snapshot(tmp_path / "snap")
+    with Store.from_snapshot(tmp_path / "snap", writable=True) as copy:
+        # INSERT OR REPLACE needs the primary key: re-loading a known day adds nothing
+        assert copy.put_epss(epss_file(tmp_path, date(2025, 3, 9), EPSS_ROWS), 30) == 0
+
+
 def test_unknown_table_rejected(store):
     with pytest.raises(ValueError):
         store.as_of("cve; DROP TABLE cve", D)  # pyright: ignore[reportArgumentType]

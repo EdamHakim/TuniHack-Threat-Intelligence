@@ -126,5 +126,6 @@
   "mascot.missed": "J'ai raté {cve}. Elle n'est jamais entrée dans le top 20 avant la confirmation de la CISA le {date}.",
   "mascot.burst": "Regardez : {key} reçoit environ ×{stat} plus de nouveaux éléments que d'habitude. Une tendance à surveiller.",
   "mascot.quiet": "Journée calme. Rien de nouveau dans le top 20, je ferme un œil.",
-  "mascot.top": "Menace à surveiller aujourd'hui : {title}."
+  "mascot.top": "Menace à surveiller aujourd'hui : {title}.",
+  "trends.more": "+{n} autres"
 }

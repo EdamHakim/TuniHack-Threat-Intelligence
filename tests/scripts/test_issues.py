@@ -35,12 +35,15 @@ def test_parses_every_open_feature():
 
 
 def test_priority_and_area_labels():
-    t = by_id(parse_features(MD))
+    # inline rows, so the test survives features landing in FEATURES.md
+    md = TABLE + "| X1 | A | BACKEND | Must | — | ⬜ |\n"
+    md += "| X2 | B | AI | Should | — | 🟨 |\n"
+    md += "| X3 | C | DATA | Stretch | — | ⬜ |\n"
+    t = by_id(parse_features(md))
     # no owner labels: people self-assign
-    assert t["F5"].labels == ("priority: must", "area: backend", "enhancement")
-    assert t["E1"].labels == ("priority: must", "area: ai", "enhancement")
-    assert t["F9"].labels[0] == "priority: should"
-    assert t["S1"].labels[0] == "priority: stretch"
+    assert t["X1"].labels == ("priority: must", "area: backend", "enhancement")
+    assert t["X2"].labels == ("priority: should", "area: ai", "enhancement")
+    assert t["X3"].labels[0] == "priority: stretch"
 
 
 def test_body_carries_section_and_source():
