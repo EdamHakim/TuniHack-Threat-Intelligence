@@ -1,6 +1,6 @@
 # TuniHack Threat Intelligence prototype — Features
 
-What the prototype will offer, grouped by priority. The full reasoning behind each feature is in the [design doc](superpowers/specs/2026-11-28-ti-prototype-design.md).
+What the prototype will offer, grouped by priority. The full reasoning behind each feature is in the [design doc](DESIGN.md).
 
 - **Must:** needed for the submission (repo, 3-minute video, report).
 - **Should:** makes the demo strong; built once the Musts work.
@@ -21,6 +21,8 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 | F7 | Emerging-trend alarms | Must | ML 2 | Trends | ⬜ |
 | F8 | Time Machine replay | Must | Frontend + Backend | All four | ⬜ |
 | E1 | Evidence pack (`make evidence`) and misses list | Must | ML 2 | — | ⬜ |
+| E2 | Four fixed acceptance cases (tests + demo) | Must | ML 1 + Backend | Prioritise | ⬜ |
+| R1 | 15-minute interview with a real IT lead | Must | Any member | — | ⬜ |
 | F9 | Live Threat Map | Should | Frontend | Correlate | ⬜ |
 | F10 | Ask the assistant (grounded Q&A) | Should | Backend + Frontend | — | ⬜ |
 | F10b | Bilingual UI (English / French) | Should | Frontend | — | ⬜ |
@@ -28,6 +30,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 | F12 | What-if profile edit | Stretch | Frontend | Prioritise | ⬜ |
 | F13 | Tunisian scam-trend panel | Stretch | ML 2 + Backend | Trends | ⬜ |
 | S1 | Meaning-based links (multilingual embeddings) | Stretch | ML 2 | Correlate | ⬜ |
+| S2 | MITRE ATT&CK techniques per story | Stretch | ML 2 + Backend | Correlate | ⬜ |
 
 ## Must
 
@@ -59,6 +62,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 
 ### F6. Explanation panel
 - Score breakdown, top 3 reasons, matched product families, contested flag, source timeline and links to the public pages.
+- **Every fact shows its source and date** ("EPSS 0.42 · FIRST · 12 Mar 2025"). Missing data shows as "unknown", never filled in.
 
 ### F7. Emerging-trend alarms
 - Daily counts per product family and per CWE, watched with CUSUM / EWMA burst detection.
@@ -77,6 +81,17 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 - `make evidence` regenerates all metrics from code: precision@20, recall@20, lead times, false positives, false negatives, burst-alarm backtest, and the list of external tools.
 - Test window and success bar committed to git before results were seen.
 
+### E2. Fixed acceptance cases
+Four real CVEs checked against a preset profile, as automated tests and as demo moments. They add to the held-out evaluation; they don't replace it.
+1. Exploited CVE in a product the profile uses → in the top 20.
+2. CVE in a product the profile doesn't use → ranked low, reason "not in your products".
+3. Severe CVE (CVSS ≥ 9) with no exploitation signal → ranked below case 1, reason shown.
+4. Important CVE with a moderate CVSS → still in the top 20, with its reasons.
+
+### R1. User interview
+- One member talks to a real sysadmin or IT lead for 15 minutes: how they choose what to patch today, and what's missing.
+- One quote for the pitch and the report. Only their role is recorded, no personal data.
+
 ## Should
 
 ### F9. Live Threat Map
@@ -86,6 +101,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 ### F10. Ask the assistant
 - Questions like "What should I patch this week?" or « Pourquoi Langflow est en premier ? ».
 - Answers only from the current ranked list and always cite story IDs; uncited answers are blocked.
+- Says "I don't know from the available data" when the answer isn't in the list.
 - Optional: the rest of the app works without it.
 
 ### F10b. Bilingual UI
@@ -108,9 +124,15 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 ### S1. Meaning-based links
 - Multilingual embeddings to link French/Arabic advisories with English CVEs when they share no ID.
 
+### S2. MITRE ATT&CK techniques
+- Shows the attacker techniques linked to a story's CVEs, using public CVE→technique mappings, to explain *how* the threat could be used.
+- Check how many CVEs the mappings cover before building it.
+
 ## Never in scope
 
-- Reading users' files, code or configs (Smart Auditing track).
+- Reading users' files, code or configs, or asking for software versions or internet-exposed systems (Smart Auditing track).
+- An LLM writing "what happens if I don't patch" scenarios: they can't be verified.
+- "Threat detected" wording (sounds like Detection); we say "priority" or "threat to watch".
 - Judging whether a single message, URL or file is malicious (Detection track).
 - Blocking, remediation steps or incident triage (Protection, Response tracks).
 - Downloading or showing exploit code; personal data of any kind.

@@ -44,6 +44,9 @@ On CVEs published in a test window the model never saw, the prototype's **global
 - Cherry-picked demo cases presented as typical. We show at least one miss on screen.
 - Personal data anywhere in the pipeline.
 - Wording that claims the user *is* vulnerable. We say "threats to products like yours", because we never inspect versions or configs.
+- Detection-style wording such as "threat detected". We say "priority" or "threat to watch".
+- An LLM that writes "what happens if I don't patch" scenarios. They can't be checked, and the brief asks for verifiable results.
+- Any claim without its source and date. If the system doesn't know something, it says so instead of filling the gap.
 
 **Track boundary (applies to every feature):** Detection decides whether one message, URL or file is malicious; Smart Auditing inspects a system or its code; Protection blocks; Response triages incidents. We do none of these. We collect outside signals, link them, rank which threats to address first, and spot trends before they become incidents.
 
@@ -70,6 +73,8 @@ On CVEs published in a test window the model never saw, the prototype's **global
 | C. Lookalike domains only | Idea 4 alone | Most original, but weak correlation/trend story and little ground truth | Rejected |
 
 **Second input:** a separate ideation report (28 Nov, 6 ranked ideas, 25 rejected) was reviewed against this design. Adopted from it: the stricter track boundary (no file parsing), SSVC features, monotone model with reason codes, the "contested" flag, the CVSS side-by-side toggle, `make evidence` and pre-registration, CUSUM/EWMA burst detection, PoC deduplication, the right-censoring limitation, ID-only linking as the core, and ANCS/tunCERT as a source. Its Tunisian scam-trend layer is kept as a stretch add-on only (F13).
+
+**Third input:** a French discussion paper (TuniHack.pdf, provisional name "ThreatRadar") describing the same problem. Adopted from it: the source-and-date rule on every claim, MITRE ATT&CK as a stretch source, four fixed acceptance cases, and a short interview with a real IT lead. Not adopted, to stay in the track: asking for software versions and internet-exposed systems (p. 2, 7, 9: Smart Auditing), "what to do" remediation steps (p. 2, 3, 8, 9: Smart Auditing / Response), an LLM "What If?" scenario simulator (p. 9: not verifiable), and "Menace détectée" wording (p. 3: sounds like Detection).
 
 **Wow options:** Time Machine (headline, it is the evidence), Live Threat Map (secondary view, animated by the Time Machine so it shows correlation happening), What-if stack edit (15-second bonus). The team chose Time Machine + Live Threat Map; What-if stays as a cheap bonus if time allows.
 
@@ -129,6 +134,7 @@ On CVEs published in a test window the model never saw, the prototype's **global
 | Public PoC index (e.g. nomi-sec PoC-in-GitHub) | repo URL, `created_at`, stars, fork flag, **metadata only**; forks and duplicate copies removed | repo `created_at` |
 | CERT-FR advisories (RSS/JSON, French) | title, summary, CVE IDs mentioned, date | advisory date |
 | ANCS / tunCERT alerts (Tunisia, French/Arabic) | title, date, CVE IDs and products mentioned | alert date |
+| MITRE ATT&CK + public CVE→technique mappings (**stretch**) | attacker techniques linked to a CVE, to show *how* a story could be used | mapping publication date; coverage to be checked before use |
 
 - Stored in DuckDB with a `first_seen` column per row.
 - A **frozen snapshot** (`data/snapshot/`) is committed or downloadable so the demo and evaluation run offline and reproducibly.
@@ -166,6 +172,8 @@ Clicking a story shows:
 - Matched assets from the profile.
 - Sources timeline: NVD → PoC → CERT-FR → (KEV, only visible in replay after its date).
 - Links to the public source pages.
+- **Source-and-date rule:** every fact in the panel shows where it came from and when ("EPSS 0.42 · FIRST · 12 Mar 2025"). Missing data is shown as "unknown", never filled in.
+- Stretch: the ATT&CK techniques linked to the story, when a mapping exists.
 
 ### F7. Emerging trends
 - **Burst detection:** count new items per product family and per CWE per day, and run CUSUM / EWMA, the methods disease surveillance uses to spot outbreaks from weak signals. An alarm fires when the statistic crosses its threshold.
@@ -192,6 +200,7 @@ Clicking a story shows:
 ### F10. Ask the assistant (French Q&A)
 - Questions like « Qu'est-ce que je dois patcher cette semaine ? » or « Pourquoi Langflow est en premier ? ».
 - Grounded: the LLM receives only the current ranked list JSON for the profile and `as_of`. Every answer must cite story IDs; answers without citations are rejected and replaced by a fallback message.
+- When the ranked list doesn't contain the answer, it says "I don't know from the available data" instead of guessing.
 - Language: answers in the UI's current language (English or French). (Derja understanding is a stretch goal.)
 - If no LLM key is available, the panel is hidden; nothing else depends on it.
 
@@ -227,6 +236,12 @@ Clicking a story shows:
   - False positive = a CVE in our top 20 that does not enter KEV within 90 days.
   - False negative = a CVE that enters KEV but was never in our top 20 before its `dateAdded`.
 - **Mandatory failure analysis:** at least two concrete false negatives with an explanation (e.g. exploited the same day it was published, so no signal could exist; product family not matched; little-known product with no PoC and low EPSS).
+- **Fixed acceptance cases** (tests and demo, *in addition to* the held-out evaluation, never instead of it). For a preset profile, using real CVEs:
+  1. an exploited CVE in a product the profile uses → must rank in the top 20;
+  2. a CVE in a product the profile does not use → must rank low, with "not in your products" as the reason;
+  3. a severe CVE (CVSS ≥ 9) with no exploitation signal → must rank below case 1, with the reason shown;
+  4. an important CVE the system must flag even with a moderate CVSS → must appear in the top 20 with its reasons.
+  These run as automated tests under `tests/` and appear in the video's "legitimate case untouched" moment.
 - **Replay cases for the video:** picked from the test window by rule (largest lead time, plus one AI-stack case, plus one miss), not hand-picked for looks. Candidate to verify against the KEV feed: Langflow CVE-2025-3248.
 
 ## 8. Architecture and tech stack (our calls, the builder can change them)
@@ -266,6 +281,7 @@ Clicking a story shows:
 
 | Time (28→29 Nov) | Milestone |
 |---|---|
+| 13:00–17:00 | **User interview:** one team member spends 15 minutes with a real sysadmin or IT lead (phone is fine): how they decide what to patch today, what is missing. One quote for the pitch and the report's Relevance section. No personal data recorded beyond their role. |
 | 13:00 | Design approved, API contract frozen, repo skeleton, DISCLOSURE.md started, presets frozen, pre-registration committed |
 | 17:00 | Snapshot ingested; frontend runs on mocked API JSON |
 | 21:00 | Baselines + first model; stories built; real API serving `/rank` |
