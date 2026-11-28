@@ -16,7 +16,7 @@ export default function App() {
   }, [])
 
   return (
-    <main lang={lang}>
+    <main>
       <header>
         <h1>{t('app.title')}</h1>
         <p>{t('app.tagline')}</p>

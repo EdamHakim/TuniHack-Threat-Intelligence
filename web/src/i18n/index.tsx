@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import en from './en.json'
 import fr from './fr.json'
 
@@ -31,6 +31,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       /* not persisted; the toggle still works for this session */
     }
   }
+  // the whole document follows the toggle: screen readers and search read <html lang> (#27)
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.title = DICTS[lang]['app.title']
+  }, [lang])
   // a missing key renders as the fallback, or as itself so gaps are visible
   const t = (key: string, fallback?: string) => DICTS[lang][key] ?? fallback ?? key
   return <Ctx.Provider value={{ t, lang, setLang }}>{children}</Ctx.Provider>
