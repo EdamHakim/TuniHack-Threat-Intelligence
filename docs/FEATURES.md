@@ -23,7 +23,7 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 | F7 | Emerging-trend alarms | AI | Must | Trends | ⬜ |
 | F8 | Time Machine replay | FRONTEND | Must | All four | 🟨 |
 | E1 | Evidence pack (`make evidence`) and misses list | AI | Must | — | ⬜ |
-| E2 | Four fixed acceptance cases (tests + demo) | AI | Must | Prioritise | ⬜ |
+| E2 | Four fixed acceptance cases (tests + demo) | AI | Must | Prioritise | ✅ |
 | F9 | Live Threat Map | FRONTEND | Should | Correlate | ⬜ |
 | F10 | Ask the assistant (grounded Q&A) | AI | Should | — | ⬜ |
 | F10b | Bilingual UI (English / French) | FRONTEND | Should | — | 🟨 |
@@ -90,6 +90,10 @@ Four real CVEs checked against a preset profile, as automated tests and as demo 
 2. CVE in a product the profile doesn't use → ranked low, reason "not in your products".
 3. Severe CVE (CVSS ≥ 9) with no exploitation signal → ranked below case 1, reason shown.
 4. Important CVE with a moderate CVSS → still in the top 20, with its reasons.
+
+Chosen from the validation window, in `tests/acceptance/` (demo: replay these days in the Time Machine):
+cases 1–3 on `ai-startup`, 15 Apr 2025: CVE-2025-3248 (Langflow), CVE-2025-29927 (Next.js), CVE-2024-11041 (vLLM, CVSS 9.8);
+case 4 on `accounting-office`, 31 Mar 2025: CVE-2025-24054 (Windows NTLM, CVSS 6.5).
 
 ## Should
 
