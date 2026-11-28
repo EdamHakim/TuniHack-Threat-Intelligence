@@ -1,0 +1,31 @@
+# FROZEN on 2026-11-28. Never edit after anyone has looked at test-window KEV entries (AGENTS.md).
+# Criticality weights: internet-facing 1.0, internal 0.6, dev-only 0.3.
+
+- id: ecommerce-sme
+  name: Tunisian e-commerce SME
+  assets:
+    - {family: WordPress, criticality: internet-facing}
+    - {family: WooCommerce, criticality: internet-facing}
+    - {family: PHP, criticality: internet-facing}
+    - {family: MySQL, criticality: internal}
+    - {family: Nginx, criticality: internet-facing}
+    - {family: Fortinet VPN, criticality: internet-facing}
+    - {family: Windows Server, criticality: internal}
+
+- id: ai-startup
+  name: AI startup
+  assets:
+    - {family: Ollama, criticality: internet-facing}
+    - {family: vLLM, criticality: internet-facing}
+    - {family: LangChain, criticality: dev-only}
+    - {family: Langflow, criticality: internet-facing}
+    - {family: ComfyUI, criticality: internal}
+
+- id: accounting-office
+  name: Accounting office
+  assets:
+    - {family: Microsoft Exchange Server, criticality: internet-facing}
+    - {family: Windows Server, criticality: internal}
+    - {family: Progress MOVEit Transfer, criticality: internet-facing}
+    - {family: Citrix NetScaler ADC, criticality: internet-facing}
+    - {family: Palo Alto PAN-OS, criticality: internet-facing}

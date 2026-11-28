@@ -27,7 +27,20 @@ The IT lead of a Tunisian SME (one person, no SOC) who must decide what to patch
 
 ## Our objective (pre-registered)
 
-On CVEs published in a test window the model never saw (**2025-07-01 → 2026-06-30**), the prototype's daily top 20 contains more CVEs that later enter CISA KEV than sorting by CVSS or by EPSS alone (precision@20, recall@20), with a median lead time of N days before the KEV date. We report the real numbers, including false positives and concrete misses.
+Fixed and committed before anyone sees test results (the commit timestamp is the proof):
+
+- **Time split:** train up to 2024-12-31, validate 2025-01-01 → 2025-06-30, test 2025-07-01 → 2026-06-30.
+- **Label:** a CVE is positive on day D when it enters KEV within the 90 days after D.
+- **Daily ranking:** CVEs published in the last 30 days, not yet in KEV, global (no profile). This is the headline number.
+- **K = 20** everywhere.
+- **Metrics:** precision@20, recall@20, median lead time before KEV, AUC-PR, plus false positives and false negatives with at least two misses explained.
+- **Baselines:** sort by CVSS; sort by EPSS as of D.
+- **Model selection:** on validation only, by precision@20.
+- **Success bar:** beat both baselines on precision@20. We report the real numbers, whatever they are.
+- **Evidence:** `make evidence` regenerates every number from code. Nothing is typed by hand.
+- **Acceptance cases:** four fixed real-CVE cases run as tests (listed in `docs/FEATURES.md` E2). They add to the held-out evaluation, never replace it.
+
+The median lead time is N days, where N is the unknown the evaluation will measure. The preset profiles are frozen in `config/profiles.yaml` in the same commit.
 
 ## Track boundary
 
