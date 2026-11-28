@@ -49,3 +49,14 @@ def test_flat_series_no_alarm():
 def test_below_min_count_no_alarm():
     counts = quiet_then_burst(burst=2)
     assert detect_alarms(series(counts), D, CFG) is None
+
+
+def test_spike_is_measured_against_the_baseline_before_it():
+    """Flat 2/day, then 8 today: the ratio is 8 / 2, not 8 over an EWMA that already
+    absorbed part of today's spike."""
+    counts = {D - timedelta(days=i): 2 for i in range(1, 30)}
+    counts[D] = 8
+    alarm = detect_alarms(series(counts), D, CFG)
+    assert alarm is not None
+    assert alarm.statistic == 4.0
+    assert alarm.since == D
