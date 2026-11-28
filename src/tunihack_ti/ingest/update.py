@@ -65,8 +65,14 @@ Step = Callable[[StepContext], AddResult]
 
 
 def cvelist_step(ctx: StepContext) -> AddResult:
-    bulk = cvelist.fetch(ctx.client, ctx.config.cvelist_release_url, ctx.raw_dir / "cvelist")
-    return ctx.store.add_cves(list(cvelist.read_bulk(bulk, ctx.config.start)))
+    """Midnight bulk plus the hourly delta, so a run sees CVEs published since midnight.
+    Bulk rows come first: on a key in both, the older (midnight) version is the one kept."""
+    url, raw = ctx.config.cvelist_release_url, ctx.raw_dir / "cvelist"
+    rows = list(cvelist.read_bulk(cvelist.fetch(ctx.client, url, raw), ctx.config.start))
+    delta = cvelist.fetch_delta(ctx.client, url, raw)
+    if delta is not None:
+        rows += cvelist.read_delta(delta, ctx.config.start)
+    return ctx.store.add_cves(rows)
 
 
 def kev_step(ctx: StepContext) -> AddResult:
