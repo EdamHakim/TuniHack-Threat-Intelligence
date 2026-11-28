@@ -14,7 +14,11 @@ function initialLang(): Lang {
   }
 }
 
-type I18n = { t: (key: string) => string; lang: Lang; setLang: (l: Lang) => void }
+type I18n = {
+  t: (key: string, fallback?: string) => string
+  lang: Lang
+  setLang: (l: Lang) => void
+}
 const Ctx = createContext<I18n | null>(null)
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -27,8 +31,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       /* not persisted; the toggle still works for this session */
     }
   }
-  // a missing key renders as itself so gaps are visible
-  const t = (key: string) => DICTS[lang][key] ?? key
+  // a missing key renders as the fallback, or as itself so gaps are visible
+  const t = (key: string, fallback?: string) => DICTS[lang][key] ?? fallback ?? key
   return <Ctx.Provider value={{ t, lang, setLang }}>{children}</Ctx.Provider>
 }
 

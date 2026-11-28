@@ -33,7 +33,8 @@ export default function App() {
         ) : (
           <ul>
             {profiles.map((p) => (
-              <li key={p.id}>{p.name}</li>
+              // presets are translated; profiles posted by users show their own name
+              <li key={p.id}>{t(`profile.${p.id}`, p.name)}</li>
             ))}
           </ul>
         )}

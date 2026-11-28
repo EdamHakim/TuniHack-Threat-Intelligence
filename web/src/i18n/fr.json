@@ -4,5 +4,8 @@
   "lang.toggle": "English",
   "profiles.heading": "Profils",
   "profiles.loading": "Chargement des profils…",
-  "profiles.error": "Impossible de charger les profils."
+  "profiles.error": "Impossible de charger les profils.",
+  "profile.ecommerce-sme": "PME e-commerce tunisienne",
+  "profile.ai-startup": "Start-up IA",
+  "profile.accounting-office": "Cabinet comptable"
 }
