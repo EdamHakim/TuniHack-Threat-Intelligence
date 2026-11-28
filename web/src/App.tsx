@@ -426,7 +426,9 @@ export default function App() {
             )}
           </section>
         ) : (
-        <aside className={`panel bezel${open ? ' is-open' : ''}`} aria-label={t('panel.aria')}>
+        <aside
+          className={`bezel min-h-[60vh] max-[1023px]:fixed max-[1023px]:inset-0 max-[1023px]:z-20 max-[1023px]:overflow-y-auto max-[1023px]:rounded-none max-[1023px]:bg-ground max-[1023px]:px-0 max-[1023px]:pt-[env(safe-area-inset-top,0px)] max-[1023px]:pb-[env(safe-area-inset-bottom,0px)] max-[1023px]:[&>*]:min-h-full max-[1023px]:[&>*]:rounded-none ${open ? 'max-[1023px]:[translate:0_0] max-[1023px]:[transition:translate_0.45s_var(--ease-out-expo)]' : 'max-[1023px]:invisible max-[1023px]:[translate:0_100%] max-[1023px]:[transition:translate_0.45s_var(--ease-out-expo),visibility_0s_0.45s]'}`}
+          aria-label={t('panel.aria')}>
           {story ? (
             <StoryPanel
               story={story}
