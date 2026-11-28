@@ -1,5 +1,6 @@
 """Rows the store accepts. Every row carries `first_seen`: the day it became public (AGENTS.md)."""
 
+from dataclasses import dataclass
 from datetime import date
 from typing import Literal
 
@@ -7,6 +8,25 @@ from pydantic import BaseModel, ConfigDict, FiniteFloat
 
 Table = Literal["cve", "kev", "epss", "poc", "ssvc", "nvd_cvss", "advisory"]
 TABLES: tuple[Table, ...] = ("cve", "kev", "epss", "poc", "ssvc", "nvd_cvss", "advisory")
+# primary key per table: the identity update mode uses to tell a new row from a known one
+KEYS: dict[Table, tuple[str, ...]] = {
+    "cve": ("cve_id",),
+    "kev": ("cve_id",),
+    "epss": ("cve_id", "first_seen"),
+    "poc": ("cve_id", "url"),
+    "ssvc": ("cve_id",),
+    "nvd_cvss": ("cve_id",),
+    "advisory": ("advisory_id",),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class AddResult:
+    """What an add-only load did: rows inserted, and known rows whose source content changed
+    (kept as first seen, only counted; AGENTS.md: report how many records changed)."""
+
+    added: int
+    changed: int
 
 
 class CveRecord(BaseModel):

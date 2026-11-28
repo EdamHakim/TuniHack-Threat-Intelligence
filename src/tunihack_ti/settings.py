@@ -24,6 +24,7 @@ class Split(BaseModel):
 class Ingest(BaseModel):
     start: date
     end: date | None = None  # None means today
+    history_since: date  # first update run; CNA edits before it are not kept
     raw_dir: Path
     workers: int = Field(gt=0)
     kev_url: str

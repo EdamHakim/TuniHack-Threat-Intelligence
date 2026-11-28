@@ -9,8 +9,11 @@ import duckdb
 import pyarrow as pa
 from pydantic import BaseModel
 
+from tunihack_ti.store.exceptions import StoreError
 from tunihack_ti.store.schema import (
+    KEYS,
     TABLES,
+    AddResult,
     AdvisoryRecord,
     CveRecord,
     EpssFile,
@@ -113,6 +116,25 @@ class Store:
     def replace_advisories(self, rows: Sequence[AdvisoryRecord]) -> int:
         return self._replace("advisory", rows)
 
+    def add_cves(self, rows: Sequence[CveRecord]) -> AddResult:
+        return self._add("cve", rows)
+
+    def add_kev(self, rows: Sequence[KevRecord]) -> AddResult:
+        return self._add("kev", rows)
+
+    def add_pocs(self, rows: Sequence[PocRecord]) -> AddResult:
+        return self._add("poc", rows)
+
+    def add_ssvc(self, rows: Sequence[SsvcRecord]) -> AddResult:
+        return self._add("ssvc", rows)
+
+    def add_advisories(self, rows: Sequence[AdvisoryRecord]) -> AddResult:
+        return self._add("advisory", rows)
+
+    def latest_advisory_published(self, source: str) -> date | None:
+        (row,) = self._run("SELECT max(published) FROM advisory WHERE source = ?", [source])
+        return row[0]  # pyright: ignore[reportReturnType]
+
     def put_epss(self, file: EpssFile, window_days: int) -> int:
         """Load one daily EPSS file. Needs the cve table loaded first (it filters on it)."""
         params = {
@@ -166,6 +188,38 @@ class Store:
             self._run("ROLLBACK")
             raise
         return len(rows)
+
+    def _add(self, table: Table, rows: Sequence[BaseModel]) -> AddResult:
+        """Insert rows whose key is new; a known key keeps its first-seen version (update mode)."""
+        key = KEYS[_checked(table)]
+        unique: dict[tuple[object, ...], dict[str, object]] = {}
+        for r in rows:
+            row = r.model_dump()
+            unique.setdefault(tuple(row[k] for k in key), row)  # first occurrence wins
+        if not unique:
+            return AddResult(added=0, changed=0)
+        columns = list(next(iter(unique.values())))
+        differs = " OR ".join(f"s.{c} IS DISTINCT FROM t.{c}" for c in columns if c not in key)
+        using = ", ".join(key)
+        self._con.register("src", pa.Table.from_pylist(list(unique.values())))
+        self._run("BEGIN")
+        try:
+            (row,) = self._run(
+                f"SELECT count(*) FROM src s JOIN {table} t USING ({using}) WHERE {differs}"
+            )
+            before = self.count(table)
+            self._run(
+                f"INSERT INTO {table} BY NAME "
+                f"SELECT s.* FROM src s ANTI JOIN {table} t USING ({using})"
+            )
+            added = self.count(table) - before
+            self._run("COMMIT")
+        except duckdb.Error as e:
+            self._run("ROLLBACK")
+            raise StoreError(f"add to {table} rolled back: {e}") from e
+        finally:
+            self._con.unregister("src")
+        return AddResult(added=added, changed=int(row[0]))  # pyright: ignore[reportArgumentType]
 
 
 def _checked(table: Table) -> Table:

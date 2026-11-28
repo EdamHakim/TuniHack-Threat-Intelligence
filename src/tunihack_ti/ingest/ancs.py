@@ -38,6 +38,9 @@ class Bulletin:
     title: str
 
 
+SOURCE = "ANCS/tunCERT"
+
+
 def parse_list(page: str) -> list[Bulletin]:
     out: list[Bulletin] = []
     for row in ROW.findall(page):
@@ -100,7 +103,7 @@ def parse_bulletin(page: str, b: Bulletin, base_url: str) -> AdvisoryRecord:
         advisory_id=b.ref,
         first_seen=max(days),
         published=b.published,
-        source="ANCS/tunCERT",
+        source=SOURCE,
         title=b.title,
         url=base_url + b.path,
         cve_ids=sorted(set(CVE.findall(body))),
