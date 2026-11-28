@@ -70,6 +70,7 @@
   "kind.kev": "Exploitation confirmée par la CISA",
   "action.retry": "Réessayer",
   "reason.cvss": "CVSS {value}",
+  "reason.age_days": "Publiée il y a {value} jours",
   "badge.later": "Confirmée ensuite",
   "tm.aria": "Machine à remonter le temps",
   "tm.kicker": "Machine à remonter le temps · fenêtre de test",
