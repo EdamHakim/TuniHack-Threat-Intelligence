@@ -46,3 +46,13 @@ trends:
   min_count: 3
   ewma_floor: 0.5
   momentum_bonus: 1.15
+# exploitation model (F4): not frozen
+model:
+  dir: data/model
+  train_start: 2023-04-05
+  select_train_end: 2024-10-02
+  final_train_end: 2025-04-01
+  stride_days: 5
+  top_cwes: 12
+  contested_spread: 0.6
+  selection_out: eval/model_selection.json
