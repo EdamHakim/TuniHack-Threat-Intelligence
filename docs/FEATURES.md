@@ -24,7 +24,6 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 | F8 | Time Machine replay | FRONTEND | Must | Frontend + Backend | All four | ⬜ |
 | E1 | Evidence pack (`make evidence`) and misses list | AI | Must | ML 2 | — | ⬜ |
 | E2 | Four fixed acceptance cases (tests + demo) | AI | Must | ML 1 + Backend | Prioritise | ⬜ |
-| R1 | 15-minute interview with a real IT lead | RESEARCH | Must | Any member | — | ⬜ |
 | F9 | Live Threat Map | FRONTEND | Should | Frontend | Correlate | ⬜ |
 | F10 | Ask the assistant (grounded Q&A) | AI | Should | Backend + Frontend | — | ⬜ |
 | F10b | Bilingual UI (English / French) | FRONTEND | Should | Frontend | — | 🟨 |
@@ -91,10 +90,6 @@ Four real CVEs checked against a preset profile, as automated tests and as demo 
 2. CVE in a product the profile doesn't use → ranked low, reason "not in your products".
 3. Severe CVE (CVSS ≥ 9) with no exploitation signal → ranked below case 1, reason shown.
 4. Important CVE with a moderate CVSS → still in the top 20, with its reasons.
-
-### R1. User interview
-- One member talks to a real sysadmin or IT lead for 15 minutes: how they choose what to patch today, and what's missing.
-- One quote for the pitch and the report. Only their role is recorded, no personal data.
 
 ## Should
 

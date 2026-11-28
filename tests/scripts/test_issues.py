@@ -37,7 +37,7 @@ def test_priority_and_area_labels():
     t = by_id(parse_features(MD))
     # no owner labels: people self-assign
     assert t["F5"].labels == ("priority: must", "area: backend", "enhancement")
-    assert t["R1"].labels == ("priority: must", "area: research", "enhancement")
+    assert t["E2"].labels == ("priority: must", "area: ai", "enhancement")
     assert t["F9"].labels[0] == "priority: should"
     assert t["S1"].labels[0] == "priority: stretch"
 
