@@ -6,6 +6,7 @@ from issues import (
     FOLLOW_UPS,
     LABELS,
     Ticket,
+    all_tickets,
     create_issue,
     edit_issue,
     issue_key,
@@ -106,6 +107,15 @@ def test_issue_key_ignores_area_prefix():
 def test_issue_key_ignores_several_prefixes():
     assert issue_key("[MUST][DATA] F2: Collect") == "F2"
     assert issue_key("[SHOULD] [BACKEND] fix: k") == "fix: k"
+
+
+def test_titles_start_with_priority_then_area():
+    titles = {issue_key(t.title): t.title for t in all_tickets(MD)}
+    assert titles["F2"] == "[MUST][DATA] F2: Collect public feeds into a point-in-time store"
+    assert titles["fix: check product families on POST /profiles"].startswith("[SHOULD][BACKEND] ")
+    for t in all_tickets(MD):
+        priority = next(lb for lb in t.labels if lb.startswith("priority: "))
+        assert t.title.startswith(f"[{priority.removeprefix('priority: ').upper()}]["), t.title
 
 
 def test_sync_matches_live_double_prefixed_titles():

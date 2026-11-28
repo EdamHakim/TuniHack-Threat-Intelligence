@@ -129,6 +129,16 @@ FOLLOW_UPS: list[Ticket] = [
 ]
 
 
+def with_priority(t: Ticket) -> Ticket:
+    """Title as used on GitHub: "[MUST][DATA] F2: ...", priority first, then area."""
+    priority = next(lb for lb in t.labels if lb.startswith("priority: "))
+    return Ticket(f"[{priority.removeprefix('priority: ').upper()}]{t.title}", t.body, t.labels)
+
+
+def all_tickets(md: str) -> list[Ticket]:
+    return [with_priority(t) for t in parse_features(md) + FOLLOW_UPS]
+
+
 def issue_key(title: str) -> str:
     """Stable identity of an issue: the feature ID, or the title without its [..] prefixes."""
     # titles on GitHub may carry several prefixes, e.g. "[MUST][DATA] F2: ..."; strip them all,
@@ -174,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="write the changes to GitHub")
     apply = parser.parse_args(argv).apply
-    tickets = parse_features(FEATURES.read_text(encoding="utf-8")) + FOLLOW_UPS
+    tickets = all_tickets(FEATURES.read_text(encoding="utf-8"))
     current = "issue list"
     try:
         out = subprocess.run(
