@@ -2,6 +2,7 @@
 
 import logging
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -24,6 +25,28 @@ def make_client() -> httpx.Client:
 
 def get_json(client: httpx.Client, url: str) -> object:
     return _send(client, url).json()
+
+
+def get_text(client: httpx.Client, url: str) -> str:
+    return _send(client, url).text
+
+
+def download_all(
+    client: httpx.Client, jobs: dict[Path, str], workers: int, missing: frozenset[int] = MISSING
+) -> list[Path]:
+    """Download {dest: url} in parallel; files the server says do not exist are logged, skipped."""
+    with ThreadPoolExecutor(workers) as pool:
+        futures = {
+            dest: pool.submit(download, client, url, dest, missing=missing)
+            for dest, url in jobs.items()
+        }
+    paths: list[Path] = []
+    for dest, fut in futures.items():
+        try:
+            paths.append(fut.result())
+        except NotPublishedError:
+            log.warning("not published, skipped: %s", jobs[dest])
+    return paths
 
 
 def download(

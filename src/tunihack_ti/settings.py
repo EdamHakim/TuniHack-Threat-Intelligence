@@ -30,6 +30,10 @@ class Ingest(BaseModel):
     epss_url: str
     cvelist_release_url: str
     poc_url: str
+    vulnrichment_url: str
+    nvd_url: str
+    certfr_url: str
+    ancs_url: str
 
     @field_validator("raw_dir")
     @classmethod
