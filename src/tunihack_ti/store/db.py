@@ -77,6 +77,14 @@ QUALIFY row_number() OVER (PARTITION BY cve_id ORDER BY first_seen DESC) = 1
 ORDER BY cve_id
 """
 
+# Inclusive [start, end] births for F7 series; callers pass end = as_of so no future rows leak.
+CVE_BIRTHS_QUERY = """
+SELECT cve_id, first_seen, vendors, products, cwes
+FROM cve
+WHERE first_seen >= $start AND first_seen <= $end
+ORDER BY first_seen, cve_id
+"""
+
 
 # today's NVD CVSS, else the CNA's own score: for the CVSS baseline only, never a feature
 CVSS_AS_OF_QUERY = """
@@ -213,6 +221,10 @@ class Store:
         """Every KEV `dateAdded`, past or future of any D. The label: only E1 reads it."""
         rows = self._run("SELECT cve_id, first_seen FROM kev")
         return {r[0]: r[1] for r in rows}  # pyright: ignore[reportReturnType]
+
+    def cve_births(self, start: date, end: date) -> pa.Table:
+        """CVEs first seen in the inclusive window `[start, end]` (F7 daily series input)."""
+        return self._read(CVE_BIRTHS_QUERY, {"start": start, "end": end})
 
     def export_snapshot(self, snapshot_dir: Path) -> None:
         snapshot_dir.mkdir(parents=True, exist_ok=True)

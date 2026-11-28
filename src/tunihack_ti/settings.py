@@ -71,6 +71,18 @@ class Evaluate(BaseModel):
         return p if p.is_absolute() else REPO_ROOT / p
 
 
+class Trends(BaseModel):
+    """F7 burst detection. Not frozen; tune on validation behaviour only."""
+
+    history_days: int = Field(ge=7)
+    alpha: FiniteFloat = Field(gt=0, le=1)
+    drift: FiniteFloat = Field(ge=0)
+    threshold: FiniteFloat = Field(gt=0)
+    min_count: int = Field(ge=1)
+    ewma_floor: FiniteFloat = Field(gt=0)
+    momentum_bonus: FiniteFloat = Field(ge=1)
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
 
@@ -83,6 +95,7 @@ class Settings(BaseSettings):
     ingest: Ingest
     rank: Rank
     evaluate: Evaluate
+    trends: Trends
     anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
 
     @field_validator("snapshot_dir", "profiles_path")

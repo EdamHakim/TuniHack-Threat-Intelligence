@@ -1,6 +1,6 @@
-"""FastAPI app serving the DESIGN §5 contract. /rank and /stories are live (F5).
+"""FastAPI app serving the DESIGN §5 contract. /rank, /stories and /trends are live.
 
-The CVSS baseline, /trends, /graph and /replay are SYNTHETIC until their features land.
+The CVSS baseline, /graph and /replay are SYNTHETIC until their features land.
 """
 
 import json
@@ -73,7 +73,9 @@ def get_ranker() -> Ranker:
     with _ranker_lock:
         if _ranker is None:
             s = get_settings()
-            _ranker = make_ranker(Store.from_snapshot(s.snapshot_dir), s.rank, s.pool_days)
+            _ranker = make_ranker(
+                Store.from_snapshot(s.snapshot_dir), s.rank, s.pool_days, s.trends
+            )
         return _ranker
 
 
@@ -148,9 +150,8 @@ def story(story_id: str, as_of: AsOf, ranker: RankerDep) -> StoryDetail:
 
 
 @app.get("/trends")
-def trends(as_of: AsOf, profile: ProfileId) -> TrendsResponse:
-    # shortcut: SYNTHETIC generator, replaced by F7
-    return TrendsResponse(as_of=as_of, alarms=synthetic.trends(as_of, _profile(profile)))
+def trends(as_of: AsOf, profile: ProfileId, ranker: RankerDep) -> TrendsResponse:
+    return TrendsResponse(as_of=as_of, alarms=ranker.trends(as_of, _profile(profile)))
 
 
 @app.get("/graph")

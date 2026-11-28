@@ -7,11 +7,9 @@ shortcut: fixture only, delete this module when the endpoints read the real stor
 """
 
 import random
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from functools import cache
-from typing import Literal
 
 from tunihack_ti.api.schemas import (
     GlobalRankResponse,
@@ -26,7 +24,6 @@ from tunihack_ti.api.schemas import (
     StoryDetail,
     StoryItem,
     StorySummary,
-    TrendAlarm,
 )
 from tunihack_ti.profiles import WEIGHTS, Profile
 from tunihack_ti.settings import get_settings
@@ -356,37 +353,6 @@ def replay(start: date, end: date, k: int, profile: Profile | None) -> list[Repl
             )
         )
     return events
-
-
-def trends(day: date, profile: Profile | None) -> list[TrendAlarm]:
-    """Burst alarms: last 7 days against the 4 weeks before (a stand-in for CUSUM/EWMA, F7)."""
-    families = {a.family for a in profile.assets} if profile else None
-    alarms: list[TrendAlarm] = []
-    keys: list[tuple[Literal["family", "cwe"], Callable[[Syn], str]]] = [
-        ("family", lambda s: s.family),
-        ("cwe", lambda s: s.cwe),
-    ]
-    for kind, key_of in keys:
-        groups: dict[str, list[Syn]] = {}
-        for s in stories().values():
-            if families is not None and s.family not in families:
-                continue
-            if 0 <= (day - s.published).days < 35:
-                groups.setdefault(key_of(s), []).append(s)
-        for key, items in groups.items():
-            week = [s for s in items if (day - s.published).days < 7]
-            before = (len(items) - len(week)) / 4
-            ratio = len(week) / max(before, 0.5)
-            if len(week) >= 3 and ratio >= 2:
-                alarms.append(
-                    TrendAlarm(
-                        key=key,
-                        kind=kind,
-                        since=min(s.published for s in week),
-                        statistic=round(ratio, 1),
-                    )
-                )
-    return sorted(alarms, key=lambda a: -a.statistic)
 
 
 def graph(day: date, k: int, profile: Profile | None) -> GraphResponse:
