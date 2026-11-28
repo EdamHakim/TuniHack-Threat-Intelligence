@@ -27,7 +27,7 @@ def by_id(tickets):
 
 
 def test_parses_every_open_feature():
-    assert {"F1", "F4", "F8", "E1"} <= set(IDS)  # guards against an empty or broken table
+    assert {"F4", "F8", "F10", "E1"} <= set(IDS)  # guards against an empty or broken table
     assert [issue_key(t.title) for t in parse_features(MD)] == IDS
     assert by_id(parse_features(MD))["F4"].title == (
         "[AI] F4: Exploitation-likelihood model with reason codes"
@@ -107,13 +107,17 @@ def test_issue_key_ignores_several_prefixes():
     assert issue_key("[SHOULD] [BACKEND] fix: k") == "fix: k"
 
 
-def test_titles_start_with_priority_then_area():
+def test_titles_carry_area_but_no_priority_text():
     titles = {issue_key(t.title): t.title for t in all_tickets(MD)}
-    assert titles["F4"] == "[MUST][AI] F4: Exploitation-likelihood model with reason codes"
-    assert titles["fix: check product families on POST /profiles"].startswith("[SHOULD][BACKEND] ")
+    assert titles["F4"] == "[AI] F4: Exploitation-likelihood model with reason codes"
     for t in all_tickets(MD):
-        priority = next(lb for lb in t.labels if lb.startswith("priority: "))
-        assert t.title.startswith(f"[{priority.removeprefix('priority: ').upper()}]["), t.title
+        assert not t.title.startswith(("[MUST]", "[SHOULD]", "[STRETCH]")), t.title
+
+
+def test_sync_renames_priority_prefixed_titles():
+    t = Ticket("[DATA] F2: Collect", "b", ("priority: must", "area: data"))
+    live = [gh(3, "[MUST][DATA] F2: Collect", "priority: must", "area: data")]
+    assert sync_plan([t], live) == ([], [(3, t)])
 
 
 def test_sync_matches_live_double_prefixed_titles():
