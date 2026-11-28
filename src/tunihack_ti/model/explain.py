@@ -1,8 +1,11 @@
 """Top reason codes per CVE from SHAP, and the contested flag (F4)."""
 
+import os
+
 import numpy as np
 import pandas as pd
 import shap
+from joblib import Parallel, delayed
 
 from tunihack_ti.model.features import NUMERIC, build_matrix
 from tunihack_ti.model.train import Fitted
@@ -40,7 +43,18 @@ def _shap(f: Fitted, X: pd.DataFrame) -> np.ndarray:
         scaler, lr = f.model.steps[0][1], f.model.steps[1][1]  # pyright: ignore[reportAttributeAccessIssue]
         Z = scaler.transform(X)
         return lr.coef_[0] * (Z - Z.mean(axis=0))
-    v = np.asarray(shap.TreeExplainer(f.model)(X).values)  # __call__ skips the LightGBM warning
+    # tree SHAP is single-threaded: split the rows across all cores
+    chunks = np.array_split(np.arange(len(X)), min(_CORES, max(1, len(X) // 2000)))
+    parts = Parallel(n_jobs=len(chunks))(delayed(_tree_shap)(f.model, X.iloc[i]) for i in chunks)
+    return np.concatenate([np.asarray(p) for p in parts])
+
+
+_CORES = os.cpu_count() or 1
+
+
+def _tree_shap(model: object, X: pd.DataFrame) -> np.ndarray:
+    # __call__ skips the LightGBM warning; additivity check off: it only re-predicts
+    v = np.asarray(shap.TreeExplainer(model)(X, check_additivity=False).values)
     return v[:, :, -1] if v.ndim == 3 else v
 
 
