@@ -42,6 +42,7 @@ extraPaths = ["scripts"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["scripts"]
+markers = ["snapshot: runs on the real data/snapshot (slow, skipped when absent)"]
 
 [dependency-groups]
 dev = [

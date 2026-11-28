@@ -195,3 +195,49 @@ def test_features_ignore_rows_after_d(fstore):
     with fstore.truncated(D) as cut:
         assert full.equals(cut.model_pool([D], 30, 90).drop_columns(EVAL_ONLY))
     assert full.num_rows == 4
+
+
+def test_epss_trend_is_null_when_all_rows_are_newer_than_a_week_before_d(fstore):
+    fstore.replace_cves([cve("CVE-YOUNG", D - timedelta(3))])
+    _epss(fstore, "CVE-YOUNG", D - timedelta(2), 0.1, 0.3, "v2025.03.14")
+    _epss(fstore, "CVE-YOUNG", D - timedelta(1), 0.2, 0.4, "v2025.03.14")
+    r = row(fstore, "CVE-YOUNG")
+    assert r["epss_trend"] is None and r["epss_raw_trend"] is None and r["epss"] == 0.2
+
+
+def test_vendor_that_normalises_to_nothing_has_no_kev_count(fstore):
+    fstore.replace_cves([cve("CVE-SAG", D - timedelta(5), ["Software AG"])])
+    fstore.replace_kev(
+        [
+            KevRecord(
+                cve_id="CVE-SAG0",
+                first_seen=D - timedelta(9),
+                vendor="Software AG",
+                product="X",
+                ransomware="Unknown",
+            )
+        ]
+    )
+    assert row(fstore, "CVE-SAG")["vendor_kev_count"] == 0
+
+
+def test_advisory_public_before_kev_but_revised_after_counts_as_redated():
+    with Store.open() as s:
+        s.replace_cves([cve("CVE-R", D - timedelta(40))])
+        s.replace_kev([kev("CVE-R", D)])
+        s.replace_advisories(
+            [
+                AdvisoryRecord(
+                    advisory_id="R1",
+                    first_seen=D + timedelta(5),
+                    published=D - timedelta(10),
+                    source="CERT-FR",
+                    title="t",
+                    url="https://x",
+                    cve_ids=["CVE-R"],
+                )
+            ]
+        )
+        assert s.redated_shares()["advisory"] == 1.0
+        assert s.redated_shares()["ssvc"] == 0.0
+        assert s.edited_cve_count(30) == 0

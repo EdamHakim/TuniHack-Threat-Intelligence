@@ -103,6 +103,23 @@ ORDER BY c.cve_id
 """
 
 
+ADVISORY_REDATED_QUERY = """
+WITH a AS (
+  SELECT k.cve_id,
+         bool_and(v.published < k.first_seen AND k.first_seen <= v.first_seen) AS redated
+  FROM kev k JOIN (SELECT unnest(cve_ids) AS cve_id, published, first_seen FROM advisory) v
+    ON v.cve_id = k.cve_id
+  GROUP BY k.cve_id
+)
+SELECT avg(redated::INTEGER) FROM a
+"""
+
+SSVC_REDATED_QUERY = """
+SELECT avg((s.first_seen >= k.first_seen)::INTEGER)
+FROM kev k JOIN ssvc s ON s.cve_id = k.cve_id
+"""
+
+
 class Store:
     """Point-in-time store: a read on day D sees only rows first seen on or before D."""
 
@@ -230,6 +247,17 @@ class Store:
             cut._run(f"INSERT INTO {table} SELECT * FROM cut_rows")
             cut._con.unregister("cut_rows")
         return cut
+
+    def redated_shares(self) -> dict[str, float]:
+        """Share of KEV CVEs whose advisory/SSVC rows only became visible after the KEV date."""
+        (adv,) = self._read(ADVISORY_REDATED_QUERY, None).column(0).to_pylist()
+        (ssvc,) = self._read(SSVC_REDATED_QUERY, None).column(0).to_pylist()
+        return {"advisory": adv or 0.0, "ssvc": ssvc or 0.0}
+
+    def edited_cve_count(self, days: int) -> int:
+        """CVEs whose record was edited more than `days` after publication."""
+        sql = "SELECT count(*) FROM cve WHERE date_updated > first_seen + to_days($d)"
+        return self._read(sql, {"d": days}).column(0)[0].as_py()
 
     def epss_as_of(self, cve_ids: Sequence[str], day: date) -> pa.Table:
         """Each CVE's latest EPSS row first seen on or before `day`; CVEs with none are absent."""
