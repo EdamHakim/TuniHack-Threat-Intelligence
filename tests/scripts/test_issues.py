@@ -103,6 +103,18 @@ def test_issue_key_ignores_area_prefix():
     assert issue_key("[DOCS] chore: confirm licences") == "chore: confirm licences"
 
 
+def test_issue_key_ignores_several_prefixes():
+    assert issue_key("[MUST][DATA] F2: Collect") == "F2"
+    assert issue_key("[SHOULD] [BACKEND] fix: k") == "fix: k"
+
+
+def test_sync_matches_live_double_prefixed_titles():
+    t = Ticket("[DATA] F2: Collect", "b", ("priority: must", "area: data"))
+    live = [gh(3, "[MUST][DATA] F2: Collect", "priority: must", "area: data")]
+    create, _ = sync_plan([t], live)
+    assert create == []  # never a duplicate of an existing issue
+
+
 def test_sync_renames_old_titles_and_creates_new():
     new = Ticket("[AI] F4: Model", "b", ("priority: must", "area: ai", "enhancement"))
     extra = Ticket("[DATA] F2: Collect", "b", ("priority: must", "area: data", "enhancement"))

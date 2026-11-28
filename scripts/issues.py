@@ -130,8 +130,10 @@ FOLLOW_UPS: list[Ticket] = [
 
 
 def issue_key(title: str) -> str:
-    """Stable identity of an issue: the feature ID, or the title without its [AREA] prefix."""
-    bare = re.sub(r"^\[[A-Z]+\] ", "", title)
+    """Stable identity of an issue: the feature ID, or the title without its [..] prefixes."""
+    # titles on GitHub may carry several prefixes, e.g. "[MUST][DATA] F2: ..."; strip them all,
+    # or no existing issue matches and --apply creates a duplicate of every one
+    bare = re.sub(r"^(?:\[[A-Z]+\]\s*)+", "", title)
     m = re.match(r"^([A-Z]\d+b?): ", bare)
     return m.group(1) if m else bare
 
