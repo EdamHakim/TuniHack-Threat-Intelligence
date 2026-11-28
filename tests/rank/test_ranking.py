@@ -1,9 +1,9 @@
 """F5: score = likelihood × relevance × momentum, matched stories plus a global watch."""
 
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
-from rank_world import A, B, C, D, N, P, U
+from rank_world import A, B, C, D, N, P, U, build_ranker
 
 from tunihack_ti.correlate import StoryNotFoundError, build_story
 from tunihack_ti.profiles import Asset, Profile, load_profiles
@@ -89,3 +89,47 @@ def test_unknown_story_raises(ranker: Ranker):
 
 def test_edited_after_count(ranker: Ranker):
     assert ranker.edited_after_count(D) == 1
+
+
+def _add_ollama(store) -> str:
+    from rank_world import cve
+
+    store.add_cves([cve("CVE-2025-0007", "ollama", "ollama")])
+    return "CVE-2025-0007"
+
+
+def test_ai_tooling_carries_the_ai_stack_reason(store, sme):
+    ai = _add_ollama(store)
+    ranker = build_ranker(store)
+    tagged = {
+        c.cve_id
+        for c in ranker.rank_global(D, K).cves
+        if any(x.code == "ai_stack" for x in c.reasons)
+    }
+    assert tagged == {ai}
+    # tagged even when the reader did not tick it: the AI view shows it in the global watch
+    watch = {s.id: s for s in ranker.rank_profile(sme, D, K).global_watch}
+    assert any(
+        x.code == "ai_stack" and x.seen_on is not None and x.seen_on <= D for x in watch[ai].reasons
+    )
+
+
+def test_graph_links_stories_to_families_and_items(ranker: Ranker, sme):
+    g = ranker.graph(D, K, sme)
+    ids = {n.id for n in g.nodes}
+    assert all(e.source in ids and e.target in ids for e in g.edges)
+    assert {n.id for n in g.nodes if n.kind == "story"} == {A, B, P, C, U}
+    assert ("CVE-2025-0001", "asset:Fortinet VPN") in {(e.source, e.target) for e in g.edges}
+
+
+def test_graph_keeps_recent_confirmations_and_never_looks_ahead(store, sme):
+    from tunihack_ti.store.schema import KevRecord
+
+    kev = KevRecord(cve_id=A, first_seen=D, vendor="Fortinet", product="FortiOS", ransomware="")
+    store.add_kev([kev])
+    ranker = build_ranker(store)
+    g = ranker.graph(D, K, sme)
+    assert A in {n.id for n in g.nodes}  # left the pool, kept on the map
+    assert any(n.label.startswith("kev:") for n in g.nodes)
+    before = ranker.graph(D - timedelta(days=1), K, sme)
+    assert not any(n.label.startswith("kev:") for n in before.nodes)
