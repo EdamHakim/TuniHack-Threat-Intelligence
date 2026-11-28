@@ -16,13 +16,13 @@ RASSAD gives a short, ranked and explained list of the threats to address first 
 It warns you before CISA does. The Time Machine replays any past day using only the data that existed that day, so "we flagged this N days before CISA" is evidence, not a claim.
 
 ## Operating Context
-A single-page web app (React + Vite) on a FastAPI backend that serves precomputed rankings. The demo runs offline from a frozen snapshot. Reading is done on a laptop, often on a projector during the demo.
+A single-page web app (React + Vite) on a FastAPI backend that ranks each day from the snapshot and caches the result. The demo runs offline from a frozen snapshot. Reading is done on a laptop, often on a projector during the demo.
 
 ## Capabilities and Constraints
 - Threat Intelligence track only: anticipate and prioritise threats from outside signals. Never classify a message, URL or file, audit code or configs, block anything, triage incidents or give remediation steps.
 - The profile is a ticked list of product families, each tagged internet-facing, internal or dev-only. Three frozen presets: Tunisian e-commerce SME, AI startup, Accounting office.
 - Every fact shows its source and date. Missing data shows as "unknown" and is never filled in.
-- Reason codes come from the model (SHAP). The backend sends codes and values; the frontend renders sentences from templates.
+- Reason codes come from the model (SHAP, once F4 lands; until then EPSS, matched product families and the AI-stack tag). The backend sends codes and values; the frontend renders sentences from templates.
 - The UI is in English and French, and all strings live in `web/src/i18n/*.json`. Source texts stay in their own language.
 - K = 20 everywhere.
 
@@ -35,7 +35,7 @@ A single-page web app (React + Vite) on a FastAPI backend that serves precompute
 - Wording: "threats to products like yours", "priority", "threat to watch". Never "you are vulnerable" or "threat detected".
 
 ## Evidence on Hand
-Public data only: NVD, CVE.org, CISA KEV, Vulnrichment, FIRST EPSS, PoC-in-GitHub (metadata only), CERT-FR, ANCS/tunCERT. Evaluation numbers come only from `make evidence`. Until the model lands, the UI uses synthetic stories that are labelled as synthetic. There are no testimonials, customers or users to cite.
+Public data only: NVD, CVE.org, CISA KEV, Vulnrichment, FIRST EPSS, PoC-in-GitHub (metadata only), CERT-FR, ANCS/tunCERT. Evaluation numbers come only from `make evidence`. Until the model (F4) lands, the ranking uses EPSS as of the day as its likelihood; all stories are real CVEs from the snapshot. There are no testimonials, customers or users to cite.
 
 ## Product Principles
 1. Explain every rank: a number without its reasons, source and date is not shown.
