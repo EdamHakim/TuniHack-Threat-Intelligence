@@ -3,6 +3,7 @@
 The CVSS baseline, /graph and /replay are SYNTHETIC until their features land.
 """
 
+import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import date
@@ -13,6 +14,7 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException, Query
 
 from tunihack_ti.api import synthetic
+from tunihack_ti.api.evaluation import evaluation_view
 from tunihack_ti.api.schemas import (
     AskRequest,
     AskResponse,
@@ -182,8 +184,13 @@ def replay_events(
 
 
 @app.get("/evaluation")
-def evaluation() -> EvaluationResponse:
-    # shortcut: empty stub, replaced by E1
+def evaluation(settings: Annotated[Settings, Depends(get_settings)]) -> EvaluationResponse:
+    """E1 evidence from `make evidence`: the test window once it is scored, else validation;
+    empty until either file exists (never synthetic)."""
+    for window in ("test", "validate"):
+        path = settings.evaluate.out_dir / f"evidence-{window}.json"
+        if path.exists():
+            return evaluation_view(json.loads(path.read_text("utf-8")))
     return EvaluationResponse(metrics={}, misses=[])
 
 

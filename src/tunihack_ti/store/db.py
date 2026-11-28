@@ -86,6 +86,17 @@ ORDER BY first_seen, cve_id
 """
 
 
+# today's NVD CVSS, else the CNA's own score: for the CVSS baseline only, never a feature
+CVSS_AS_OF_QUERY = """
+SELECT c.cve_id, coalesce(n.cvss_score, c.cvss_score) AS cvss_score,
+       CASE WHEN n.cvss_score IS NULL THEN 'CVE.org' ELSE 'NVD' END AS source,
+       coalesce(n.first_seen, c.first_seen) AS first_seen
+FROM cve c LEFT JOIN nvd_cvss n ON n.cve_id = c.cve_id AND n.first_seen <= $day
+WHERE c.cve_id IN (SELECT unnest($ids::VARCHAR[])) AND c.first_seen <= $day
+ORDER BY c.cve_id
+"""
+
+
 class Store:
     """Point-in-time store: a read on day D sees only rows first seen on or before D."""
 
@@ -201,6 +212,15 @@ class Store:
         """Each CVE's latest EPSS row first seen on or before `day`; CVEs with none are absent."""
         params = {"ids": list(cve_ids), "day": day}
         return self._read(EPSS_AS_OF_QUERY, params)
+
+    def cvss_as_of(self, cve_ids: Sequence[str], day: date) -> pa.Table:
+        """CVSS baseline score per CVE public on `day`: NVD's, else the CNA's, else null."""
+        return self._read(CVSS_AS_OF_QUERY, {"ids": list(cve_ids), "day": day})
+
+    def kev_dates(self) -> dict[str, date]:
+        """Every KEV `dateAdded`, past or future of any D. The label: only E1 reads it."""
+        rows = self._run("SELECT cve_id, first_seen FROM kev")
+        return {r[0]: r[1] for r in rows}  # pyright: ignore[reportReturnType]
 
     def cve_births(self, start: date, end: date) -> pa.Table:
         """CVEs first seen in the inclusive window `[start, end]` (F7 daily series input)."""

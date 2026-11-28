@@ -1,4 +1,4 @@
-.PHONY: fmt check test ingest update
+.PHONY: fmt check test ingest update evidence evidence-validate
 
 fmt:
 	uv run ruff format .
@@ -17,3 +17,11 @@ ingest:
 
 update:
 	uv run python -m tunihack_ti.ingest --update
+
+# final run: scores the test window, which happens once, with the chosen model (AGENTS.md)
+evidence:
+	uv run python -m tunihack_ti.evaluate --window validate --window test
+
+# while choosing the model: validation window only
+evidence-validate:
+	uv run python -m tunihack_ti.evaluate --window validate

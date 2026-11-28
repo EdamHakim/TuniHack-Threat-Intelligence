@@ -32,6 +32,11 @@ rank:
   fuzzy_max_edits: 1
   fuzzy_min_len: 6
   cache_size: 128
+# evidence (E1): not frozen; the metrics, K, split and label above are
+evaluate:
+  out_dir: eval
+  bootstrap_reps: 1000
+  seed: 20261128
 # trends (F7): not frozen; tune on validation only, never on test-window KEV
 trends:
   history_days: 90
