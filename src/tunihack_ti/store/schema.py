@@ -5,8 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, FiniteFloat
 
-Table = Literal["cve", "kev", "epss"]
-TABLES: tuple[Table, ...] = ("cve", "kev", "epss")
+Table = Literal["cve", "kev", "epss", "poc"]
+TABLES: tuple[Table, ...] = ("cve", "kev", "epss", "poc")
 
 
 class CveRecord(BaseModel):
@@ -48,3 +48,15 @@ class EpssFile(BaseModel):
     score_date: date
     model_version: str | None
     skip_lines: int  # leading "#model_version:..." comment lines before the CSV header
+
+
+class PocRecord(BaseModel):
+    """A public proof-of-concept repo from the PoC-in-GitHub index. Metadata only: no code, no
+    stars (today's count grows after exploitation news, AGENTS.md). `first_seen` = `created_at`."""
+
+    model_config = ConfigDict(frozen=True)
+
+    cve_id: str
+    first_seen: date
+    url: str
+    fork: bool

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from tunihack_ti.store import Store
-from tunihack_ti.store.schema import TABLES, CveRecord, EpssFile, KevRecord
+from tunihack_ti.store.schema import TABLES, CveRecord, EpssFile, KevRecord, PocRecord
 
 D = date(2025, 3, 10)
 EPSS_ROWS = "CVE-A,0.5,0.9\nCVE-B,0.1,0.2\nCVE-Z,0.9,0.99\n"
@@ -34,6 +34,12 @@ def kev(cve_id: str, added: date) -> KevRecord:
     )
 
 
+def poc(cve_id: str, created: date) -> PocRecord:
+    return PocRecord(
+        cve_id=cve_id, first_seen=created, url=f"https://github.com/x/{cve_id}", fork=False
+    )
+
+
 def epss_file(tmp_path: Path, day: date, rows: str) -> EpssFile:
     path = tmp_path / f"epss_{day}.csv.gz"
     with gzip.open(path, "wt") as f:
@@ -46,6 +52,7 @@ def store(tmp_path):
     s = Store.open()
     s.replace_cves([cve("CVE-A", date(2025, 3, 1)), cve("CVE-B", date(2025, 3, 20))])
     s.replace_kev([kev("CVE-A", date(2025, 3, 5)), kev("CVE-B", date(2025, 4, 1))])
+    s.replace_pocs([poc("CVE-A", date(2025, 3, 2)), poc("CVE-B", date(2025, 3, 22))])
     for day in (date(2025, 3, 9), date(2025, 3, 11), date(2025, 3, 21)):
         s.put_epss(epss_file(tmp_path, day, EPSS_ROWS), window_days=30)
     yield s
@@ -62,6 +69,7 @@ def test_as_of_never_sees_the_future(store, table):
 def test_as_of_contents_on_d(store):
     assert [r["cve_id"] for r in store.as_of("cve", D).to_pylist()] == ["CVE-A"]
     assert [r["cve_id"] for r in store.as_of("kev", D).to_pylist()] == ["CVE-A"]
+    assert [r["cve_id"] for r in store.as_of("poc", D).to_pylist()] == ["CVE-A"]
     epss = [(r["cve_id"], r["first_seen"]) for r in store.as_of("epss", D).to_pylist()]
     assert epss == [("CVE-A", date(2025, 3, 9))]
 
