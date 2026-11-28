@@ -56,6 +56,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 ### F3. Threat stories
 - Links items that share a CVE ID (CVE ↔ advisory ↔ proof-of-concept ↔ KEV). Grouping by product family is decided while building.
 - Each story shows its sources and a timeline: "first seen in CERT-FR, 4 days before NVD".
+- **Status:** one story per CVE with its CERT-FR, ANCS, PoC and KEV timeline (`GET /stories/{id}`). No product-family grouping (DESIGN §3.6).
 
 ### F4. Exploitation-likelihood model
 - Predicts: will this CVE be added to CISA KEV within 90 days?
@@ -69,10 +70,12 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 - Score = exploitation likelihood × relevance to the profile × trend bonus.
 - Top 20 stories in the main list; non-matching threats go to a "global watch" tab.
 - A critical CVE in software the user doesn't run is visibly ranked low, with the reason.
+- **Status:** live on `GET /rank` with relevance and trend bonus. The likelihood is EPSS as of D until F4 lands.
 
 ### F6. Explanation panel
 - Score breakdown, top 3 reasons, matched product families, contested flag, source timeline and links to the public pages.
 - **Every fact shows its source and date** ("EPSS 0.42 · FIRST · 12 Mar 2025"). Missing data shows as "unknown", never filled in.
+- **Status:** live, with source and date on every fact. Reasons are EPSS, CVSS and product relevance until F4 adds SHAP reasons.
 
 ### F7. Emerging-trend alarms ✅
 - Daily counts per product family and per CWE, watched with CUSUM / EWMA burst detection.
@@ -87,10 +90,12 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 - **CVSS side-by-side toggle**: the plain CVSS list next to ours for the same day.
 - **Misses toggle**: confirmed-exploited CVEs we never ranked in the top 20, and why.
 - Two modes: Global (the evaluated ranking) and Profile (stories for a preset).
+- **Status:** slider, CVSS side-by-side, KEV banner and misses work; it replays the EPSS-based ranking until F4 lands, and its events need `uv run python -m tunihack_ti.evaluate.replay`.
 
 ### E1. Evidence pack
 - `make evidence` regenerates all metrics from code: precision@20, recall@20, lead times, false positives, false negatives, burst-alarm backtest, and the list of external tools.
 - Test window and success bar committed to git before results were seen.
+- **Status:** validation-window evidence and the burst backtest regenerate from code (`evaluate --window validate`). The test window is scored once, with the chosen F4 model.
 
 ### E2. Fixed acceptance cases
 Four real CVEs checked against a preset profile, as automated tests and as demo moments. They add to the held-out evaluation; they don't replace it.

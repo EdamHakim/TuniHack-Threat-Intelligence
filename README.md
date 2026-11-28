@@ -88,7 +88,7 @@ flowchart LR
 | **Data** | DuckDB (analytics) and a Parquet snapshot, behind one `store` module; Postgres later for user data |
 | **Engine** | Python 3.12, uv, scikit-learn, LightGBM, XGBoost, SHAP, rapidfuzz, httpx |
 | **API** | FastAPI + pydantic, settings from `config/settings.yaml` |
-| **Web** | React + Vite + TypeScript, react-force-graph, Recharts, English / French |
+| **Web** | React + Vite + TypeScript, react-force-graph, English / French |
 | **AI** | Exploitation model trained by us; an external LLM only for the grounded Q&A panel |
 | **Checks** | ruff, basedpyright, pytest (leakage tests and acceptance cases) |
 
@@ -126,7 +126,7 @@ sequenceDiagram
   actor U as IT lead
   participant W as Web
   participant A as FastAPI
-  participant S as store (precomputed rankings)
+  participant S as store (snapshot, as of D)
 
   U->>W: drag the slider to day D, press play
   W->>A: GET /rank?as_of=D&k=20
@@ -139,7 +139,7 @@ sequenceDiagram
   W-->>U: banner "We flagged this N days before CISA"
 ```
 
-Rankings are precomputed for every day of the test window, so playback is smooth and offline.
+Rankings are computed on demand from the snapshot for the requested day and cached per API worker; the KEV events the Time Machine plays are precomputed by `evaluate.replay` into `eval/`, so playback runs offline.
 
 </details>
 
@@ -239,11 +239,11 @@ Status as of 28 Nov 2026, from [docs/FEATURES.md](docs/FEATURES.md).
 ## Repository layout
 
 ```
-src/tunihack_ti/  settings, profiles; ingest, correlate, model, rank, trends, api, store
+src/tunihack_ti/  settings, profiles; ingest, correlate, model, rank, trends, evaluate, api, store
                   (store is the only module that touches the database)
 config/           settings.yaml, profiles.yaml (frozen presets)
 data/snapshot/    frozen public data used by the demo and evaluation
-eval/             evaluation scripts and generated evidence
+eval/             generated evidence (written by tunihack_ti.evaluate)
 web/              React + Vite frontend (English / French)
 tests/            tests per area
 docs/             design, features, disclosure, plans
