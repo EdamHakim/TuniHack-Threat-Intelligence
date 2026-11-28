@@ -1,4 +1,4 @@
-# TuniHack Threat Intelligence prototype — warns you before CISA does
+# RASSAD — AI-powered threat intelligence that warns you before CISA does
 
 **TuniHack 12.0 · Threat Intelligence track** · Theme: *Smart Threats, Smarter Defense*
 

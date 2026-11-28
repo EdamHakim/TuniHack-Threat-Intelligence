@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 
+from tunihack_ti.api import synthetic
 from tunihack_ti.api.schemas import (
     AskRequest,
     AskResponse,
@@ -19,7 +20,7 @@ from tunihack_ti.api.schemas import (
 from tunihack_ti.profiles import Profile, load_profiles
 from tunihack_ti.settings import Settings, get_settings
 
-app = FastAPI(title="TuniHack Threat Intelligence")
+app = FastAPI(title="RASSAD")
 
 # shortcut: in-memory, lost on restart and per worker; Postgres once multi-user (DESIGN §3)
 PROFILES: dict[str, Profile] = load_profiles()
@@ -67,16 +68,17 @@ def rank(
 ) -> RankResponse | GlobalRankResponse:
     # default K comes from settings.yaml so the API and the evaluation never diverge (#23)
     k = settings.k if k is None else k
-    # shortcut: empty stub, replaced by F5
-    if profile is None:
-        return GlobalRankResponse(as_of=as_of, k=k, cves=[])
-    return RankResponse(profile=profile, as_of=as_of, k=k, stories=[], global_watch=[])
+    # shortcut: SYNTHETIC fixture, replaced by F5
+    return synthetic.rank(as_of, k, PROFILES[profile] if profile else None)
 
 
 @app.get("/stories/{story_id}")
 def story(story_id: str, as_of: AsOf) -> StoryDetail:
-    # shortcut: empty stub, replaced by F3
-    raise HTTPException(404, f"unknown story: {story_id}")
+    # shortcut: SYNTHETIC fixture, replaced by F3
+    found = synthetic.story(story_id, as_of)
+    if found is None:
+        raise HTTPException(404, f"unknown story: {story_id}")
+    return found
 
 
 @app.get("/trends")
