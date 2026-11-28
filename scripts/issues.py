@@ -50,16 +50,16 @@ def parse_features(md: str) -> list[Ticket]:
     tickets: list[Ticket] = []
     for line in md.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if not line.startswith("| ") or len(cells) != 7 or not ID.match(cells[0]):
+        if not line.startswith("| ") or len(cells) != 6 or not ID.match(cells[0]):
             continue
-        fid, feature, area, priority, owner, verb, status = cells
+        fid, feature, area, priority, verb, status = cells
         if status in ("✅", "❌"):
             continue
         if area not in AREAS:
             raise ValueError(f"{fid}: unknown area {area!r}")
         body = sections.get(fid) or "No details in FEATURES.md yet."
-        # no owner labels: people assign themselves on GitHub; the role is only a suggestion
-        body += f"\n\nSuggested owner: {owner} · Track verb: {verb} · Status: {status}"
+        # no owner: people assign themselves on GitHub
+        body += f"\n\nTrack verb: {verb} · Status: {status}"
         body += " · Source: docs/FEATURES.md"
         labels = (f"priority: {priority.lower()}", f"area: {area.lower()}", "enhancement")
         tickets.append(Ticket(f"[{area}] {fid}: {feature}", body, labels))
