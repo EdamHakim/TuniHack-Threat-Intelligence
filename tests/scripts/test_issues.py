@@ -1,5 +1,5 @@
 import pytest
-from issues import parse_features
+from issues import FOLLOW_UPS, LABELS, Ticket, create_issue, parse_features, plan_issues
 
 from tunihack_ti.settings import REPO_ROOT
 
@@ -72,3 +72,35 @@ def test_row_without_section():
 def test_unknown_owner_raises():
     with pytest.raises(ValueError, match="X4"):
         parse_features(TABLE + "| X4 | Typo | Must | Backed | — | ⬜ |\n")
+
+
+KNOWN = set(LABELS) | {"enhancement", "bug", "documentation", "accessibility"}
+
+
+def test_every_label_is_known():
+    for t in parse_features(MD) + FOLLOW_UPS:
+        assert set(t.labels) <= KNOWN, t.title
+
+
+def test_follow_ups_have_one_priority_each():
+    assert len(FOLLOW_UPS) == 8
+    for t in FOLLOW_UPS:
+        assert sum(label.startswith("priority: ") for label in t.labels) == 1, t.title
+
+
+def test_plan_skips_existing_titles():
+    a, b = Ticket("A", "x", ()), Ticket("B", "y", ())
+    assert plan_issues([a, b], {"A"}) == [b]
+    assert plan_issues([a, b], {"A", "B"}) == []
+
+
+def test_create_passes_body_on_stdin_utf8():
+    calls = []
+    create_issue(
+        Ticket("T", "« vôtres » →", ("bug", "priority: must")),
+        run=lambda *a, **kw: calls.append((a, kw)),
+    )
+    (args,), kw = calls[0]
+    assert args[:3] == ["gh", "issue", "create"] and "--body-file" in args
+    assert args.count("--label") == 2
+    assert kw["input"] == "« vôtres » →".encode() and kw["check"] is True

@@ -127,6 +127,7 @@ uv run pytest
 ## Bookkeeping
 
 - When a feature lands, update its status in `docs/FEATURES.md` (⬜ 🟨 ✅ ❌).
+- Work is tracked as GitHub issues, created from FEATURES.md by `uv run python scripts/issues.py --apply` (dry run without the flag); priority labels mirror FEATURES.md.
 - Remove a *planned* marker from the README only after actually running that command.
 - Build the smallest thing that works end to end first. Must features before Should; Stretch only after 04:00 on 29 Nov.
 
