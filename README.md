@@ -185,7 +185,7 @@ Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js 20+.
 ```bash
 # backend
 uv sync
-uv run python -m tunihack_ti.ingest                  # planned: build data/snapshot/ (CVE.org, KEV, EPSS so far; ~3 GB download, resumable)
+uv run python -m tunihack_ti.ingest                  # build data/snapshot/ (CVE.org, KEV, EPSS so far; ~3 GB download, resumable)
 uv run tunihack-ti train                              # planned: train the model on the training window
 uv run uvicorn tunihack_ti.api.main:app --reload      # API on http://localhost:8000 (docs at /docs)
 
