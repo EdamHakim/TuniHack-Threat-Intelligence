@@ -14,7 +14,6 @@ IDS = [
     "F8",
     "E1",
     "E2",
-    "R1",
     "F9",
     "F10",
     "F10b",
@@ -44,7 +43,7 @@ def test_priority_labels():
         "priority: must",
         "enhancement",
     )  # no owner labels: people self-assign
-    assert t["R1"].labels == ("priority: must", "enhancement")
+    assert t["E2"].labels == ("priority: must", "enhancement")
     assert t["F9"].labels[0] == "priority: should"
     assert t["S1"].labels[0] == "priority: stretch"
 
