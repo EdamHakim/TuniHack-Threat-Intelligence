@@ -1,6 +1,7 @@
 """Leakage tests for the F5 ranking queries: the day-D pool and EPSS as of D."""
 
 import gzip
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -83,3 +84,12 @@ def test_epss_as_of_omits_cves_without_rows(tmp_path):
     put_epss(s, tmp_path, D, "CVE-A,0.3,0.5\n")
     assert s.epss_as_of(["CVE-A", "CVE-B"], D).column("cve_id").to_pylist() == ["CVE-A"]
     assert s.epss_as_of([], D).num_rows == 0
+
+
+def test_reads_are_safe_from_many_threads():
+    # FastAPI runs sync endpoints in a threadpool over the one shared Store
+    store = Store.open()
+    store.replace_cves([cve(f"CVE-2025-{i:04d}", D - timedelta(days=1)) for i in range(200)])
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = [f.result() for f in [pool.submit(pool_ids, store, D) for _ in range(64)]]
+    assert all(len(r) == 200 for r in results)
