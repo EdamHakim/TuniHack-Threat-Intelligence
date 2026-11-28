@@ -21,7 +21,7 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 | F5 | Ranking for a profile | BACKEND | Must | Prioritise | ⬜ |
 | F6 | Explanation panel | FRONTEND | Must | Prioritise | 🟨 |
 | F7 | Emerging-trend alarms | AI | Must | Trends | ⬜ |
-| F8 | Time Machine replay | FRONTEND | Must | All four | ⬜ |
+| F8 | Time Machine replay | FRONTEND | Must | All four | 🟨 |
 | E1 | Evidence pack (`make evidence`) and misses list | AI | Must | — | ⬜ |
 | E2 | Four fixed acceptance cases (tests + demo) | AI | Must | Prioritise | ⬜ |
 | F9 | Live Threat Map | FRONTEND | Should | Correlate | ⬜ |

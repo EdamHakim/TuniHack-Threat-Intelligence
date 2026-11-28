@@ -8,11 +8,15 @@ type Props = {
   selected: string | null
   onSelect: (id: string, open: boolean) => void
   muted?: boolean
+  // hindsight marks for the CVSS comparison: ids CISA confirmed within the label window
+  later?: Set<string>
+  label?: string
+  idPrefix?: string
 }
 
 const STEP: Record<string, number> = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }
 
-export default function RankList({ rows, selected, onSelect, muted }: Props) {
+export default function RankList({ rows, selected, onSelect, muted, later, label, idPrefix = 'row' }: Props) {
   const { t } = useT()
   const listRef = useRef<HTMLUListElement>(null)
 
@@ -38,14 +42,14 @@ export default function RankList({ rows, selected, onSelect, muted }: Props) {
       className={`rank${muted ? ' rank--muted' : ''}`}
       role="listbox"
       tabIndex={0}
-      aria-label={t('list.aria')}
-      aria-activedescendant={selected ? `row-${selected}` : undefined}
+      aria-label={label ?? t('list.aria')}
+      aria-activedescendant={selected ? `${idPrefix}-${selected}` : undefined}
       onKeyDown={onKey}
     >
       {rows.map((r, i) => (
         <li
           key={r.id}
-          id={`row-${r.id}`}
+          id={`${idPrefix}-${r.id}`}
           role="option"
           aria-selected={r.id === selected}
           className="row"
@@ -61,6 +65,7 @@ export default function RankList({ rows, selected, onSelect, muted }: Props) {
               ))}
               {r.emerging && <span className="chip chip--teal">{t('badge.emerging')}</span>}
               {r.contested && <span className="chip chip--amber">{t('badge.contested')}</span>}
+              {later?.has(r.id) && <span className="chip chip--red">{t('badge.later')}</span>}
             </div>
           </div>
           <div className="row__score" aria-label={`${t('score.score')} ${num(r.score.score)}`}>
