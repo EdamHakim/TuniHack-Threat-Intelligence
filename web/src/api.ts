@@ -53,3 +53,13 @@ export const isAi = (s: StorySummary) => s.reasons.some((r) => r.code === 'ai_st
 
 export type GraphNode = { id: string; kind: 'asset' | 'story' | 'item'; label: string; score: number | null }
 export type GraphResponse = { nodes: GraphNode[]; edges: { source: string; target: string }[] }
+
+export async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const r = await fetch(`/api${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  if (!r.ok) throw new Error(`${r.status} ${path}`)
+  return (await r.json()) as T
+}
+
+// what-if edits are saved as throwaway profiles; the picker hides them
+export const WHATIF = 'whatif-'
+export type Asset = Profile['assets'][number]

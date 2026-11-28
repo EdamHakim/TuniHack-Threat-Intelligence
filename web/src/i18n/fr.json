@@ -109,5 +109,13 @@
   "map.likely": "Exploitation probable",
   "map.unlikely": "Moins probable",
   "map.kev": "Confirmée par la CISA",
-  "map.asset": "Famille de produits"
+  "map.asset": "Famille de produits",
+  "whatif.toggle": "Et si",
+  "whatif.toggle_edited": "Et si · modifié",
+  "whatif.option": "Et si (profil modifié)",
+  "whatif.aria": "Et si : modifier les familles de produits",
+  "whatif.help": "Cochez les familles de produits que vous utilisez. Le classement se recalcule à chaque changement. {n} cochées.",
+  "whatif.reset": "Revenir au profil prédéfini",
+  "whatif.error": "Impossible d'enregistrer la modification. Le classement affiche le dernier profil enregistré.",
+  "whatif.crit": "Exposition de {family}"
 }

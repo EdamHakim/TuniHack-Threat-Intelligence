@@ -5,7 +5,10 @@ import {
   getJson,
   isAi,
   isSynthetic,
+  postJson,
   storyOf,
+  WHATIF,
+  type Asset,
   type Criticality,
   type GlobalRankResponse,
   type GraphResponse,
@@ -25,6 +28,7 @@ import RankList from './RankList'
 import StoryPanel from './StoryPanel'
 import TimeMachine, { TEST_FROM, TEST_TO } from './TimeMachine'
 import TrendStrip from './TrendStrip'
+import WhatIf from './WhatIf'
 
 const ThreatMap = lazy(() => import('./ThreatMap')) // the graph library only loads with the map
 
@@ -62,6 +66,9 @@ export default function App() {
   const [trends, setTrends] = useState<Load<TrendAlarm[]>>('loading')
   const [view, setView] = useState<'list' | 'map'>('list')
   const [graph, setGraph] = useState<Load<GraphResponse>>('loading')
+  const [editing, setEditing] = useState(false)
+  const [whatif, setWhatif] = useState<{ base: string; assets: Asset[] } | null>(null)
+  const [whatifFailed, setWhatifFailed] = useState(false)
 
   useEffect(() => {
     getJson<Profile[]>('/profiles')
@@ -131,6 +138,23 @@ export default function App() {
     return () => ctl.abort()
   }, [view, profileId, asOf, retry])
 
+  // every edit becomes a throwaway profile, so the ranking re-scores through the same /rank call
+  // shortcut: each edit adds one in-memory profile on the server; fine for a demo, prune once profiles persist
+  useEffect(() => {
+    if (!whatif) return
+    const id = setTimeout(() => {
+      const p: Profile = { id: `${WHATIF}${crypto.randomUUID().slice(0, 8)}`, name: 'What-if', assets: whatif.assets }
+      postJson<Profile>('/profiles', p)
+        .then((made) => {
+          setWhatifFailed(false)
+          setProfiles((ps) => (typeof ps === 'object' ? [...ps, made] : ps))
+          setProfileId(made.id)
+        })
+        .catch(() => setWhatifFailed(true))
+    }, 250)
+    return () => clearTimeout(id)
+  }, [whatif])
+
   // hindsight only: which CVEs CISA confirmed in the label window after this day
   const laterCves = useMemo(() => {
     const end = addDays(asOf, LABEL_DAYS)
@@ -187,6 +211,13 @@ export default function App() {
     select(id, true)
   }
   const top = rows.slice(0, 20)
+  const presets = typeof profiles === 'object' ? profiles.filter((p) => !p.id.startsWith(WHATIF)) : []
+  const families = [...new Set(presets.flatMap((p) => p.assets.map((a) => a.family)))].sort()
+  const current = typeof profiles === 'object' ? profiles.find((x) => x.id === profileId) : undefined
+  const resetWhatif = () => {
+    if (whatif) setProfileId(whatif.base)
+    setWhatif(null)
+  }
 
   return (
     <>
@@ -207,12 +238,14 @@ export default function App() {
             disabled={typeof profiles !== 'object'}
             onChange={(e) => {
               setProfileId(e.target.value)
+              setWhatif(null)
               setSelected(null)
               setTab('mine')
             }}
           >
+            {profileId?.startsWith(WHATIF) && <option value={profileId}>{t('whatif.option')}</option>}
             {typeof profiles === 'object' &&
-              profiles.map((p) => (
+              presets.map((p) => (
                 <option key={p.id} value={p.id}>
                   {t(`profile.${p.id}`, p.name)}
                 </option>
@@ -278,6 +311,11 @@ export default function App() {
                   ))}
                 </span>
               )}
+              {profileId !== GLOBAL && (
+                <button type="button" className={`pill${editing ? ' is-on' : ''}`} aria-pressed={editing} aria-expanded={editing} onClick={() => setEditing(!editing)}>
+                  {whatif ? t('whatif.toggle_edited') : t('whatif.toggle')}
+                </button>
+              )}
               <button type="button" className={`pill${aiOnly ? ' is-on' : ''}`} aria-pressed={aiOnly} onClick={() => setAiOnly(!aiOnly)}>
                 {t('ai.toggle')}
               </button>
@@ -285,6 +323,16 @@ export default function App() {
                 <span className="muted small">{fill(t('ai.count'), { n: allRows.filter(isAi).length, total: allRows.length })}</span>
               )}
             </div>
+            {editing && profileId !== GLOBAL && current && (
+              <WhatIf
+                families={families}
+                assets={whatif?.assets ?? current.assets}
+                edited={whatif !== null}
+                failed={whatifFailed}
+                onChange={(assets) => setWhatif({ base: whatif?.base ?? current.id, assets })}
+                onReset={resetWhatif}
+              />
+            )}
             <TrendStrip alarms={trends} aiOnly={aiOnly} />
           </header>
           {profiles === 'error' || rank === 'error' ? (

@@ -109,5 +109,13 @@
   "map.likely": "Likely to be exploited",
   "map.unlikely": "Less likely",
   "map.kev": "Confirmed by CISA",
-  "map.asset": "Product family"
+  "map.asset": "Product family",
+  "whatif.toggle": "What-if",
+  "whatif.toggle_edited": "What-if · edited",
+  "whatif.option": "What-if (edited profile)",
+  "whatif.aria": "What-if: edit the product families",
+  "whatif.help": "Tick the product families you use. The ranking re-scores as you change them. {n} ticked.",
+  "whatif.reset": "Back to the preset",
+  "whatif.error": "Could not save the edit. The ranking still shows the last saved profile.",
+  "whatif.crit": "How exposed is {family}"
 }
