@@ -1,30 +1,13 @@
+import re
+
 from issues import FOLLOW_UPS, LABELS, Ticket, create_issue, parse_features, plan_issues
 
 from tunihack_ti.settings import REPO_ROOT
 
 MD = (REPO_ROOT / "docs" / "FEATURES.md").read_text(encoding="utf-8")
-IDS = [
-    "F1",
-    "F2",
-    "F3",
-    "F4",
-    "F5",
-    "F6",
-    "F7",
-    "F8",
-    "E1",
-    "E2",
-    "R1",
-    "F9",
-    "F10",
-    "F10b",
-    "F11",
-    "F12",
-    "F13",
-    "S1",
-    "S2",
-    "F14",
-]
+# open IDs read straight from the Overview table, so adding a feature needs no test edit
+ROWS = [[c.strip() for c in line.strip().strip("|").split("|")] for line in MD.splitlines()]
+IDS = [r[0] for r in ROWS if re.fullmatch(r"[A-Z]\d+b?", r[0]) and r[-1] not in ("✅", "❌")]
 
 
 def by_id(tickets):
@@ -32,6 +15,7 @@ def by_id(tickets):
 
 
 def test_parses_every_open_feature():
+    assert {"F1", "F4", "F8", "E1", "E2"} <= set(IDS)  # guards against an empty or broken table
     assert [t.title.split(":")[0] for t in parse_features(MD)] == IDS
     assert (
         by_id(parse_features(MD))["F1"].title == "F1: Company profile (product families + presets)"
