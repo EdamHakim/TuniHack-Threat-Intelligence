@@ -1,4 +1,4 @@
-# TuniHack Threat Intelligence prototype — warns you before CISA does
+# RASSAD — warns you before CISA does
 
 Design doc · TuniHack 12.0, Threat Intelligence track · 28 Nov 2026
 Status: draft for team approval
