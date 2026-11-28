@@ -31,6 +31,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 | F13 | Tunisian scam-trend panel | Stretch | ML 2 + Backend | Trends | ⬜ |
 | S1 | Meaning-based links (multilingual embeddings) | Stretch | ML 2 | Correlate | ⬜ |
 | S2 | MITRE ATT&CK techniques per story | Stretch | ML 2 + Backend | Correlate | ⬜ |
+| F14 | Mascot (pixel watchman) | Stretch | Frontend | — | ⬜ |
 
 ## Must
 
@@ -128,6 +129,13 @@ Four real CVEs checked against a preset profile, as automated tests and as demo 
 ### S2. MITRE ATT&CK techniques
 - Shows the attacker techniques linked to a story's CVEs, using public CVE→technique mappings, to explain *how* the threat could be used.
 - Check how many CVEs the mappings cover before building it.
+
+### F14. Mascot
+- A small pixel-art character (name TBD) that walks along the bottom of the page and comments on the current day. It is drawn in code from parts (eyes, mouth, arms, legs), with no sprite sheet. Idea taken from the "Gus" mascot in [R4M-0/astro](https://github.com/R4M-0/astro).
+- Minimum version: 4 poses (idle, talk, celebrate, sleep) and one speech bubble.
+- It reacts to existing data only: celebrates on the Time Machine banner ("We flagged this N days before CISA"), looks surprised on a burst alarm, sleeps when the top 20 has nothing new, and owns up to misses ("I missed this one, here's why").
+- Bubbles are fixed templates filled from `/rank`, `/trends` and `/replay/events`, never LLM text. Every bubble shows its source and date, uses "threat to watch" wording, and lives in `en.json` / `fr.json`.
+- It can be hidden and stays still when the user prefers reduced motion.
 
 ## Never in scope
 
