@@ -50,3 +50,6 @@ export type TrendsResponse = { as_of: string; alarms: TrendAlarm[] }
 // ai_stack reason instead, so this list only picks which trend alarms belong to the AI view
 export const AI_FAMILIES = new Set(['Langflow', 'Ollama', 'vLLM', 'LangChain', 'ComfyUI', 'MLflow', 'Gradio'])
 export const isAi = (s: StorySummary) => s.reasons.some((r) => r.code === 'ai_stack')
+
+export type GraphNode = { id: string; kind: 'asset' | 'story' | 'item'; label: string; score: number | null }
+export type GraphResponse = { nodes: GraphNode[]; edges: { source: string; target: string }[] }

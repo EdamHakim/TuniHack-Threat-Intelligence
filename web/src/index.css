@@ -339,6 +339,17 @@ button, select { font: inherit; color: inherit; }
 .trends__stat { color: var(--amber); font-size: 12px; }
 .is-ai .trends__stat { color: var(--teal); }
 
+/* ---------- live threat map (F9) ---------- */
+.seg { display: inline-flex; gap: 4px; }
+.map { position: relative; height: min(64vh, 640px); min-height: 360px; overflow: hidden; }
+.map--loading { padding: 16px; }
+.map--loading .skeleton { height: 100%; }
+.map canvas { display: block; }
+.map__legend { position: absolute; left: 14px; bottom: 12px; list-style: none; margin: 0; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 4px 14px; border-radius: 14px; background: rgb(7 17 29 / 0.7); backdrop-filter: blur(8px); pointer-events: none; }
+.map__legend li { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dot--ring { border: 1.5px solid var(--ice); background: var(--ground); }
+
 @media (max-width: 1023px) {
   .room { grid-template-columns: 1fr; }
   .nav { position: relative; top: 0; }

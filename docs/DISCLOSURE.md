@@ -32,6 +32,7 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | DuckDB, PyArrow | Point-in-time store and Parquet snapshot | MIT / Apache-2.0 | 28 Nov 2026 |
 | React, Vite | Frontend | MIT / MIT | 28 Nov 2026 |
 | Geist, Geist Mono (Vercel, via @fontsource-variable) | UI typefaces, self-hosted so the offline demo keeps them | SIL OFL 1.1 | 28 Nov 2026 |
+| react-force-graph-2d 1.29.2 (vasturiano, with force-graph and d3-force) | Live Threat Map (F9): force layout and canvas drawing | MIT | 28 Nov 2026 |
 
 ## Development tools
 

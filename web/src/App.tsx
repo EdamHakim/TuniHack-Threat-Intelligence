@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   cveAsStory,
   cveOf,
@@ -8,6 +8,7 @@ import {
   storyOf,
   type Criticality,
   type GlobalRankResponse,
+  type GraphResponse,
   type Profile,
   type RankResponse,
   type ReplayEvent,
@@ -24,6 +25,8 @@ import RankList from './RankList'
 import StoryPanel from './StoryPanel'
 import TimeMachine, { TEST_FROM, TEST_TO } from './TimeMachine'
 import TrendStrip from './TrendStrip'
+
+const ThreatMap = lazy(() => import('./ThreatMap')) // the graph library only loads with the map
 
 const LABEL_DAYS = 90 // frozen label window (AGENTS.md), used only for the hindsight marks
 const GLOBAL = ''
@@ -57,6 +60,8 @@ export default function App() {
   const [baseline, setBaseline] = useState<Load<StorySummary[]>>('loading')
   const [aiOnly, setAiOnly] = useState(false)
   const [trends, setTrends] = useState<Load<TrendAlarm[]>>('loading')
+  const [view, setView] = useState<'list' | 'map'>('list')
+  const [graph, setGraph] = useState<Load<GraphResponse>>('loading')
 
   useEffect(() => {
     getJson<Profile[]>('/profiles')
@@ -114,6 +119,17 @@ export default function App() {
       .catch(() => !ctl.signal.aborted && setTrends('error'))
     return () => ctl.abort()
   }, [profileId, asOf, retry])
+
+  useEffect(() => {
+    if (view !== 'map' || profileId === null) return
+    const ctl = new AbortController()
+    setGraph((g) => (typeof g === 'object' ? g : 'loading'))
+    const q = new URLSearchParams({ as_of: asOf, ...(profileId ? { profile: profileId } : {}) })
+    getJson<GraphResponse>(`/graph?${q}`, ctl.signal)
+      .then(setGraph)
+      .catch(() => !ctl.signal.aborted && setGraph('error'))
+    return () => ctl.abort()
+  }, [view, profileId, asOf, retry])
 
   // hindsight only: which CVEs CISA confirmed in the label window after this day
   const laterCves = useMemo(() => {
@@ -253,6 +269,15 @@ export default function App() {
               </div>
             )}
             <div className="listcol__tools">
+              {!compare && (
+                <span className="seg" role="group" aria-label={t('view.aria')}>
+                  {(['list', 'map'] as const).map((v) => (
+                    <button key={v} type="button" className={`pill${view === v ? ' is-on' : ''}`} aria-pressed={view === v} onClick={() => setView(v)}>
+                      {t(`view.${v}`)}
+                    </button>
+                  ))}
+                </span>
+              )}
               <button type="button" className={`pill${aiOnly ? ' is-on' : ''}`} aria-pressed={aiOnly} onClick={() => setAiOnly(!aiOnly)}>
                 {t('ai.toggle')}
               </button>
@@ -275,6 +300,16 @@ export default function App() {
                 <li key={i} className="row row--skeleton"><span className="skeleton" /></li>
               ))}
             </ul>
+          ) : view === 'map' && !compare ? (
+            graph === 'error' ? (
+              <p className="state" role="alert">{t('map.error')}</p>
+            ) : graph === 'loading' ? (
+              <div className="map map--loading"><span className="skeleton skeleton--block" /></div>
+            ) : (
+              <Suspense fallback={<div className="map map--loading"><span className="skeleton skeleton--block" /></div>}>
+                <ThreatMap key={profileId} graph={graph} rows={allRows} selected={selected} onSelect={(id) => select(id, true)} />
+              </Suspense>
+            )
           ) : rows.length === 0 ? (
             <p className="state muted">{aiOnly ? t('ai.empty') : tab === 'mine' ? t('list.empty') : t('list.empty_watch')}</p>
           ) : (

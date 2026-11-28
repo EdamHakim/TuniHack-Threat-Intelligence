@@ -100,5 +100,14 @@
   "trends.kicker": "Bursts",
   "trends.since": "RASSAD · since {date}",
   "trends.none": "No unusual burst this week.",
-  "trends.none_ai": "No unusual burst in AI or LLM tooling this week."
+  "trends.none_ai": "No unusual burst in AI or LLM tooling this week.",
+  "view.aria": "View",
+  "view.list": "List",
+  "view.map": "Map",
+  "map.aria": "Threat map: {stories} stories around {assets} product families",
+  "map.error": "Could not load the map.",
+  "map.likely": "Likely to be exploited",
+  "map.unlikely": "Less likely",
+  "map.kev": "Confirmed by CISA",
+  "map.asset": "Product family"
 }

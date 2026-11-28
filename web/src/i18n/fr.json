@@ -100,5 +100,14 @@
   "trends.kicker": "Pics",
   "trends.since": "RASSAD · depuis le {date}",
   "trends.none": "Aucun pic inhabituel cette semaine.",
-  "trends.none_ai": "Aucun pic inhabituel sur les outils IA ou LLM cette semaine."
+  "trends.none_ai": "Aucun pic inhabituel sur les outils IA ou LLM cette semaine.",
+  "view.aria": "Vue",
+  "view.list": "Liste",
+  "view.map": "Carte",
+  "map.aria": "Carte des menaces : {stories} histoires autour de {assets} familles de produits",
+  "map.error": "Impossible de charger la carte.",
+  "map.likely": "Exploitation probable",
+  "map.unlikely": "Moins probable",
+  "map.kev": "Confirmée par la CISA",
+  "map.asset": "Famille de produits"
 }
