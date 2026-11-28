@@ -34,3 +34,11 @@ export function cveAsStory(c: RankedCve): StorySummary {
 }
 
 export const isSynthetic = (id: string) => id.startsWith('SYN-')
+
+export type ReplayEvent = { cve_id: string; kev_date: string; first_top20: string | null; lead_days: number | null }
+export type ReplayResponse = { events: ReplayEvent[] }
+
+// shortcut: synthetic stories hold exactly one CVE, so the ids map 1:1; the real F3 stories
+// need the CVE taken from the story's members instead
+export const cveOf = (id: string) => (id.startsWith('SYN-CVE-') ? id : id.replace(/^SYN-/, 'SYN-CVE-'))
+export const storyOf = (cve: string) => cve.replace(/^SYN-CVE-/, 'SYN-')
