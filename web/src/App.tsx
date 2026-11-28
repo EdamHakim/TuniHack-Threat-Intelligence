@@ -370,7 +370,7 @@ export default function App() {
           ) : rank === 'loading' ? (
             <ul className="rank" aria-busy="true" aria-label={t('list.loading')}>
               {Array.from({ length: 7 }, (_, i) => (
-                <li key={i} className="row row--skeleton"><span className="skeleton" /></li>
+                <li key={i} className="block cursor-default grid-cols-[2.4em_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-transparent px-3.5 py-3 [transition:background_0.25s_var(--ease-out-expo),border-color_0.25s,opacity_0.25s] hover:bg-ice/3"><span className="skeleton" /></li>
               ))}
             </ul>
           ) : view === 'map' && !compare ? (
