@@ -139,6 +139,14 @@ class Store:
         query = f"SELECT * FROM {_checked(table)} WHERE first_seen <= ? ORDER BY ALL"
         return self._con.sql(query, params=[day]).to_arrow_table()
 
+    def as_of_for_cve(self, table: Table, cve_id: str, day: date) -> pa.Table:
+        """`as_of` narrowed to the rows that mention one CVE (advisories list several)."""
+        match_cve = "list_contains(cve_ids, ?)" if table == "advisory" else "cve_id = ?"
+        query = (
+            f"SELECT * FROM {_checked(table)} WHERE {match_cve} AND first_seen <= ? ORDER BY ALL"
+        )
+        return self._con.sql(query, params=[cve_id, day]).to_arrow_table()
+
     def export_snapshot(self, snapshot_dir: Path) -> None:
         snapshot_dir.mkdir(parents=True, exist_ok=True)
         for table in TABLES:
