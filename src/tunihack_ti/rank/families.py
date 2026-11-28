@@ -24,6 +24,11 @@ def load_families(path: Path) -> dict[str, Family]:
     return families
 
 
+def known_family_names(path: Path) -> frozenset[str]:
+    """The product-family vocabulary from families.yaml (F1 / #25)."""
+    return frozenset(load_families(path))
+
+
 class FamilyMatcher:
     def __init__(
         self, families: dict[str, Family], fuzzy_max_edits: int, fuzzy_min_len: int

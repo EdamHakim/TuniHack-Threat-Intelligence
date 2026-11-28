@@ -14,7 +14,7 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 
 | ID | Feature | Area | Priority | Track verb | Status |
 |---|---|---|---|---|---|
-| F1 | Company profile (product families + presets) | BACKEND | Must | Prioritise | 🟨 |
+| F1 | Company profile (product families + presets) | BACKEND | Must | Prioritise | ✅ |
 | F2 | Collect public feeds into a point-in-time store | DATA | Must | Collect | ✅ |
 | F3 | Threat stories (cross-source correlation) | DATA | Must | Correlate | 🟨 |
 | F4 | Exploitation-likelihood model with reason codes | AI | Must | Prioritise | ⬜ |
@@ -36,10 +36,11 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 
 ## Must
 
-### F1. Company profile
+### F1. Company profile ✅
 - Tick the **product families** you use (e.g. WordPress, Fortinet VPN, Ollama, LangChain, Odoo) and mark each as internet-facing, internal or dev-only.
 - Three presets: *Tunisian e-commerce SME*, *AI startup*, *Accounting office*. Frozen before evaluation.
 - No file upload, no versions, no configs. The list says "threats to products like yours", never "you are vulnerable".
+- `GET /families` lists the frozen vocabulary; `POST /profiles` rejects unknown family names (#25).
 
 ### F2. Collect
 - Sources: NVD, CVE.org, CISA KEV, CISA Vulnrichment (SSVC), FIRST EPSS history, PoC-in-GitHub (metadata only), CERT-FR, ANCS/tunCERT.
