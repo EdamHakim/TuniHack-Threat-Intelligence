@@ -5,6 +5,8 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from tunihack_ti.api.schemas import ReasonCode
+
 
 class Rule(BaseModel):
     """Case-insensitive "contains" test on a CVE's CNA vendor and/or product strings."""
@@ -29,6 +31,14 @@ class Family(BaseModel):
     family: str
     core: list[Rule]
     plugin: list[Rule] = []
+
+
+@dataclass(frozen=True, slots=True)
+class Likelihood:
+    """How likely a CVE is to be confirmed exploited soon; `None` = unknown, never filled in."""
+
+    value: float | None
+    reasons: list[ReasonCode]
 
 
 @dataclass(frozen=True, slots=True)
