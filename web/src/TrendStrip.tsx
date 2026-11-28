@@ -26,7 +26,7 @@ export default function TrendStrip({ alarms, aiOnly }: Props) {
               <span className="muted small">{fill(t('trends.since'), { date: day(a.since, lang) })}</span>
             </li>
           ))}
-          {all.length > MAX && <li className="trends__more muted small">{fill(t('trends.more'), { n: all.length - MAX })}</li>}
+          {all.length > MAX && <li className="trends__more muted">{fill(t('trends.more'), { n: all.length - MAX })}</li>}
         </ul>
       )}
     </div>

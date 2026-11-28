@@ -33,6 +33,7 @@ const ThreatMap = lazy(() => import('./ThreatMap')) // the graph library only lo
 const LABEL_DAYS = 90 // frozen label window (AGENTS.md), used only for the hindsight marks
 const GLOBAL = ''
 const NONE: StorySummary[] = []
+const STATE = 'grid justify-items-start gap-3.5 px-6 py-9' // empty, error and loading messages
 
 type Rank = { mine: StorySummary[]; watch: StorySummary[] }
 type Load<T> = T | 'loading' | 'error'
@@ -243,8 +244,8 @@ export default function App() {
         {selected && <span key={selected} className="radar__blip" style={blipPos(selected)} />}
       </div>
 
-      <nav className="nav" aria-label={t('nav.aria')}>
-        <a className="brand" href="#" aria-label={t('app.title')}>
+      <nav className="sticky top-[calc(env(safe-area-inset-top,0px)+14px)] z-10 mx-auto mt-3.5 flex w-fit max-w-[calc(100%-32px)] flex-wrap items-center gap-2 rounded-full border border-line bg-[rgb(10_22_36/0.82)] py-1.75 pr-2 pl-2.5 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.7),inset_0_1px_0_rgb(240_244_248/0.05)] backdrop-blur-[14px] max-[1023px]:relative max-[1023px]:top-0 max-[520px]:justify-center max-[520px]:rounded-3xl" aria-label={t('nav.aria')}>
+        <a className="flex items-center gap-2.25 pr-2 text-[13px] [font-weight:650] tracking-[0.14em] text-ice no-underline" href="#" aria-label={t('app.title')}>
           <Logo size={30} />
           <span>{t('app.title')}</span>
         </a>
@@ -270,14 +271,14 @@ export default function App() {
             <option value={GLOBAL}>{t('profile.global')}</option>
           </select>
         </label>
-        <span className="nav__chip" title={t('asof.help')}>
-          <span className="live-dot" aria-hidden="true" />
+        <span className="nav-pill inline-flex items-center gap-2 border-line bg-ice/3 text-ice-2 [&_time]:text-ice" title={t('asof.help')}>
+          <span className="size-1.75 rounded-[50%] bg-teal shadow-[0_0_0_3px_var(--color-teal-soft)]" aria-hidden="true" />
           {t('asof.label')} <time className="mono" dateTime={asOf}>{day(asOf, lang)}</time>
         </span>
-        <button type="button" className="nav__chip nav__toggle" aria-pressed={watchman} onClick={() => setWatchman(!watchman)}>
+        <button type="button" className="nav-pill inline-flex items-center gap-2 border-line bg-ice/3 text-ice-2 cursor-pointer aria-[pressed=false]:text-ice-3" aria-pressed={watchman} onClick={() => setWatchman(!watchman)}>
           {t('mascot.toggle')}
         </button>
-        <button type="button" className="nav__lang" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} lang={lang === 'en' ? 'fr' : 'en'}>
+        <button type="button" className="nav-pill cursor-pointer border-transparent bg-teal font-semibold text-[#052421] hover:bg-[#5ee0d1]" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} lang={lang === 'en' ? 'fr' : 'en'}>
           {t('lang.toggle')}
         </button>
       </nav>
@@ -286,7 +287,7 @@ export default function App() {
         <Mascot asOf={asOf} rows={rows} events={events} trends={trends} onHide={() => setWatchman(false)} />
       )}
 
-      <div className="tmwrap">
+      <div className="mx-auto mt-4.5 max-w-[1480px] px-[clamp(16px,3vw,40px)]">
         <TimeMachine
           asOf={asOf}
           setAsOf={setAsOf}
@@ -300,33 +301,34 @@ export default function App() {
         />
       </div>
 
-      <main className={`room${compare ? ' room--compare' : ''}`}>
-        <section className={`listcol bezel${open ? ' is-behind' : ''}`} aria-labelledby="list-title">
-          <header className="listcol__head">
+      <main className={`mx-auto grid max-w-[1480px] [align-items:start] gap-4.5 px-[clamp(16px,3vw,40px)] pt-5.5 pb-10 max-[1023px]:grid-cols-[1fr] ${compare ? 'grid-cols-2' : 'grid-cols-[minmax(0,42fr)_minmax(0,58fr)]'}`}>
+        <section className={`bezel sticky top-21 flex max-h-[calc(100dvh-100px)] flex-col [&>*]:rounded-none [&>:first-child]:rounded-t-panel [&>:last-child]:rounded-b-panel max-[1023px]:static max-[1023px]:max-h-none${open ? ' is-behind' : ''}`} aria-labelledby="list-title">
+          <header className="grid gap-1.5 border-b border-line px-5.5 pt-5.5 pb-3.5">
             <p className="kicker">{t('app.tagline_short')}</p>
-            <h1 id="list-title">{profileId === GLOBAL ? t('list.title_global') : t('list.title')}</h1>
+            <h1 id="list-title" className="text-[clamp(20px,2vw,25px)]">{profileId === GLOBAL ? t('list.title_global') : t('list.title')}</h1>
             {profileId !== GLOBAL && (
-              <div className="tabs" role="tablist">
+              <div className="mt-2.5 flex w-fit gap-1.5 rounded-full bg-[rgb(7_17_29/0.6)] p-1" role="tablist">
                 {(['mine', 'watch'] as const).map((k) => (
                   <button
                     key={k}
                     role="tab"
                     type="button"
                     aria-selected={tab === k}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent px-3.5 py-1.75 text-[13px] text-ice-2 transition-[background,color] duration-200 ease-[ease] aria-selected:bg-navy-2 aria-selected:text-ice"
                     onClick={() => {
                       setTab(k)
                       setSelected(null)
                     }}
                   >
                     {t(`tab.${k}`)}
-                    <span className="mono count">{typeof rank === 'object' ? pick(k === 'mine' ? rank.mine : rank.watch).length : '–'}</span>
+                    <span className="mono text-[12px] text-teal">{typeof rank === 'object' ? pick(k === 'mine' ? rank.mine : rank.watch).length : '–'}</span>
                   </button>
                 ))}
               </div>
             )}
-            <div className="listcol__tools">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2">
               {!compare && (
-                <span className="seg" role="group" aria-label={t('view.aria')}>
+                <span className="inline-flex gap-1" role="group" aria-label={t('view.aria')}>
                   {(['list', 'map'] as const).map((v) => (
                     <button key={v} type="button" className={`pill${view === v ? ' is-on' : ''}`} aria-pressed={view === v} onClick={() => setView(v)}>
                       {t(`view.${v}`)}
@@ -359,7 +361,7 @@ export default function App() {
             <TrendStrip alarms={trends} aiOnly={aiOnly} />
           </header>
           {profiles === 'error' || rank === 'error' ? (
-            <div className="state" role="alert">
+            <div className={STATE} role="alert">
               <p>{t('list.error')}</p>
               <button type="button" className="btn" onClick={() => setRetry((n) => n + 1)}>
                 {t('action.retry')}
@@ -373,7 +375,7 @@ export default function App() {
             </ul>
           ) : view === 'map' && !compare ? (
             graph === 'error' ? (
-              <p className="state" role="alert">{t('map.error')}</p>
+              <p className={STATE} role="alert">{t('map.error')}</p>
             ) : graph === 'loading' ? (
               <div className="map map--loading"><span className="skeleton skeleton--block" /></div>
             ) : (
@@ -382,10 +384,10 @@ export default function App() {
               </Suspense>
             )
           ) : rows.length === 0 ? (
-            <p className="state muted">{aiOnly ? t('ai.empty') : tab === 'mine' ? t('list.empty') : t('list.empty_watch')}</p>
+            <p className={`${STATE} muted`}>{aiOnly ? t('ai.empty') : tab === 'mine' ? t('list.empty') : t('list.empty_watch')}</p>
           ) : (
             <>
-              {tab === 'watch' && <p className="muted small listcol__note">{t('list.watch_note')}</p>}
+              {tab === 'watch' && <p className="muted small px-5.5 pt-3">{t('list.watch_note')}</p>}
               <RankList
                 rows={compare ? top : rows}
                 selected={selected}
@@ -393,22 +395,22 @@ export default function App() {
                 muted={tab === 'watch'}
                 later={compare ? laterIn(top) : undefined}
               />
-              {compare && typeof events === 'object' && <p className="muted small listcol__foot">{fill(t('compare.hits'), { n: laterIn(top).size })}</p>}
+              {compare && typeof events === 'object' && <p className="muted small border-t border-line px-5.5 pt-2.5 pb-3.5">{fill(t('compare.hits'), { n: laterIn(top).size })}</p>}
             </>
           )}
         </section>
 
         {compare ? (
-          <section className="listcol bezel" aria-labelledby="cvss-title">
-            <header className="listcol__head">
+          <section className="bezel sticky top-21 flex max-h-[calc(100dvh-100px)] flex-col [&>*]:rounded-none [&>:first-child]:rounded-t-panel [&>:last-child]:rounded-b-panel max-[1023px]:static max-[1023px]:max-h-none" aria-labelledby="cvss-title">
+            <header className="grid gap-1.5 border-b border-line px-5.5 pt-5.5 pb-3.5">
               <p className="kicker">{t('compare.kicker')}</p>
-              <h2 id="cvss-title">{t('compare.cvss')}</h2>
+              <h2 id="cvss-title" className="text-[clamp(20px,2vw,25px)]">{t('compare.cvss')}</h2>
               <p className="muted small">{t('compare.note')}</p>
             </header>
             {baseline === 'error' ? (
-              <p className="state" role="alert">{t('list.error')}</p>
+              <p className={STATE} role="alert">{t('list.error')}</p>
             ) : baseline === 'loading' ? (
-              <p className="state muted">{t('list.loading')}</p>
+              <p className={`${STATE} muted`}>{t('list.loading')}</p>
             ) : (
               <>
                 <RankList
@@ -419,7 +421,7 @@ export default function App() {
                   onSelect={(id) => leaveCompare(id)}
                   later={laterIn(baseline)}
                 />
-                {typeof events === 'object' && <p className="muted small listcol__foot">{fill(t('compare.hits'), { n: laterIn(baseline).size })}</p>}
+                {typeof events === 'object' && <p className="muted small border-t border-line px-5.5 pt-2.5 pb-3.5">{fill(t('compare.hits'), { n: laterIn(baseline).size })}</p>}
               </>
             )}
           </section>
@@ -434,7 +436,7 @@ export default function App() {
               onRetry={() => setRetry((n) => n + 1)}
             />
           ) : (
-            <p className="state muted">{rank === 'loading' ? t('list.loading') : t('panel.empty')}</p>
+            <p className={`${STATE} muted`}>{rank === 'loading' ? t('list.loading') : t('panel.empty')}</p>
           )}
         </aside>
         )}
