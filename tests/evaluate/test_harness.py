@@ -1,9 +1,11 @@
+from dataclasses import replace
 from datetime import date
 
 import pytest
 from eval_world import FLAWED, PERFECT, WINDOW, Y, Z, build_store, evaluator
 
 from tunihack_ti.evaluate.report import markdown
+from tunihack_ti.trends import BacktestResult
 
 
 def test_metrics_misses_and_false_alarms():
@@ -43,3 +45,10 @@ def test_markdown_reports_every_source_and_the_success_bar():
     text = markdown(evaluator(build_store(), FLAWED)[0].run(WINDOW))
     assert "| prototype |" in text and "| cvss |" in text and "| oracle ceiling |" in text
     assert "**not met**" in text
+
+
+def test_markdown_reports_the_burst_backtest():
+    e = evaluator(build_store(), FLAWED)[0].run(WINDOW)
+    assert "Not run." in markdown(e)
+    burst = BacktestResult(alarms=4, hits=3, false_alarms=1, median_lead_days=12.0)
+    assert "| 4 | 3 | 1 | 12.0 |" in markdown(replace(e, burst_backtest=burst))

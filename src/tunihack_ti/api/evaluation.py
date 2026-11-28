@@ -24,6 +24,9 @@ def evaluation_view(evidence: dict[str, Any]) -> EvaluationResponse:
         "oracle.precision": evidence["oracle_precision"],
         "oracle.recall": evidence["oracle_recall"],
     }
+    burst: dict[str, Any] = evidence.get("burst_backtest") or {}
+    for field, value in burst.items():
+        metrics[f"burst.{field}"] = value
     prototype: dict[str, Any] = {}
     for source in evidence["sources"]:
         if source["name"] == "prototype":

@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from datetime import date
 
+from tunihack_ti.trends import BacktestResult
+
 
 @dataclass(frozen=True, slots=True)
 class EvalConfig:
@@ -89,3 +91,4 @@ class Evidence:
     edited_after: int  # pool CVEs whose CNA record was edited after the day they were scored
     success: bool  # prototype beats both baselines on precision@K (DESIGN §4)
     sources: list[SourceResult]
+    burst_backtest: BacktestResult | None = None  # F7 alarms vs later KEV, set by the CLI

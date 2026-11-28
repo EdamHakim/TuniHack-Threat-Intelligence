@@ -5,14 +5,17 @@ for the final run.
 """
 
 import argparse
+from dataclasses import replace
 
 from tunihack_ti.evaluate.baselines import BASELINES
 from tunihack_ti.evaluate.harness import PROTOTYPE, Evaluator, windows
 from tunihack_ti.evaluate.report import write
 from tunihack_ti.evaluate.schema import EvalConfig
+from tunihack_ti.rank.families import FamilyMatcher, load_families
 from tunihack_ti.rank.likelihood import LikelihoodSource, make_likelihood
 from tunihack_ti.settings import get_settings
 from tunihack_ti.store import Store
+from tunihack_ti.trends import backtest_alarms
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -34,8 +37,15 @@ def main(argv: list[str] | None = None) -> None:
             **{name: cls(store) for name, cls in BASELINES.items()},
         }
         evaluator = Evaluator(store, sources, s.rank.likelihood, config)
+        families = load_families(s.rank.families_path)
+        matcher = FamilyMatcher(families, s.rank.fuzzy_max_edits, s.rank.fuzzy_min_len)
         for name in names:
-            for path in write(evaluator.run(known[name]), s.evaluate.out_dir):
+            w = known[name]
+            burst = backtest_alarms(
+                store, matcher, w.start, w.end, s.trends, tuple(families), s.label_days
+            )
+            evidence = replace(evaluator.run(w), burst_backtest=burst)
+            for path in write(evidence, s.evaluate.out_dir):
                 print(f"wrote {path}")
 
 

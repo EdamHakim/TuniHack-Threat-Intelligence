@@ -30,6 +30,7 @@ EVIDENCE = {
     "success": True,
     "oracle_precision": 0.25,
     "oracle_recall": 1.0,
+    "burst_backtest": {"alarms": 4, "hits": 3, "false_alarms": 1, "median_lead_days": None},
     "sources": [
         source("prototype", 0.05, [{"cve_id": "CVE-2025-0001", "kev_added": "2025-04-01"}]),
         source("cvss", 0.01, [{"cve_id": "CVE-2025-0002", "kev_added": "2025-04-02"}]),
@@ -61,6 +62,8 @@ def test_serves_validation_metrics_and_prototype_misses(out_dir):
     assert body["metrics"]["cvss.precision"] == 0.01
     assert body["metrics"]["success"] == 1.0
     assert "prototype.auc_pr" not in body["metrics"]
+    assert body["metrics"]["burst.hits"] == 3
+    assert "burst.median_lead_days" not in body["metrics"]
     assert body["misses"] == [
         {
             "cve_id": "CVE-2025-0001",

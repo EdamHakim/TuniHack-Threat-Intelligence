@@ -47,13 +47,8 @@ def markdown(e: Evidence) -> str:
     ]
     for s in e.sources:
         lines += _lists(s, k)
-    lines += [
-        "## Not covered yet",
-        "",
-        "- Burst-alarm backtest: waits on F7.",
-        "- External models, APIs and datasets: see `docs/DISCLOSURE.md`.",
-        "",
-    ]
+    lines += _burst(e)
+    lines += ["External models, APIs and datasets: see `docs/DISCLOSURE.md`.", ""]
     return "\n".join(lines)
 
 
@@ -88,6 +83,23 @@ def _lists(s: SourceResult, k: int) -> list[str]:
         "",
     ]
     return lines
+
+
+def _burst(e: Evidence) -> list[str]:
+    b = e.burst_backtest
+    if b is None:
+        return ["## Burst alarms (F7)", "", "Not run.", ""]
+    return [
+        "## Burst alarms (F7)",
+        "",
+        f"An alarm is a hit when a CVE of its family or CWE enters KEV within {e.label_days} "
+        "days after the burst started; lead time counts from that start.",
+        "",
+        "| alarms | hits | false alarms | median lead (days) |",
+        "|---|---|---|---|",
+        f"| {b.alarms} | {b.hits} | {b.false_alarms} | {_num(b.median_lead_days, 1)} |",
+        "",
+    ]
 
 
 def _num(v: float | None, digits: int = 3) -> str:
