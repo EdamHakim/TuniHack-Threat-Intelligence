@@ -1,23 +1,21 @@
 """Top reason codes per CVE from SHAP, and the contested flag (F4)."""
 
-import datetime as dt
-
 import numpy as np
 import pandas as pd
 import shap
 
-from tunihack_ti.model.features import NUMERIC, build_matrix, is_ai_stack
+from tunihack_ti.model.features import NUMERIC, build_matrix
 from tunihack_ti.model.train import Fitted
 
 _RENAME = {"epss_percentile": "epss", "epss_max": "epss"}
 
 
 def _code(col: str) -> str | None:
-    if col == "epss_model":
-        return None
     if col.startswith("cwe="):
         return "cwe"
     col = col.removesuffix("_missing")
+    if col == "epss_model":
+        return None
     return _RENAME.get(col, col)
 
 
@@ -42,34 +40,19 @@ def _shap(f: Fitted, X: pd.DataFrame) -> np.ndarray:
         scaler, lr = f.model.steps[0][1], f.model.steps[1][1]  # pyright: ignore[reportAttributeAccessIssue]
         Z = scaler.transform(X)
         return lr.coef_[0] * (Z - Z.mean(axis=0))
-    v = shap.TreeExplainer(f.model).shap_values(X)
-    if isinstance(v, list):
-        v = v[-1]
-    v = np.asarray(v)
+    v = np.asarray(shap.TreeExplainer(f.model)(X).values)  # __call__ skips the LightGBM warning
     return v[:, :, -1] if v.ndim == 3 else v
 
 
-def _date(v) -> dt.date | None:
-    return None if v is None or pd.isna(v) else pd.Timestamp(v).date()  # pyright: ignore[reportReturnType]
+def _objs(s: pd.Series | pd.DataFrame, nd: int | None = None) -> list:
+    """Column as Python objects with nulls as None."""
+    s = s.round(nd) if nd is not None else s
+    return s.astype(object).where(s.notna(), None).tolist()
 
 
-def _num(v, nd: int | None = None):
-    if v is None or pd.isna(v):
-        return None
-    return round(float(v), nd) if nd is not None else v.item() if hasattr(v, "item") else v
-
-
-def _value(c: str, row: pd.Series, ai: bool):
-    match c:
-        case "epss":
-            return _num(row["epss"], 3)
-        case "epss_trend":
-            return _num(row["epss_raw_trend"], 3)
-        case "cwe":
-            return row["cwe"] if isinstance(row["cwe"], str) else None
-        case "ai_stack":
-            return "yes" if ai else "no"
-    return _num(row[c])
+def _dates(s: pd.Series | pd.DataFrame) -> list:
+    d = pd.to_datetime(s)
+    return d.dt.date.astype(object).where(d.notna(), None).tolist()
 
 
 def explain(f: Fitted, pool: pd.DataFrame, k: int = 3) -> list[list[dict[str, object]]]:
@@ -88,28 +71,54 @@ def explain(f: Fitted, pool: pd.DataFrame, k: int = 3) -> list[list[dict[str, ob
         axis=1,
     )
     top = np.argsort(-S, axis=1, kind="stable")[:, :k]
-    ai = [
-        is_ai_stack(list(v) if v is not None else [], list(p) if p is not None else [])
-        for v, p in zip(pool["vendors"], pool["products"], strict=True)
+    pool = pool.reset_index(drop=True)
+    n = len(pool)
+    ai = X["ai_stack"].astype(bool).tolist()
+    # per code: value, source and seen_on for every row, built column-wise once
+    cols: dict[str, tuple[list, list, list]] = {}
+    for c in codes:
+        if c == "advisory_count":
+            cnt = pool["advisory_count"]
+            has = (cnt.fillna(0) > 0) & pool["advisory_sources"].map(
+                lambda v: v is not None and len(v) > 0
+            )
+            src = pool["advisory_sources"].map(
+                lambda v: ", ".join(sorted(v)) if v is not None else None
+            )
+            seen = _dates(pool["advisory_seen"])
+            hs = has.tolist()
+            cols[c] = (
+                _objs(cnt),
+                [x if h else None for x, h in zip(src.tolist(), hs, strict=True)],
+                [x if h else None for x, h in zip(seen, hs, strict=True)],
+            )
+            continue
+        label, seen_col = SOURCE_OF[c]
+        match c:
+            case "epss":
+                val = _objs(pool["epss"], 3)
+            case "epss_trend":
+                val = _objs(pool["epss_raw_trend"], 3)
+            case "cwe":
+                val = [v if isinstance(v, str) else None for v in pool["cwe"]]
+            case "ai_stack":
+                val = ["yes" if a else "no" for a in ai]
+            case _:
+                val = _objs(pool[c])
+        cols[c] = (val, [label] * n, _dates(pool[seen_col]))
+    names = [codes[i] for i in range(len(codes))]
+    return [
+        [
+            {
+                "code": names[i],
+                "value": cols[names[i]][0][r],
+                "source": cols[names[i]][1][r],
+                "seen_on": cols[names[i]][2][r],
+            }  # fmt: skip
+            for i in idx
+        ]
+        for r, idx in enumerate(top.tolist())
     ]
-    rows = pool.reset_index(drop=True)
-    out: list[list[dict[str, object]]] = []
-    for r, idx in enumerate(top):
-        row, reasons = rows.iloc[r], []
-        for c in (codes[i] for i in idx):
-            if c == "advisory_count":
-                n = _num(row["advisory_count"])
-                srcs = row["advisory_sources"]
-                has = bool(n) and srcs is not None and len(srcs) > 0
-                value, source = n, ", ".join(sorted(srcs or [])) if has else None
-                seen = _date(row["advisory_seen"]) if has else None
-            else:
-                source, seen_col = SOURCE_OF[c]
-                seen = _date(row[seen_col])
-                value = _value(c, row, ai[r])
-            reasons.append({"code": c, "value": value, "source": source, "seen_on": seen})
-        out.append(reasons)
-    return out
 
 
 def contested(frame: pd.DataFrame, spread: float) -> pd.Series:
