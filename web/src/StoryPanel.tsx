@@ -1,5 +1,5 @@
 import type { Criticality, ReasonCode, StoryDetail, StorySummary } from './api'
-import { day, daysBetween, fill, num } from './format'
+import { day, daysBetween, fill, num, score } from './format'
 import { useT } from './i18n'
 
 type Detail = StoryDetail | 'loading' | 'error' | 'none'
@@ -50,14 +50,14 @@ export default function StoryPanel({ story, detail, criticality, onClose, onRetr
           {factors.map((f, i) => (
             <div className="factor" key={f.key} style={{ ['--i' as string]: i }}>
               <span className="factor__label">{t(`score.${f.key}`)}</span>
-              <span className="factor__value mono">{f.v.toFixed(2)}</span>
+              <span className="factor__value mono">{score(f.v)}</span>
               <span className="meter" aria-hidden="true"><span style={{ width: `${Math.min(1, f.v / f.max) * 100}%` }} /></span>
               <span className="op" aria-hidden="true">{i < 2 ? '×' : '='}</span>
             </div>
           ))}
           <div className="factor factor--total" style={{ ['--i' as string]: 3 }}>
             <span className="factor__label">{t('score.score')}</span>
-            <span className="factor__value mono">{s.score.toFixed(2)}</span>
+            <span className="factor__value mono">{score(s.score)}</span>
           </div>
         </div>
         <p className="muted small">{t('panel.score_help')}</p>

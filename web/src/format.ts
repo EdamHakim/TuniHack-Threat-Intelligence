@@ -13,6 +13,11 @@ export function day(iso: string, lang: string): string {
   return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso))
 }
 
+// real scores are EPSS-sized (often < 0.01): two significant digits keep close rows apart
+export function score(v: number): string {
+  return v >= 0.1 ? v.toFixed(2) : v > 0 ? v.toPrecision(2) : '0'
+}
+
 export function addDays(iso: string, n: number): string {
   return new Date(Date.parse(iso) + n * 86_400_000).toISOString().slice(0, 10)
 }

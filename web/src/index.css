@@ -344,7 +344,8 @@ select option:checked { background: var(--teal-soft); color: var(--teal); }
 .pill:hover { border-color: rgb(52 209 191 / 0.45); }
 .pill.is-on { background: var(--teal-soft); color: var(--teal); border-color: rgb(52 209 191 / 0.5); }
 .trends { display: flex; align-items: center; gap: 10px; margin-top: 4px; min-width: 0; }
-.trends ul { list-style: none; margin: 0; padding: 0 0 2px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.trends ul { list-style: none; margin: 0; padding: 0 0 2px; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.trends li.trends__more { border: 0; background: none; padding: 3px 4px; }
 .trends li { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgb(245 184 74 / 0.3); background: rgb(245 184 74 / 0.06); white-space: nowrap; font-size: 12.5px; }
 .trends li.is-ai { border-color: rgb(52 209 191 / 0.4); background: rgb(52 209 191 / 0.07); }
 .trends__stat { color: var(--amber); font-size: 12px; }
