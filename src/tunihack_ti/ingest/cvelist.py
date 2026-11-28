@@ -14,6 +14,8 @@ from tunihack_ti.ingest.exceptions import IngestError
 from tunihack_ti.store.schema import CveRecord
 
 BULK_SUFFIX = "_all_CVEs_at_midnight.zip.zip"
+# hourly asset next to the bulk: every record changed since that midnight (update mode)
+DELTA_MARK = "_delta_CVEs_at_"
 # preferred CVSS when a CNA gives several; v3.1 is what most CNAs and baselines use
 CVSS_KEYS = ("cvssV3_1", "cvssV3_0", "cvssV4_0", "cvssV2_0")
 
@@ -29,6 +31,16 @@ def fetch(client: httpx.Client, release_url: str, raw_dir: Path) -> Path:
         if asset["name"].endswith(BULK_SUFFIX):
             return download(client, asset["browser_download_url"], raw_dir / asset["name"])
     raise IngestError(f"no {BULK_SUFFIX} asset in {release_url}")
+
+
+def fetch_delta(client: httpx.Client, release_url: str, raw_dir: Path) -> Path | None:
+    """The latest release's delta asset (records changed since midnight), or None if absent."""
+    release = get_json(client, release_url)
+    assets = release.get("assets", []) if isinstance(release, dict) else []
+    for asset in assets:
+        if DELTA_MARK in asset["name"] and asset["name"].endswith(".zip"):
+            return download(client, asset["browser_download_url"], raw_dir / asset["name"])
+    return None
 
 
 def read_bulk(bulk: Path, start: date) -> Iterator[CveRecord]:
@@ -47,12 +59,22 @@ def read_bulk(bulk: Path, start: date) -> Iterator[CveRecord]:
                     dst.write(chunk)
             tmp.replace(inner)
     with zipfile.ZipFile(inner) as z:
-        for name in z.namelist():
-            if not (name.endswith(".json") and "/CVE-" in name):
-                continue
-            record = parse_record(json.loads(z.read(name)))
-            if record is not None and record.first_seen >= start:
-                yield record
+        yield from _records(z, start)
+
+
+def read_delta(delta: Path, start: date) -> Iterator[CveRecord]:
+    """Records first published on or after `start`, from the flat hourly delta zip."""
+    with zipfile.ZipFile(delta) as z:
+        yield from _records(z, start)
+
+
+def _records(z: zipfile.ZipFile, start: date) -> Iterator[CveRecord]:
+    for name in z.namelist():
+        if not (name.endswith(".json") and "/CVE-" in name):
+            continue
+        record = parse_record(json.loads(z.read(name)))
+        if record is not None and record.first_seen >= start:
+            yield record
 
 
 def parse_record(doc: dict[str, Any]) -> CveRecord | None:

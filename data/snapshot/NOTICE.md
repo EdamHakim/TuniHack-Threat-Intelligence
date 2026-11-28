@@ -27,3 +27,5 @@ Every file has a `first_seen` date: the day that row became public. A query "as 
 | `ssvc.parquet` | CVE | `automatable`, `technical_impact` | CISA's assessment of whether an attack can be automated and how bad its impact is. Coverage starts around May 2024, so a missing value stays "missing". We skip the SSVC `exploitation` field because it is partly derived from KEV. |
 | `nvd_cvss.parquet` | CVE | `cvss_score`, `cvss_version` | Only for the "sort by CVSS" baseline we compare against. NVD adds these scores weeks after publication, so they are never used as features. |
 | `advisory.parquet` | security advisory | `source`, `title`, `published`, `url`, `cve_ids` | Bulletins from CERT-FR and ANCS/tunCERT. They link CVEs into threat stories, add a regional (French and Tunisian) signal, and give the reader a trusted link to read. Titles stay in their original language. |
+
+On the `data/daily-snapshot` branch, `RUN.md` sits next to these files. It records, for the latest update run, how many rows each source added or changed, which sources failed, and when it ran.

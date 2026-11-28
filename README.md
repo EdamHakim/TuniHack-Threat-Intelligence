@@ -1,4 +1,4 @@
-# TuniHack Threat Intelligence prototype — warns you before CISA does
+# RASSAD — AI-powered threat intelligence that warns you before CISA does
 
 **TuniHack 12.0 · Threat Intelligence track** · Theme: *Smart Threats, Smarter Defense*
 
@@ -186,6 +186,7 @@ Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js 20+.
 # backend
 uv sync
 uv run python -m tunihack_ti.ingest                  # build data/snapshot/ (CVE.org, KEV, EPSS, PoC-in-GitHub, Vulnrichment, NVD CVSS, CERT-FR, ANCS; ~3 GB download, resumable)
+uv run python -m tunihack_ti.ingest --update         # add new rows on top of the snapshot (same as `make update`)
 uv run tunihack-ti train                              # planned: train the model on the training window
 uv run uvicorn tunihack_ti.api.main:app --reload      # API on http://localhost:8000 (docs at /docs)
 
@@ -197,6 +198,16 @@ make evidence                                         # planned
 
 # frontend
 cd web && npm install && npm run dev                  # UI on http://localhost:5173
+```
+
+### Fresh data
+
+A GitHub Actions job runs `ingest --update` every 3 hours. It only adds rows, so every row keeps the version first seen, and it force-pushes the result to the `data/daily-snapshot` branch. Each run's summary is in the Actions tab and in `data/snapshot/RUN.md` on that branch. To use the freshest snapshot locally:
+
+```bash
+git fetch origin data/daily-snapshot
+git checkout origin/data/daily-snapshot -- data/snapshot
+git restore --source=HEAD --staged --worktree data/snapshot   # back to the committed snapshot
 ```
 
 The API endpoints return empty stubs until the data features land. The demo runs offline from the snapshot, so no live API calls are needed.

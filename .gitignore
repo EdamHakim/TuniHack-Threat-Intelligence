@@ -18,3 +18,6 @@ data/raw/
 # frontend
 node_modules/
 web/dist/
+
+# local AI-assistant config (per machine)
+.claude/

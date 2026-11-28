@@ -1,4 +1,4 @@
-# TuniHack Threat Intelligence prototype — Features
+# RASSAD — Features
 
 What the prototype will offer, grouped by priority. The key decisions behind them are in the [design doc](DESIGN.md).
 
@@ -19,7 +19,7 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 | F3 | Threat stories (cross-source correlation) | DATA | Must | Correlate | 🟨 |
 | F4 | Exploitation-likelihood model with reason codes | AI | Must | Prioritise | ⬜ |
 | F5 | Ranking for a profile | BACKEND | Must | Prioritise | ⬜ |
-| F6 | Explanation panel | FRONTEND | Must | Prioritise | ⬜ |
+| F6 | Explanation panel | FRONTEND | Must | Prioritise | 🟨 |
 | F7 | Emerging-trend alarms | AI | Must | Trends | ⬜ |
 | F8 | Time Machine replay | FRONTEND | Must | All four | ⬜ |
 | E1 | Evidence pack (`make evidence`) and misses list | AI | Must | — | ⬜ |

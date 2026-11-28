@@ -14,6 +14,7 @@ profiles_path: config/profiles.yaml
 ingest:
   start: 2023-03-07  # EPSS v3 launch; earliest publication day and EPSS day kept
   raw_dir: data/raw
+  history_since: 2026-11-28  # first update run; CNA edits before this day are not kept
   workers: 8
   kev_url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
   epss_url: https://epss.empiricalsecurity.com/epss_scores-{day}.csv.gz

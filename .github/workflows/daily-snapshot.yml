@@ -1,0 +1,70 @@
+# Refresh data/snapshot/ every 3 hours with `ingest --update` (add-only, F2) and force-push it
+# as a single commit to the data/daily-snapshot branch. main is never touched.
+name: snapshot refresh
+
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - uses: astral-sh/setup-uv@v6.0.1
+
+      - name: Install
+        run: uv sync --frozen
+
+      - name: Start from the last published snapshot
+        # only a missing branch (ls-remote exit 2) falls back to main's snapshot; any other
+        # failure stops the job, or the force-push below would wipe the published history
+        run: |
+          set +e
+          git ls-remote --exit-code --heads origin data/daily-snapshot
+          found=$?
+          set -e
+          if [ "$found" -eq 0 ]; then
+            git fetch --depth 1 origin data/daily-snapshot
+            git checkout FETCH_HEAD -- data/snapshot
+          elif [ "$found" -eq 2 ]; then
+            echo "no data/daily-snapshot branch yet, starting from main's snapshot"
+          else
+            echo "cannot reach origin (exit $found), refusing to publish"; exit 1
+          fi
+          # the summary must describe this run, never the previous one
+          rm -f data/snapshot/RUN.md
+
+      - name: Update
+        run: uv run python -m tunihack_ti.ingest --update
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f data/snapshot/RUN.md ]; then cat data/snapshot/RUN.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Publish to data/daily-snapshot
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          out="$(mktemp -d)"
+          mkdir -p "$out/data"
+          cp -r data/snapshot "$out/data/snapshot"
+          cd "$out"
+          git init -q -b data/daily-snapshot
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshot
+          git commit -q -m "chore(snapshot): refresh $(date -u +%Y-%m-%dT%H:%MZ) (#3)"
+          git push --force "https://x-access-token:${TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/data/daily-snapshot

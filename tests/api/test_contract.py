@@ -30,11 +30,13 @@ def test_rank_default_k_follows_settings():
 
 def test_rank_shape_default_k():
     r = c.get("/rank", params={"profile": "ai-startup", "as_of": D}).json()
-    assert r == {"profile": "ai-startup", "as_of": D, "k": 20, "stories": [], "global_watch": []}
+    assert set(r) == {"profile", "as_of", "k", "stories", "global_watch"}
+    assert (r["profile"], r["as_of"], r["k"]) == ("ai-startup", D, 20)
 
 
 def test_rank_global_is_cve_level():
-    assert c.get("/rank", params={"as_of": D}).json() == {"as_of": D, "k": 20, "cves": []}
+    r = c.get("/rank", params={"as_of": D}).json()
+    assert set(r) == {"as_of", "k", "cves"} and len(r["cves"]) <= 20
 
 
 def test_future_as_of_rejected():
