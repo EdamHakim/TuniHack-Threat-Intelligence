@@ -11,7 +11,7 @@ import pyarrow as pa
 from pydantic import BaseModel
 
 from tunihack_ti.store.exceptions import StoreError
-from tunihack_ti.store.pool import POOL_SQL
+from tunihack_ti.store.pool import POOL_MACRO, POOL_SQL
 from tunihack_ti.store.schema import (
     KEYS,
     TABLES,
@@ -218,7 +218,18 @@ class Store:
     def model_pool(self, days: Sequence[date], pool_days: int, label_days: int) -> pa.Table:
         """One row per (day, cve_id) in each day's pool, with its `label_days` KEV label."""
         params = {"days": list(days), "pool_days": pool_days, "label_days": label_days}
-        return self._read(POOL_SQL, params)
+        with self._con.cursor() as cur:
+            cur.execute(POOL_MACRO)  # a temp macro lives on its own connection
+            return cur.sql(POOL_SQL, params=params).to_arrow_table()
+
+    def truncated(self, day: date) -> Self:
+        """A new in-memory store holding only what was public on `day`."""
+        cut = type(self).open()
+        for table in TABLES:
+            cut._con.register("cut_rows", self.as_of(table, day))
+            cut._run(f"INSERT INTO {table} SELECT * FROM cut_rows")
+            cut._con.unregister("cut_rows")
+        return cut
 
     def epss_as_of(self, cve_ids: Sequence[str], day: date) -> pa.Table:
         """Each CVE's latest EPSS row first seen on or before `day`; CVEs with none are absent."""
