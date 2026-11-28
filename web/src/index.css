@@ -6,39 +6,68 @@ FIRST VIEWPORT: pill nav on top; list left (≈42%), panel right with the score 
 FORM: brief-pinned (brand tile + heliopt.com finish); no seed.
 */
 
-:root {
-  color-scheme: dark;
-  --ground: #07111d;
-  --navy: #10263f;
-  --navy-2: #1b3a5a;
-  --ice: #f0f4f8;
-  --ice-2: rgb(240 244 248 / 0.66);
-  --ice-3: rgb(240 244 248 / 0.4);
-  --line: rgb(240 244 248 / 0.09);
-  --teal: #34d1bf;
-  --teal-soft: rgb(52 209 191 / 0.14);
-  --amber: #f5b84a;
-  --red: #ff6b6b;
-  --radius: 22px;
-  --font: 'Geist Variable', system-ui, sans-serif;
-  --mono: 'Geist Mono Variable', ui-monospace, monospace;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+/* no preflight: the base layer below is this app's own reset, and preflight would restyle every form control */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* static: index.css itself reads these through var(), so emit every token, used by a utility or not */
+@theme static {
+  --color-ground: #07111d;
+  --color-navy: #10263f;
+  --color-navy-2: #1b3a5a;
+  --color-ice: #f0f4f8;
+  --color-ice-2: rgb(240 244 248 / 0.66);
+  --color-ice-3: rgb(240 244 248 / 0.4);
+  --color-line: rgb(240 244 248 / 0.09);
+  --color-teal: #34d1bf;
+  --color-teal-soft: rgb(52 209 191 / 0.14);
+  --color-amber: #f5b84a;
+  --color-red: #ff6b6b;
+  --radius-panel: 22px;
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body {
-  background: var(--ground);
-  color: var(--ice);
-  font: 15px/1.5 var(--font);
-  -webkit-font-smoothing: antialiased;
-  min-height: 100dvh;
+/* shortcut: old names alias the theme tokens while the components migrate; removed in the last task */
+:root {
+  color-scheme: dark;
+  --ground: var(--color-ground);
+  --navy: var(--color-navy);
+  --navy-2: var(--color-navy-2);
+  --ice: var(--color-ice);
+  --ice-2: var(--color-ice-2);
+  --ice-3: var(--color-ice-3);
+  --line: var(--color-line);
+  --teal: var(--color-teal);
+  --teal-soft: var(--color-teal-soft);
+  --amber: var(--color-amber);
+  --red: var(--color-red);
+  --radius: var(--radius-panel);
+  --font: var(--font-sans);
+  --mono: var(--font-mono);
+  --ease: var(--ease-out-expo);
 }
-h1, h2, h3 { margin: 0; font-weight: 560; letter-spacing: -0.02em; text-wrap: balance; }
-p { margin: 0; }
-a { color: var(--teal); text-underline-offset: 3px; }
-button, select { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 8px; }
+
+@layer base {
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--ground);
+    color: var(--ice);
+    font: 15px/1.5 var(--font);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+  }
+  h1, h2, h3 { margin: 0; font-weight: 560; letter-spacing: -0.02em; text-wrap: balance; }
+  p { margin: 0; }
+  a { color: var(--teal); text-underline-offset: 3px; }
+  button, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 8px; }
+}
+
+@layer components {
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .muted { color: var(--ice-2); }
 .small { font-size: 13px; }
@@ -426,6 +455,8 @@ select option:checked { background: var(--teal-soft); color: var(--teal); }
   .tl__what { grid-column: 2; }
 }
 
+/* layered !important beats !important in later layers, so this still wins over every animate-* utility */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 }
