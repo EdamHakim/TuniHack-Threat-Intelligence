@@ -33,6 +33,12 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 | S1 | Meaning-based links (multilingual embeddings) | AI | Stretch | Correlate | ⬜ |
 | S2 | MITRE ATT&CK techniques per story | DATA | Stretch | Correlate | ⬜ |
 | F14 | Mascot (pixel watchman) | FRONTEND | Stretch | — | ✅ |
+| F15 | Plain-language story brief (LLM) | AI | Should | Correlate | ⬜ |
+| F16 | Assistant compares two threats | AI | Should | Prioritise | ⬜ |
+| F17 | Morning briefing (daily digest) | AI | Should | Trends | ⬜ |
+| F18 | Assistant answers from the evidence | AI | Should | — | ⬜ |
+| F19 | Profile from a sentence | AI | Stretch | Prioritise | ⬜ |
+| F20 | Read advisories without a CVE ID (LLM) | DATA | Stretch | Correlate | ⬜ |
 
 ## Must
 
@@ -117,6 +123,26 @@ case 4 on `accounting-office`, 31 Mar 2025: CVE-2025-24054 (Windows NTLM, CVSS 6
 - Filter and trend strip for AI and LLM tooling (Ollama, vLLM, LangChain, Langflow, ComfyUI, MLflow, Gradio, MCP servers…).
 - Results for this subgroup are reported as plain counts, because there are few cases.
 
+### F15. Plain-language story brief
+- Two or three sentences per story, in English or French, saying what the threat is and which product families it touches.
+- Written only from texts that existed on D (CVE description, CERT-FR / tunCERT advisory); each sentence cites its source and date.
+- Precomputed over the snapshot and stored, so the demo runs offline; labelled "AI-written summary". Never feeds the score.
+- No remediation steps, no "what if I don't patch". Shared building block for F16 and F17.
+
+### F16. Assistant compares two threats
+- Extends F10: answers "Why is Langflow above Next.js?" / « Pourquoi Langflow avant Next.js ? ».
+- Uses only the two stories' scores and model reason codes (SHAP from F4) in the ranked-list JSON; cites both story IDs.
+- Until F4 lands, built against the reason-code shape with the placeholder reasons.
+
+### F17. Morning briefing
+- A short daily digest for the profile: new entries in the top 20, items that climbed, burst alarms that fired, and KEV confirmations of items we flagged.
+- Built from the diff between D-1 and D (`/rank`, `/trends`, `/replay/events`); every line cites story IDs, source and date.
+- Plays in the Time Machine, one briefing per replayed day. Precomputed for the demo days; hidden when no LLM key is set.
+
+### F18. Assistant answers from the evidence
+- Extends F10: "How often are you right?", "What did you miss?" answered from `/evaluation` (metrics, baselines, misses list).
+- Quotes only numbers from the evidence JSON, never computes new ones; says "I don't know from the available data" otherwise.
+
 ## Stretch
 
 ### F12. What-if
@@ -139,6 +165,15 @@ case 4 on `accounting-office`, 31 Mar 2025: CVE-2025-24054 (Windows NTLM, CVSS 6
 - It reacts to existing data only: celebrates on the Time Machine banner ("We flagged this N days before CISA"), looks surprised on a burst alarm, sleeps when the top 20 has nothing new, and owns up to misses ("I missed this one, here's why").
 - Bubbles are fixed templates filled from `/rank`, `/trends` and `/replay/events`, never LLM text. Every bubble shows its source and date, uses "threat to watch" wording, and lives in `en.json` / `fr.json`.
 - It can be hidden and stays still when the user prefers reduced motion.
+
+### F19. Profile from a sentence
+- The user types "we run a WooCommerce shop and a FortiGate"; the LLM suggests product families from the existing vocabulary, and the user confirms the ticks.
+- Family names only: never versions, configs or exposed systems (that would be Smart Auditing). Unknown products are shown as "not matched", never guessed.
+
+### F20. Read advisories without a CVE ID
+- An LLM extracts product family and any CVE IDs from CERT-FR / tunCERT advisories (French or Arabic) that F3 cannot link by ID, so they join stories.
+- Point-in-time: only the advisory text as first seen; gets its own leakage test.
+- Checked on a small hand-labelled sample, with precision reported, because LLM extraction is unreliable.
 
 ## Never in scope
 
