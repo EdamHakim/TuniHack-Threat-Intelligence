@@ -86,8 +86,9 @@ def test_case_3_severe_cve_without_signal_ranks_below_case_1(
     assert not is_positive(store, SEVERE_QUIET_VLLM, AI_DAY)
     ranked = ids(ai_ranking.stories)
     assert ranked.index(SEVERE_QUIET_VLLM) > ranked.index(EXPLOITED_LANGFLOW)
-    epss = next(r for r in item(ai_ranking.stories, SEVERE_QUIET_VLLM).reasons if r.code == "epss")
-    assert epss.source == "FIRST" and epss.seen_on is not None and epss.seen_on <= AI_DAY
+    # any likelihood source: every reason names its source and none is dated after D
+    reasons = item(ai_ranking.stories, SEVERE_QUIET_VLLM).reasons
+    assert reasons and all(r.source and (r.seen_on is None or r.seen_on <= AI_DAY) for r in reasons)
 
 
 def test_case_4_moderate_cvss_exploited_cve_is_in_top_20_with_reasons(

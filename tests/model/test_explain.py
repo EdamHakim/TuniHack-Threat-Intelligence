@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from tunihack_ti.model.explain import contested, explain
+from tunihack_ti.model.explain import NO_ADVISORY_SOURCE, contested, explain
 from tunihack_ti.model.train import fit
 
 _EN = json.loads((Path(__file__).parents[2] / "web/src/i18n/en.json").read_text("utf-8"))
@@ -75,7 +75,8 @@ def test_reason_carries_source_and_date(fitted):
     assert all(x["code"] != "epss_model" for r in reasons for x in r)
     adv = [x for r in reasons for x in r if x["code"] == "advisory_count"]
     assert any(x["source"] == "ANCS, CERT-FR" for x in adv)
-    assert all(x["source"] is None and x["seen_on"] is None for x in adv if x["value"] == 0)
+    zero = [x for x in adv if x["value"] == 0]
+    assert all(x["source"] == NO_ADVISORY_SOURCE and x["seen_on"] is None for x in zero)
 
 
 def test_null_value_stays_none(fitted):

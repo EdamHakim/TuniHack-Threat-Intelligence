@@ -25,6 +25,8 @@ def _code(col: str) -> str | None:
 CODE_OF: dict[str, str | None] = {
     c: _code(c) for c in [*NUMERIC, *(f"{c}_missing" for c in NUMERIC)]
 }
+# a count of 0 still names the feeds that were checked (ReasonCode.source is required)
+NO_ADVISORY_SOURCE = "ANCS/tunCERT, CERT-FR"
 SOURCE_OF: dict[str, tuple[str, str]] = {
     "epss": ("FIRST", "epss_seen"),
     "epss_trend": ("FIRST", "epss_seen"),
@@ -103,7 +105,7 @@ def explain(f: Fitted, pool: pd.DataFrame, k: int = 3) -> list[list[dict[str, ob
             hs = has.tolist()
             cols[c] = (
                 _objs(cnt),
-                [x if h else None for x, h in zip(src.tolist(), hs, strict=True)],
+                [x if h else NO_ADVISORY_SOURCE for x, h in zip(src.tolist(), hs, strict=True)],
                 [x if h else None for x, h in zip(seen, hs, strict=True)],
             )
             continue
