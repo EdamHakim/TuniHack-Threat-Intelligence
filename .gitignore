@@ -1,1 +1,22 @@
 docs/superpowers/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+
+# data: commit only data/snapshot/
+data/raw/
+*.duckdb
+*.duckdb.wal
+
+# frontend
+node_modules/
+web/dist/
