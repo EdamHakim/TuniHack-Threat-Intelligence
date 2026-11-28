@@ -1,9 +1,14 @@
 """Types for E1 evidence. Every number in them comes from `make evidence`, never typed by hand."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from datetime import date
+from typing import TYPE_CHECKING
 
-from tunihack_ti.trends import BacktestResult
+if TYPE_CHECKING:
+    # type only: importing tunihack_ti.trends before tunihack_ti.rank hits their import cycle
+    from tunihack_ti.trends import BacktestResult
 
 
 @dataclass(frozen=True, slots=True)
