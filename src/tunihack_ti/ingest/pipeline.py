@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from tunihack_ti.ingest import cvelist, epss, kev
+from tunihack_ti.ingest import cvelist, epss, kev, poc
 from tunihack_ti.ingest.client import make_client
 from tunihack_ti.settings import Ingest
 from tunihack_ti.store import Store
@@ -31,6 +31,9 @@ def run(job: IngestJob) -> None:
 
         kev_file = kev.fetch(client, job.config.kev_url, raw / "kev")
         log.info("kev: %d entries", store.replace_kev(kev.read(kev_file)))
+
+        poc_file = poc.fetch(client, job.config.poc_url, raw / "poc")
+        log.info("poc: %d repos", store.replace_pocs(poc.read(poc_file)))
 
         loaded = store.epss_days()
         wanted = [d for d in epss.days(job.config.start, job.end) if d not in loaded]

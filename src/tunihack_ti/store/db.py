@@ -9,7 +9,7 @@ import duckdb
 import pyarrow as pa
 from pydantic import BaseModel
 
-from tunihack_ti.store.schema import TABLES, CveRecord, EpssFile, KevRecord, Table
+from tunihack_ti.store.schema import TABLES, CveRecord, EpssFile, KevRecord, PocRecord, Table
 
 DDL: dict[Table, str] = {
     "cve": """CREATE TABLE IF NOT EXISTS cve (
@@ -22,6 +22,9 @@ DDL: dict[Table, str] = {
     "epss": """CREATE TABLE IF NOT EXISTS epss (
         cve_id VARCHAR NOT NULL, first_seen DATE NOT NULL, epss DOUBLE, percentile DOUBLE,
         model_version VARCHAR, PRIMARY KEY (cve_id, first_seen))""",
+    "poc": """CREATE TABLE IF NOT EXISTS poc (
+        cve_id VARCHAR NOT NULL, first_seen DATE NOT NULL, url VARCHAR NOT NULL,
+        fork BOOLEAN NOT NULL, PRIMARY KEY (cve_id, url))""",
 }
 
 # EPSS rows are kept only while the CVE can be in the daily pool (published ≤ window days ago).
@@ -77,6 +80,9 @@ class Store:
 
     def replace_kev(self, rows: Sequence[KevRecord]) -> int:
         return self._replace("kev", rows)
+
+    def replace_pocs(self, rows: Sequence[PocRecord]) -> int:
+        return self._replace("poc", rows)
 
     def put_epss(self, file: EpssFile, window_days: int) -> int:
         """Load one daily EPSS file. Needs the cve table loaded first (it filters on it)."""

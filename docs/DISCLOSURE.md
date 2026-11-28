@@ -13,7 +13,7 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | CISA KEV catalog | Public dataset | Label: CVEs confirmed exploited and the date added | CC0 1.0 (cisa.gov/sites/default/files/licenses/kev/license.txt, checked 28 Nov 2026); no CISA logo or DHS seal | 28 Nov 2026 |
 | CISA Vulnrichment (SSVC) | Public dataset | `automatable` and `technical impact` features | to confirm | Not yet |
 | FIRST EPSS (daily history) | Public API / dataset | Feature and baseline | Free to use, no named licence; attribution requested (first.org/epss/faq, checked 28 Nov 2026) | 28 Nov 2026 |
-| PoC-in-GitHub index | Public dataset | Proof-of-concept metadata only (URL, `created_at`, fork flag); no code | to confirm | Not yet |
+| PoC-in-GitHub index | Public dataset | Proof-of-concept metadata only (URL, `created_at`, fork flag); no code, no stars | CC0 1.0 (github.com/nomi-sec/PoC-in-GitHub, checked 28 Nov 2026) | 28 Nov 2026 |
 | CERT-FR advisories | Public feed | Correlation and trend signals (French) | to confirm | Not yet |
 | ANCS / tunCERT alerts | Public feed | Local Tunisian signals (French / Arabic) | to confirm | Not yet |
 
