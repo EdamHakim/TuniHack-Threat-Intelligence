@@ -28,7 +28,7 @@ from tunihack_ti.api.schemas import (
 )
 from tunihack_ti.correlate import StoryNotFoundError
 from tunihack_ti.profiles import Profile, load_profiles
-from tunihack_ti.rank import Ranker, make_ranker
+from tunihack_ti.rank import Ranker, known_family_names, make_ranker
 from tunihack_ti.settings import Settings, get_settings
 from tunihack_ti.store import Store
 
@@ -45,6 +45,7 @@ app = FastAPI(title="RASSAD", lifespan=lifespan)
 
 # shortcut: in-memory, lost on restart and per worker; Postgres once multi-user (DESIGN §3)
 PROFILES: dict[str, Profile] = load_profiles()
+FAMILIES: frozenset[str] = known_family_names(get_settings().rank.families_path)
 
 
 def not_future(day: date, field: str) -> date:
@@ -120,10 +121,20 @@ def list_profiles() -> list[Profile]:
     return list(PROFILES.values())
 
 
+@app.get("/families")
+def list_families() -> list[str]:
+    """Sorted product-family vocabulary from the frozen families.yaml (F1)."""
+    return sorted(FAMILIES)
+
+
 @app.post("/profiles")
 def create_profile(profile: Profile) -> Profile:
     if profile.id in PROFILES:
         raise HTTPException(409, f"profile already exists: {profile.id}")
+    # reject names outside families.yaml so a typo cannot silently match nothing (#25)
+    unknown = sorted({a.family for a in profile.assets if a.family not in FAMILIES})
+    if unknown:
+        raise HTTPException(422, f"unknown product families: {', '.join(unknown)}")
     PROFILES[profile.id] = profile
     return profile
 

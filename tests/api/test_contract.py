@@ -2,7 +2,8 @@ from datetime import date, timedelta
 
 from fastapi.testclient import TestClient
 
-from tunihack_ti.api.main import app
+from tunihack_ti.api.main import PROFILES, app
+from tunihack_ti.rank import known_family_names
 from tunihack_ti.settings import get_settings
 
 c = TestClient(app)
@@ -14,9 +15,61 @@ def test_profiles_lists_presets():
     assert {p["id"] for p in c.get("/profiles").json()} >= PRESETS
 
 
+def test_families_lists_frozen_vocab():
+    assert c.get("/families").json() == sorted(
+        known_family_names(get_settings().rank.families_path)
+    )
+
+
 def test_post_duplicate_profile_409():
     r = c.post("/profiles", json={"id": "ai-startup", "name": "Dup", "assets": []})
     assert r.status_code == 409
+
+
+def test_post_known_family_ok():
+    body = {
+        "id": "custom-ollama",
+        "name": "Custom",
+        "assets": [{"family": "Ollama", "criticality": "internet-facing"}],
+    }
+    try:
+        r = c.post("/profiles", json=body)
+        assert r.status_code == 200
+        assert r.json() == body
+        assert any(p["id"] == "custom-ollama" for p in c.get("/profiles").json())
+    finally:
+        PROFILES.pop("custom-ollama", None)
+
+
+def test_post_unknown_family_422():
+    r = c.post(
+        "/profiles",
+        json={
+            "id": "bad-family",
+            "name": "Bad",
+            "assets": [{"family": "NotARealFamily", "criticality": "internal"}],
+        },
+    )
+    assert r.status_code == 422
+    assert "NotARealFamily" in r.json()["detail"]
+    assert "bad-family" not in PROFILES
+
+
+def test_post_mixed_families_422():
+    r = c.post(
+        "/profiles",
+        json={
+            "id": "mixed-family",
+            "name": "Mixed",
+            "assets": [
+                {"family": "Ollama", "criticality": "dev-only"},
+                {"family": "NotARealFamily", "criticality": "internal"},
+            ],
+        },
+    )
+    assert r.status_code == 422
+    assert "NotARealFamily" in r.json()["detail"]
+    assert "mixed-family" not in PROFILES
 
 
 def test_rank_default_k_follows_settings():
