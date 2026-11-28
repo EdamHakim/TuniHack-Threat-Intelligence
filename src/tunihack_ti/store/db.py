@@ -63,6 +63,21 @@ WHERE isfinite(e.epss) AND isfinite(e.percentile)
 """
 
 
+POOL_QUERY = """
+SELECT c.* FROM cve c
+WHERE c.first_seen <= $day AND c.first_seen > $day - to_days($days)
+  AND NOT EXISTS (SELECT 1 FROM kev k WHERE k.cve_id = c.cve_id AND k.first_seen <= $day)
+ORDER BY c.cve_id
+"""
+
+EPSS_AS_OF_QUERY = """
+SELECT * FROM epss
+WHERE cve_id IN (SELECT unnest($ids::VARCHAR[])) AND first_seen <= $day
+QUALIFY row_number() OVER (PARTITION BY cve_id ORDER BY first_seen DESC) = 1
+ORDER BY cve_id
+"""
+
+
 class Store:
     """Point-in-time store: a read on day D sees only rows first seen on or before D."""
 
@@ -168,6 +183,16 @@ class Store:
             f"SELECT * FROM {_checked(table)} WHERE {match_cve} AND first_seen <= ? ORDER BY ALL"
         )
         return self._con.sql(query, params=[cve_id, day]).to_arrow_table()
+
+    def pool(self, day: date, days: int) -> pa.Table:
+        """CVEs that can be ranked on `day`: published in the `days` up to it, not in KEV on it.
+        A CVE added to KEV after `day` stays: it is a future positive, not a known one."""
+        return self._con.sql(POOL_QUERY, params={"day": day, "days": days}).to_arrow_table()
+
+    def epss_as_of(self, cve_ids: Sequence[str], day: date) -> pa.Table:
+        """Each CVE's latest EPSS row first seen on or before `day`; CVEs with none are absent."""
+        params = {"ids": list(cve_ids), "day": day}
+        return self._con.sql(EPSS_AS_OF_QUERY, params=params).to_arrow_table()
 
     def export_snapshot(self, snapshot_dir: Path) -> None:
         snapshot_dir.mkdir(parents=True, exist_ok=True)
