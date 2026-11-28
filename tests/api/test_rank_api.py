@@ -19,7 +19,7 @@ MATCHED = "CVE-2025-0001"  # Fortinet FortiOS: Fortinet VPN in ecommerce-sme
 OTHER = "CVE-2025-0005"  # Acme Widget: in no preset profile
 
 
-def cve(cve_id: str, vendor: str, product: str) -> CveRecord:
+def cve(cve_id: str, vendor: str, product: str, cvss: float) -> CveRecord:
     return CveRecord(
         cve_id=cve_id,
         first_seen=D - timedelta(days=5),
@@ -28,8 +28,8 @@ def cve(cve_id: str, vendor: str, product: str) -> CveRecord:
         vendors=[vendor],
         products=[product],
         cwes=[],
-        cvss_score=None,
-        cvss_version=None,
+        cvss_score=cvss,
+        cvss_version="3.1",
         description=None,
     )
 
@@ -37,7 +37,9 @@ def cve(cve_id: str, vendor: str, product: str) -> CveRecord:
 @pytest.fixture
 def client(tmp_path) -> Iterator[TestClient]:
     store = Store.open()
-    store.replace_cves([cve(MATCHED, "Fortinet", "FortiOS"), cve(OTHER, "Acme", "Widget")])
+    store.replace_cves(
+        [cve(MATCHED, "Fortinet", "FortiOS", 9.8), cve(OTHER, "Acme", "Widget", 5.0)]
+    )
     path = tmp_path / "epss.csv.gz"
     day = D - timedelta(days=1)
     with gzip.open(path, "wt") as f:
@@ -64,6 +66,21 @@ def test_rank_profile_returns_matched_stories(client):
 def test_rank_global_returns_cves(client):
     r = client.get("/rank", params={"as_of": D.isoformat()}).json()
     assert [c["cve_id"] for c in r["cves"]] == [OTHER, MATCHED]
+
+
+def test_cvss_baseline_sorts_the_same_pool_by_cvss(client):
+    # EPSS puts OTHER first; the CNA's CVSS (no NVD score in this store) puts MATCHED first
+    r = client.get("/rank", params={"as_of": D.isoformat(), "baseline": "cvss"}).json()
+    assert [c["cve_id"] for c in r["cves"]] == [MATCHED, OTHER]
+    assert [c["reasons"][0]["value"] for c in r["cves"]] == [9.8, 5.0]
+    assert {c["reasons"][0]["code"] for c in r["cves"]} == {"cvss"}
+    assert r["cves"][1]["score"]["likelihood"] == 0.9  # our own score stays attached
+
+
+def test_cvss_baseline_keeps_only_the_profile_families(client):
+    params = {"as_of": D.isoformat(), "baseline": "cvss", "profile": "ecommerce-sme"}
+    r = client.get("/rank", params=params).json()
+    assert [c["cve_id"] for c in r["cves"]] == [MATCHED]
 
 
 def test_rank_k_limits_the_list(client):

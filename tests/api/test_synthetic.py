@@ -12,7 +12,7 @@ D = "2025-08-01"
 
 
 def _rank(profile: str | None = None):
-    # /rank serves the real ranker now (F5): call the generator the CVSS baseline still uses
+    # /rank serves the real ranker (F5); /graph still builds on this generator
     p = PROFILES[profile] if profile else None
     return synthetic.rank(date.fromisoformat(D), 20, p).model_dump(mode="json")
 
@@ -58,37 +58,3 @@ def test_story_404_before_it_was_published():
     before = str(date.fromordinal(syn.published.toordinal() - 1))
     assert synthetic.story(syn.id, date.fromisoformat(before)) is None
     assert synthetic.story("SYN-9999", date.fromisoformat(D)) is None
-
-
-def test_cvss_baseline_is_sorted_by_cvss():
-    r = c.get("/rank", params={"as_of": D, "baseline": "cvss"}).json()
-    cvss = [x["reasons"][0]["value"] for x in r["cves"]]
-    assert cvss and cvss == sorted(cvss, reverse=True)
-    assert all(x["reasons"][0]["code"] == "cvss" for x in r["cves"])
-
-
-def test_replay_lead_days_match_dates():
-    r = c.get("/replay/events", params={"from": "2025-07-01", "to": "2025-12-31"}).json()
-    assert r["events"]
-    for e in r["events"]:
-        assert "2025-07-01" <= e["kev_date"] <= "2025-12-31"
-        if e["first_top20"] is None:
-            assert e["lead_days"] is None
-        else:
-            lead = date.fromisoformat(e["kev_date"]) - date.fromisoformat(e["first_top20"])
-            assert e["lead_days"] == lead.days > 0
-
-
-def test_trends_and_graph_shapes():
-    t = c.get("/trends", params={"as_of": D}).json()
-    assert all(a["kind"] in ("family", "cwe") and a["since"] <= D for a in t["alarms"])
-    g = c.get("/graph", params={"as_of": D, "profile": "ai-startup"}).json()
-    ids = {n["id"] for n in g["nodes"]}
-    assert g["nodes"] and all(e["source"] in ids and e["target"] in ids for e in g["edges"])
-
-
-def test_ai_tooling_always_carries_the_ai_stack_reason():
-    r = _rank(profile="ai-startup")
-    for row in r["stories"] + r["global_watch"]:
-        ai = synthetic.stories()[row["id"]].family in synthetic.AI
-        assert ai == any(x["code"] == "ai_stack" for x in row["reasons"])

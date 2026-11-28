@@ -196,6 +196,7 @@ uv run ruff check . && uv run ruff format --check . && uv run basedpyright && uv
 # evidence: precision@20, recall@20, lead time, AUC-PR vs CVSS/EPSS, misses → eval/
 uv run python -m tunihack_ti.evaluate --window validate   # while choosing the model (same as `make evidence-validate`)
 make evidence                                         # planned: final run, also scores the test window once
+uv run python -m tunihack_ti.evaluate.replay          # Time Machine events → eval/replay-test.json (same as `make replay`)
 
 # frontend
 cd web && npm install && npm run dev                  # UI on http://localhost:5173
