@@ -14,6 +14,8 @@ from tunihack_ti.ingest.exceptions import NotPublishedError
 from tunihack_ti.store.schema import EpssFile
 
 log = logging.getLogger(__name__)
+# the EPSS bucket answers 403, not 404, for a day it never published (e.g. 2024-12-01)
+MISSING = frozenset({403, 404})
 MODEL_RE = re.compile(r"model_version:([^,\s]+)")
 
 
@@ -28,7 +30,11 @@ def fetch(
     with ThreadPoolExecutor(workers) as pool:
         futures = {
             d: pool.submit(
-                download, client, url_template.format(day=d), raw_dir / f"epss_{d}.csv.gz"
+                download,
+                client,
+                url_template.format(day=d),
+                raw_dir / f"epss_{d}.csv.gz",
+                missing=MISSING,
             )
             for d in wanted
         }

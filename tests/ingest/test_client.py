@@ -43,6 +43,13 @@ def test_other_4xx_fails_without_retry(tmp_path):
     assert server.calls == [403]
 
 
+def test_feed_can_mark_403_as_not_published(tmp_path):
+    server = Replay([403])
+    with pytest.raises(NotPublishedError):
+        download(server.client(), "https://x/f", tmp_path / "f", sleep=0, missing=frozenset({403}))
+    assert server.calls == [403]
+
+
 def test_existing_file_is_not_downloaded_again(tmp_path):
     (tmp_path / "f").write_bytes(b"old")
     server = Replay([200])
