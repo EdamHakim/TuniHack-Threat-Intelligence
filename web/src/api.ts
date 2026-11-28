@@ -1,0 +1,36 @@
+// Mirrors src/tunihack_ti/api/schemas.py (DESIGN §5). Change both together.
+
+export type Criticality = 'internet-facing' | 'internal' | 'dev-only'
+export type Profile = { id: string; name: string; assets: { family: string; criticality: Criticality }[] }
+
+export type ReasonCode = { code: string; value: number | string | null; source: string; seen_on: string | null }
+export type ScoreBreakdown = { likelihood: number; relevance: number; momentum: number; score: number }
+export type StoryItem = { id: string; kind: 'cve' | 'advisory' | 'poc' | 'kev'; source: string; first_seen: string; url: string }
+
+export type StorySummary = {
+  id: string
+  title: string
+  score: ScoreBreakdown
+  reasons: ReasonCode[]
+  matched_families: string[]
+  contested: boolean
+  emerging: boolean
+}
+export type StoryDetail = StorySummary & { members: StoryItem[] }
+
+export type RankResponse = { profile: string; as_of: string; k: number; stories: StorySummary[]; global_watch: StorySummary[] }
+export type RankedCve = { cve_id: string; score: ScoreBreakdown; reasons: ReasonCode[]; contested: boolean }
+export type GlobalRankResponse = { as_of: string; k: number; cves: RankedCve[] }
+
+export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const r = await fetch(`/api${path}`, { signal })
+  if (!r.ok) throw new Error(`${r.status} ${path}`)
+  return (await r.json()) as T
+}
+
+// the global ranking is CVE-level; give it the story shape so one list renders both
+export function cveAsStory(c: RankedCve): StorySummary {
+  return { id: c.cve_id, title: c.cve_id, score: c.score, reasons: c.reasons, matched_families: [], contested: c.contested, emerging: false }
+}
+
+export const isSynthetic = (id: string) => id.startsWith('SYN-')

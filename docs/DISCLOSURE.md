@@ -31,6 +31,7 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | FastAPI, pydantic, pydantic-settings, uvicorn, PyYAML, httpx | Backend API, settings, HTTP | MIT / MIT / MIT / BSD-3 / MIT / BSD-3 | 28 Nov 2026 |
 | DuckDB, PyArrow | Point-in-time store and Parquet snapshot | MIT / Apache-2.0 | 28 Nov 2026 |
 | React, Vite | Frontend | MIT / MIT | 28 Nov 2026 |
+| Geist, Geist Mono (Vercel, via @fontsource-variable) | UI typefaces, self-hosted so the offline demo keeps them | SIL OFL 1.1 | 28 Nov 2026 |
 
 ## Development tools
 
