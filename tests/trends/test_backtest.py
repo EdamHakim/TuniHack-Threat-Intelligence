@@ -77,3 +77,27 @@ def test_false_alarm_without_later_kev():
     assert result.alarms >= 1
     assert result.hits == 0
     assert result.false_alarms == result.alarms
+
+
+def test_kev_public_before_the_alarm_is_not_a_hit():
+    """A KEV entry between the burst start and the day the alarm fires was already known:
+    counting it would credit the alarm with anticipating the past."""
+    store = Store.open()
+    rows = [cve(f"CVE-Q{i}", D - timedelta(days=20 + i)) for i in range(3)]
+    rows.extend(cve(f"CVE-B{i}", D - timedelta(days=1)) for i in range(3))
+    rows.extend(cve(f"CVE-C{i}", D) for i in range(6))
+    store.replace_cves(rows)
+    store.replace_kev(
+        [
+            KevRecord(
+                cve_id="CVE-B0",
+                first_seen=D,  # public on the alarm day, after the burst started
+                vendor="Langflow",
+                product="langflow",
+                ransomware="Unknown",
+            )
+        ]
+    )
+    result = backtest_alarms(store, matcher(), D, D, CFG, ["Langflow"], label_days=90)
+    assert result.alarms >= 1
+    assert result.hits == 0

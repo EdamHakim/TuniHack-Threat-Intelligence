@@ -37,8 +37,9 @@ def backtest_alarms(
 ) -> BacktestResult:
     """Walk each day in `[start, end]` and score newly raised alarms against later KEV.
 
-    An alarm on day D is a hit when some CVE that matches the alarm key enters KEV in
-    `(D, D + label_days]`. Lead time is `kev_first_seen - alarm.since`.
+    An alarm first raised on day D is a hit when some CVE that matches the alarm key enters
+    KEV in `(D, D + label_days]`. Lead time is `kev_first_seen - D`: a KEV entry already public
+    when the alarm fired is not something the alarm anticipated.
     """
     seen: set[tuple[str, str, date]] = set()  # kind, key, since — one credit per burst run
     hits = 0
@@ -52,7 +53,7 @@ def backtest_alarms(
             if token in seen:
                 continue
             seen.add(token)
-            lead = _lead_days(store, matcher, alarm.kind, alarm.key, alarm.since, label_days)
+            lead = _lead_days(store, matcher, alarm.kind, alarm.key, day, label_days)
             if lead is None:
                 false_alarms += 1
             else:
@@ -73,15 +74,15 @@ def _lead_days(
     matcher: FamilyMatcher,
     kind: str,
     key: str,
-    since: date,
+    raised: date,
     label_days: int,
 ) -> int | None:
-    horizon = since + timedelta(days=label_days)
+    horizon = raised + timedelta(days=label_days)
     rows = store.as_of("kev", horizon).to_pylist()
     best: int | None = None
     for row in rows:
         added: date = row["first_seen"]
-        if added <= since or added > horizon:
+        if added <= raised or added > horizon:
             continue
         cves = store.as_of_for_cve("cve", row["cve_id"], added).to_pylist()
         if not cves:
@@ -93,6 +94,6 @@ def _lead_days(
             or kind == "family"
             and matcher.match(cve["vendors"], cve["products"], [key])
         ):
-            lead = (added - since).days
+            lead = (added - raised).days
             best = lead if best is None else min(best, lead)
     return best
