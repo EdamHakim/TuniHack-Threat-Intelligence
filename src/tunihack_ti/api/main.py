@@ -1,11 +1,12 @@
-"""FastAPI app serving the DESIGN §5 contract. Data-backed endpoints are stubs for now."""
+"""FastAPI app serving the DESIGN §5 contract. /rank and /stories are live (F5); others stub."""
 
 from datetime import date
+from functools import lru_cache
+from threading import Lock
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 
-from tunihack_ti.api import synthetic
 from tunihack_ti.api.schemas import (
     AskRequest,
     AskResponse,
@@ -17,8 +18,11 @@ from tunihack_ti.api.schemas import (
     StoryDetail,
     TrendsResponse,
 )
+from tunihack_ti.correlate import StoryNotFoundError
 from tunihack_ti.profiles import Profile, load_profiles
+from tunihack_ti.rank import Ranker, make_ranker
 from tunihack_ti.settings import Settings, get_settings
+from tunihack_ti.store import Store
 
 app = FastAPI(title="RASSAD")
 
@@ -42,8 +46,44 @@ def known_profile(profile: str | None = None) -> str | None:
     return profile
 
 
+_ranker: Ranker | None = None
+_ranker_lock = Lock()
+
+
+def get_ranker() -> Ranker:
+    """The one Ranker, over the committed snapshot; loaded on first use (a few seconds)."""
+    global _ranker
+    with _ranker_lock:
+        if _ranker is None:
+            s = get_settings()
+            _ranker = make_ranker(Store.from_snapshot(s.snapshot_dir), s.rank, s.pool_days)
+        return _ranker
+
+
+def reset_ranker() -> None:
+    """Drop the Ranker and cached rankings (tests, shutdown)."""
+    global _ranker
+    with _ranker_lock:
+        _ranker = None
+        cached_global_rank.cache_clear()
+        cached_profile_rank.cache_clear()
+
+
+# shortcut: per-worker in-memory cache, lost on restart; F8 precomputes the test-window days.
+# Profile ids are stable (POST refuses an existing id), so the id is a safe cache key.
+@lru_cache(maxsize=get_settings().rank.cache_size)
+def cached_global_rank(ranker: Ranker, as_of: date, k: int) -> GlobalRankResponse:
+    return ranker.rank_global(as_of, k)
+
+
+@lru_cache(maxsize=get_settings().rank.cache_size)
+def cached_profile_rank(ranker: Ranker, profile_id: str, as_of: date, k: int) -> RankResponse:
+    return ranker.rank_profile(PROFILES[profile_id], as_of, k)
+
+
 AsOf = Annotated[date, Depends(as_of_date)]
 ProfileId = Annotated[str | None, Depends(known_profile)]
+RankerDep = Annotated[Ranker, Depends(get_ranker)]
 
 
 @app.get("/profiles")
@@ -64,21 +104,22 @@ def rank(
     as_of: AsOf,
     profile: ProfileId,
     settings: Annotated[Settings, Depends(get_settings)],
+    ranker: RankerDep,
     k: Annotated[int | None, Query(ge=1, le=100)] = None,
 ) -> RankResponse | GlobalRankResponse:
     # default K comes from settings.yaml so the API and the evaluation never diverge (#23)
     k = settings.k if k is None else k
-    # shortcut: SYNTHETIC fixture, replaced by F5
-    return synthetic.rank(as_of, k, PROFILES[profile] if profile else None)
+    if profile is None:
+        return cached_global_rank(ranker, as_of, k)
+    return cached_profile_rank(ranker, profile, as_of, k)
 
 
 @app.get("/stories/{story_id}")
-def story(story_id: str, as_of: AsOf) -> StoryDetail:
-    # shortcut: SYNTHETIC fixture, replaced by F3
-    found = synthetic.story(story_id, as_of)
-    if found is None:
-        raise HTTPException(404, f"unknown story: {story_id}")
-    return found
+def story(story_id: str, as_of: AsOf, ranker: RankerDep) -> StoryDetail:
+    try:
+        return ranker.story(story_id, as_of)
+    except StoryNotFoundError as e:
+        raise HTTPException(404, f"unknown story: {story_id}") from e
 
 
 @app.get("/trends")

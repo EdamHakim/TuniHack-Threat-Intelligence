@@ -56,6 +56,8 @@
   "reason.vendor_kev_count": "This vendor already has {value} CVEs confirmed exploited",
   "reason.cwe": "Weakness type {value}",
   "reason.ai_stack": "Affects AI and LLM tooling",
+  "reason.matched_family": "Threat to products like yours: {value}",
+  "reason.not_in_your_products": "Not in your products",
   "reason.not_in_profile": "Not in your products",
   "crit.internet-facing": "Internet-facing",
   "crit.internal": "Internal",

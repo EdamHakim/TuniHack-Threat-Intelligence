@@ -1,13 +1,29 @@
+from collections.abc import Iterator
 from datetime import date, timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 
-from tunihack_ti.api.main import app
+from tunihack_ti.api.main import app, get_ranker, reset_ranker
+from tunihack_ti.rank import make_ranker
 from tunihack_ti.settings import get_settings
+from tunihack_ti.store import Store
 
 c = TestClient(app)
 D = "2025-08-01"
 PRESETS = {"ecommerce-sme", "ai-startup", "accounting-office"}
+
+
+@pytest.fixture(autouse=True)
+def empty_ranker() -> Iterator[None]:
+    """Contract shapes only: an empty in-memory store, never the multi-second snapshot load."""
+    s = get_settings()
+    ranker = make_ranker(Store.open(), s.rank, s.pool_days)
+    reset_ranker()
+    app.dependency_overrides[get_ranker] = lambda: ranker
+    yield
+    app.dependency_overrides.pop(get_ranker, None)
+    reset_ranker()
 
 
 def test_profiles_lists_presets():
@@ -24,7 +40,7 @@ def test_rank_default_k_follows_settings():
     try:
         r = c.get("/rank", params={"as_of": D})
     finally:
-        app.dependency_overrides.clear()
+        app.dependency_overrides.pop(get_settings)
     assert r.json()["k"] == 7
 
 
@@ -60,7 +76,7 @@ def test_ask_without_key_503():
     try:
         r = c.post("/ask", json={"question": "q", "profile": None, "as_of": D})
     finally:
-        app.dependency_overrides.clear()
+        app.dependency_overrides.pop(get_settings)
     assert r.status_code == 503
 
 

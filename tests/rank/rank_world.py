@@ -4,9 +4,7 @@ import gzip
 from datetime import date, timedelta
 from pathlib import Path
 
-from tunihack_ti.rank.families import FamilyMatcher, load_families
-from tunihack_ti.rank.likelihood import make_likelihood
-from tunihack_ti.rank.ranking import RankConfig, Ranker
+from tunihack_ti.rank import Ranker, make_ranker
 from tunihack_ti.settings import get_settings
 from tunihack_ti.store import Store
 from tunihack_ti.store.schema import CveRecord, EpssFile
@@ -59,8 +57,4 @@ def build_store(tmp_path: Path) -> Store:
 
 def build_ranker(store: Store) -> Ranker:
     s = get_settings()
-    matcher = FamilyMatcher(
-        load_families(s.rank.families_path), s.rank.fuzzy_threshold, s.rank.fuzzy_min_len
-    )
-    config = RankConfig(pool_days=s.pool_days, plugin_weight=s.rank.plugin_weight)
-    return Ranker(store, make_likelihood("epss", store), matcher, config)
+    return make_ranker(store, s.rank, s.pool_days)
