@@ -8,7 +8,7 @@ export const TEST_FROM = '2025-07-01'
 export const TEST_TO = '2026-06-30'
 const SPAN = daysBetween(TEST_FROM, TEST_TO)
 const TICK_MS = 650
-const BANNER_DAYS = 4 // keep a confirmation on screen for a few replay days
+export const BANNER_DAYS = 4 // keep a confirmation on screen for a few replay days
 
 type Props = {
   asOf: string

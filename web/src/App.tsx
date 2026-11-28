@@ -24,6 +24,7 @@ import {
 import { addDays, day, fill } from './format'
 import { useT } from './i18n'
 import Logo from './Logo'
+import Mascot from './Mascot'
 import RankList from './RankList'
 import StoryPanel from './StoryPanel'
 import TimeMachine, { TEST_FROM, TEST_TO } from './TimeMachine'
@@ -69,6 +70,21 @@ export default function App() {
   const [editing, setEditing] = useState(false)
   const [whatif, setWhatif] = useState<{ base: string; assets: Asset[] } | null>(null)
   const [whatifFailed, setWhatifFailed] = useState(false)
+  const [watchman, setWatchmanState] = useState(() => {
+    try {
+      return localStorage.getItem('rassad.watchman') !== 'off'
+    } catch {
+      return true
+    }
+  })
+  const setWatchman = (on: boolean) => {
+    setWatchmanState(on)
+    try {
+      localStorage.setItem('rassad.watchman', on ? 'on' : 'off')
+    } catch {
+      // storage blocked: the choice lasts for this visit only
+    }
+  }
 
   useEffect(() => {
     getJson<Profile[]>('/profiles')
@@ -258,10 +274,17 @@ export default function App() {
           {t('asof.label')} <time className="mono" dateTime={asOf}>{day(asOf, lang)}</time>
         </span>
         {synthetic && <span className="nav__chip nav__chip--warn">{t('synthetic.badge')}</span>}
+        <button type="button" className="nav__chip nav__toggle" aria-pressed={watchman} onClick={() => setWatchman(!watchman)}>
+          {t('mascot.toggle')}
+        </button>
         <button type="button" className="nav__lang" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} lang={lang === 'en' ? 'fr' : 'en'}>
           {t('lang.toggle')}
         </button>
       </nav>
+
+      {watchman && typeof rank === 'object' && (
+        <Mascot asOf={asOf} rows={rows} events={events} trends={trends} onHide={() => setWatchman(false)} />
+      )}
 
       <div className="tmwrap">
         <TimeMachine

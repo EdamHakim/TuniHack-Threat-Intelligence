@@ -117,5 +117,13 @@
   "whatif.help": "Cochez les familles de produits que vous utilisez. Le classement se recalcule à chaque changement. {n} cochées.",
   "whatif.reset": "Revenir au profil prédéfini",
   "whatif.error": "Impossible d'enregistrer la modification. Le classement affiche le dernier profil enregistré.",
-  "whatif.crit": "Exposition de {family}"
+  "whatif.crit": "Exposition de {family}",
+  "mascot.aria": "Veilleur RASSAD",
+  "mascot.toggle": "Veilleur",
+  "mascot.hide": "Masquer le veilleur",
+  "mascot.flagged": "Nous avions signalé {cve} {days} jours avant que la CISA confirme son exploitation.",
+  "mascot.missed": "J'ai raté {cve}. Elle n'est jamais entrée dans le top 20 avant la confirmation de la CISA le {date}.",
+  "mascot.burst": "Regardez : {key} reçoit environ ×{stat} plus de nouveaux éléments que d'habitude. Une tendance à surveiller.",
+  "mascot.quiet": "Journée calme. Rien de nouveau dans le top 20, je ferme un œil.",
+  "mascot.top": "Menace à surveiller aujourd'hui : {title}."
 }

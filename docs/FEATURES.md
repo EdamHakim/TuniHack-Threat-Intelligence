@@ -32,7 +32,7 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 | F13 | Tunisian scam-trend panel | DATA | Stretch | Trends | ⬜ |
 | S1 | Meaning-based links (multilingual embeddings) | AI | Stretch | Correlate | ⬜ |
 | S2 | MITRE ATT&CK techniques per story | DATA | Stretch | Correlate | ⬜ |
-| F14 | Mascot (pixel watchman) | FRONTEND | Stretch | — | ⬜ |
+| F14 | Mascot (pixel watchman) | FRONTEND | Stretch | — | ✅ |
 
 ## Must
 
