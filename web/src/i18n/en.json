@@ -1,0 +1,8 @@
+{
+  "app.title": "TuniHack Threat Intelligence",
+  "app.tagline": "Threats to products like yours, ranked and explained.",
+  "lang.toggle": "Français",
+  "profiles.heading": "Profiles",
+  "profiles.loading": "Loading profiles…",
+  "profiles.error": "Could not load profiles."
+}
