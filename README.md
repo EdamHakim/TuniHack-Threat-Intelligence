@@ -36,7 +36,7 @@ Fixed and committed before anyone sees test results (the commit timestamp is the
 - **Metrics:** precision@20, recall@20, median lead time before KEV, AUC-PR, plus false positives and false negatives with at least two misses explained.
 - **Baselines:** sort by CVSS; sort by EPSS as of D.
 - **Model selection:** on validation only, by precision@20.
-- **Success bar:** beat both baselines on precision@20. We report the real numbers, whatever they are.
+- **Success bar:** beat both baselines on precision@20, confirmed by the team on 28 Nov. We report the real numbers, whatever they are.
 - **Evidence:** `make evidence` regenerates every number from code. Nothing is typed by hand.
 - **Acceptance cases:** four fixed real-CVE cases run as tests (listed in `docs/FEATURES.md` E2). They add to the held-out evaluation, never replace it.
 
