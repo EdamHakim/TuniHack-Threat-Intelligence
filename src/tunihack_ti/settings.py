@@ -1,0 +1,57 @@
+from datetime import date
+from functools import cache
+from pathlib import Path
+
+from pydantic import BaseModel, Field, SecretStr, field_validator
+from pydantic_settings import (
+    BaseSettings,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+    YamlConfigSettingsSource,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Split(BaseModel):
+    train_end: date
+    validate_start: date
+    validate_end: date
+    test_start: date
+    test_end: date
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
+
+    split: Split
+    k: int
+    label_days: int
+    pool_days: int
+    snapshot_dir: Path
+    profiles_path: Path
+    anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
+
+    @field_validator("snapshot_dir", "profiles_path")
+    @classmethod
+    def _under_repo(cls, p: Path) -> Path:
+        return p if p.is_absolute() else REPO_ROOT / p
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        yaml = YamlConfigSettingsSource(
+            settings_cls, yaml_file=REPO_ROOT / "config" / "settings.yaml"
+        )
+        return (init_settings, env_settings, dotenv_settings, yaml)
+
+
+@cache
+def get_settings() -> Settings:
+    return Settings()  # pyright: ignore[reportCallIssue]  # fields come from settings.yaml

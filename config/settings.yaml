@@ -1,0 +1,12 @@
+# frozen: split, k, label_days, pool_days — do not change (AGENTS.md)
+split:
+  train_end: 2024-12-31
+  validate_start: 2025-01-01
+  validate_end: 2025-06-30
+  test_start: 2025-07-01
+  test_end: 2026-06-30
+k: 20
+label_days: 90
+pool_days: 30
+snapshot_dir: data/snapshot
+profiles_path: config/profiles.yaml
