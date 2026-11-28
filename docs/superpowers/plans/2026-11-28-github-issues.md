@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Priority labels mirror FEATURES.md exactly: `priority: must`, `priority: should`, `priority: stretch`.
-- Owner labels: `owner: ml-1`, `owner: ml-2`, `owner: backend`, `owner: frontend`. A shared owner ("Backend + ML 1") gets both labels. "Any member" and "—" get no owner label.
+- No owner labels (changed 28 Nov at the user's request): people assign themselves on GitHub. The FEATURES.md owner role goes in the body as `Suggested owner: <role>`.
 - Type labels reuse the repo's existing labels: `enhancement` (features), `bug` (fixes), `documentation`, `accessibility`. Create no new type labels.
 - Feature issue title: `<ID>: <Feature column text>`, for example `F1: Company profile (product families + presets)`.
 - Features whose status is ✅ or ❌ get no issue.

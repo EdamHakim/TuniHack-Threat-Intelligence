@@ -1,4 +1,3 @@
-import pytest
 from issues import FOLLOW_UPS, LABELS, Ticket, create_issue, parse_features, plan_issues
 
 from tunihack_ti.settings import REPO_ROOT
@@ -38,9 +37,12 @@ def test_parses_every_open_feature():
     )
 
 
-def test_priority_and_owner_labels():
+def test_priority_labels():
     t = by_id(parse_features(MD))
-    assert t["F5"].labels == ("priority: must", "owner: backend", "owner: ml-1", "enhancement")
+    assert t["F5"].labels == (
+        "priority: must",
+        "enhancement",
+    )  # no owner labels: people self-assign
     assert t["R1"].labels == ("priority: must", "enhancement")
     assert t["F9"].labels[0] == "priority: should"
     assert t["S1"].labels[0] == "priority: stretch"
@@ -49,6 +51,7 @@ def test_priority_and_owner_labels():
 def test_body_carries_section_and_source():
     body = by_id(parse_features(MD))["F8"].body
     assert "CVSS side-by-side toggle" in body
+    assert "Suggested owner: Frontend + Backend" in body
     assert body.endswith("Source: docs/FEATURES.md")
     assert "\n#" not in body  # stops at the next heading of any level
 
@@ -69,11 +72,6 @@ def test_row_without_section():
     assert parse_features(md)[0].body.startswith("No details in FEATURES.md yet.")
 
 
-def test_unknown_owner_raises():
-    with pytest.raises(ValueError, match="X4"):
-        parse_features(TABLE + "| X4 | Typo | Must | Backed | — | ⬜ |\n")
-
-
 KNOWN = set(LABELS) | {"enhancement", "bug", "documentation", "accessibility"}
 
 
@@ -86,6 +84,7 @@ def test_follow_ups_have_one_priority_each():
     assert len(FOLLOW_UPS) == 8
     for t in FOLLOW_UPS:
         assert sum(label.startswith("priority: ") for label in t.labels) == 1, t.title
+        assert not any(label.startswith("owner: ") for label in t.labels), t.title
 
 
 def test_plan_skips_existing_titles():

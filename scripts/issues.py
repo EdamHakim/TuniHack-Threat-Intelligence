@@ -19,15 +19,6 @@ class Ticket:
     labels: tuple[str, ...]
 
 
-# an empty value means the role gets no owner label
-OWNERS: dict[str, str] = {
-    "ML 1": "owner: ml-1",
-    "ML 2": "owner: ml-2",
-    "Backend": "owner: backend",
-    "Frontend": "owner: frontend",
-    "Any member": "",
-    "—": "",
-}
 ID = re.compile(r"^[A-Z]\d+b?$")
 
 
@@ -55,15 +46,11 @@ def parse_features(md: str) -> list[Ticket]:
         fid, feature, priority, owner, verb, status = cells
         if status in ("✅", "❌"):
             continue
-        owner_labels: list[str] = []
-        for part in (p.strip() for p in owner.split("+")):
-            if part not in OWNERS:
-                raise ValueError(f"{fid}: unknown owner {part!r}")
-            if OWNERS[part]:
-                owner_labels.append(OWNERS[part])
         body = sections.get(fid) or "No details in FEATURES.md yet."
-        body += f"\n\nTrack verb: {verb} · Status: {status} · Source: docs/FEATURES.md"
-        labels = (f"priority: {priority.lower()}", *owner_labels, "enhancement")
+        # no owner labels: people assign themselves on GitHub; the role is only a suggestion
+        body += f"\n\nSuggested owner: {owner} · Track verb: {verb} · Status: {status}"
+        body += " · Source: docs/FEATURES.md"
+        labels = (f"priority: {priority.lower()}", "enhancement")
         tickets.append(Ticket(f"{fid}: {feature}", body, labels))
     return tickets
 
@@ -72,10 +59,6 @@ LABELS: dict[str, tuple[str, str]] = {
     "priority: must": ("b60205", "Needed for the submission"),
     "priority: should": ("fbca04", "Makes the demo strong"),
     "priority: stretch": ("0e8a16", "Only after 04:00 on 29 Nov"),
-    "owner: ml-1": ("5319e7", "Owned by ML 1"),
-    "owner: ml-2": ("5319e7", "Owned by ML 2"),
-    "owner: backend": ("5319e7", "Owned by Backend"),
-    "owner: frontend": ("5319e7", "Owned by Frontend"),
 }
 
 # follow-ups from the repo-skeleton final review
@@ -86,50 +69,50 @@ FOLLOW_UPS: list[Ticket] = [
         "`config/settings.yaml`, so a stray variable silently changes a frozen value. Read the "
         "frozen fields from the YAML file only, and have `make evidence` fail when they differ "
         "from the pre-registration.",
-        ("priority: must", "owner: backend", "bug"),
+        ("priority: must", "bug"),
     ),
     Ticket(
         "chore: confirm data-source licences in DISCLOSURE.md",
         'Each source marked "to confirm" in `docs/DISCLOSURE.md` gets its licence or terms '
         "checked and filled in before its first use, with the date.",
-        ("priority: must", "owner: backend", "documentation"),
+        ("priority: must", "documentation"),
     ),
     Ticket(
         "fix: /rank default k duplicates K from settings.yaml",
         "`api/main.py` hard-codes `k = 20`. Default it to `get_settings().k`, so the API and "
         "the evaluation cannot diverge.",
-        ("priority: should", "owner: backend", "bug"),
+        ("priority: should", "bug"),
     ),
     Ticket(
         "fix: validate dates and profile on /replay/events and /ask",
         "`/replay/events` accepts `from` after `to` and future dates; `/ask` does not check "
         "`as_of` or `profile`. Reuse the shared `as_of` and profile dependencies.",
-        ("priority: should", "owner: backend", "bug"),
+        ("priority: should", "bug"),
     ),
     Ticket(
         "fix: check product families on POST /profiles",
         "POST `/profiles` accepts any family name. Check names against the product-family "
         "vocabulary once F1 matching exists.",
-        ("priority: should", "owner: backend", "bug"),
+        ("priority: should", "bug"),
     ),
     Ticket(
         "fix: translate preset profile names in the UI",
         "In French mode the preset names stay in English. Render `t('profile.<id>')`, falling "
         "back to `name`, with keys in `en.json` and `fr.json`.",
-        ("priority: should", "owner: frontend", "bug"),
+        ("priority: should", "bug"),
     ),
     Ticket(
         "fix: language toggle should set html lang and page title",
         "The toggle changes only `<main lang>`. Set `document.documentElement.lang` and "
         "`document.title` from i18n. Click-test the toggle in a browser, which has not been "
         "done yet.",
-        ("priority: should", "owner: frontend", "bug", "accessibility"),
+        ("priority: should", "bug", "accessibility"),
     ),
     Ticket(
         "fix: settings paths only work from an editable install",
         "`REPO_ROOT = parents[2]` points into site-packages when installed from a wheel. Add a "
         "`TUNIHACK_ROOT` override, or document the limit.",
-        ("priority: stretch", "owner: backend", "bug"),
+        ("priority: stretch", "bug"),
     ),
 ]
 
