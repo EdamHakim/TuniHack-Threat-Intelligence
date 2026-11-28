@@ -52,10 +52,12 @@ def test_unknown_likelihood_ranks_last_and_stays_unknown(ranker: Ranker, sme):
     assert epss.value is None
 
 
-def test_global_ranking_is_likelihood_only(ranker: Ranker):
+def test_global_ranking_uses_full_score(ranker: Ranker):
+    # with momentum=1 (test factory default) score == likelihood × relevance
     cves = ranker.rank_global(D, K).cves
     assert [c.cve_id for c in cves] == [N, A, B, P, C, U]
     assert all(c.score.relevance == 1.0 for c in cves)
+    assert [c.score.score for c in cves] == sorted((c.score.score for c in cves), reverse=True)
 
 
 def test_profile_with_no_match_fills_only_global_watch(ranker: Ranker):
