@@ -15,6 +15,7 @@ from tunihack_ti.ingest.exceptions import IngestError
 from tunihack_ti.store.schema import AdvisoryRecord
 
 KINDS = ("avis", "alerte")
+SOURCE = "CERT-FR"
 
 
 def fetch(
@@ -48,7 +49,7 @@ def parse_advisory(doc: dict[str, Any], base_url: str) -> AdvisoryRecord:
         advisory_id=ref,
         first_seen=days[-1],
         published=days[0],
-        source="CERT-FR",
+        source=SOURCE,
         title=doc["title"],
         url=f"{base_url}/{kind}/{ref}/",
         cve_ids=sorted({c["name"] for c in doc.get("cves") or []}),

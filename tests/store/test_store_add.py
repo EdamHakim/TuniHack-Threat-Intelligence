@@ -50,7 +50,10 @@ def test_add_empty_batch(store):
     assert store.add_ssvc([]) == AddResult(added=0, changed=0)
 
 
-def test_latest_advisory_published(store):
-    assert store.latest_advisory_published() is None
-    store.add_advisories([advisory("A-1", DAY1, DAY1), advisory("A-2", DAY2, DAY2)])
-    assert store.latest_advisory_published() == DAY2
+def test_latest_advisory_published_per_source(store):
+    assert store.latest_advisory_published("CERT-FR") is None
+    tn = advisory("T-1", DAY1, DAY1).model_copy(update={"source": "ANCS/tunCERT"})
+    store.add_advisories([tn, advisory("A-2", DAY2, DAY2)])
+    # one source's newer advisories must not move another source's look-back
+    assert store.latest_advisory_published("CERT-FR") == DAY2
+    assert store.latest_advisory_published("ANCS/tunCERT") == DAY1

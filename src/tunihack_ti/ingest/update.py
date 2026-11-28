@@ -6,6 +6,7 @@ serves the CVSS baseline, scored on the frozen test window).
 """
 
 import logging
+import zipfile
 from collections.abc import Callable, Mapping
 from contextlib import ExitStack
 from dataclasses import dataclass
@@ -21,7 +22,7 @@ from tunihack_ti.ingest.client import make_client
 from tunihack_ti.ingest.exceptions import IngestError
 from tunihack_ti.ingest.pipeline import IngestJob
 from tunihack_ti.settings import Ingest
-from tunihack_ti.store import Store
+from tunihack_ti.store import Store, StoreError
 from tunihack_ti.store.schema import AddResult
 
 log = logging.getLogger(__name__)
@@ -30,6 +31,17 @@ log = logging.getLogger(__name__)
 ADVISORY_LOOKBACK = timedelta(days=14)
 # put_epss keeps only scores of CVEs already loaded: EPSS without today's CVEs loses them for good
 DEPENDS_ON: dict[str, str] = {"epss": "cvelist"}
+# what one broken source can raise (network, changed feed shape, bad zip, rolled-back write);
+# anything else is a bug and should stop the run
+STEP_ERRORS = (
+    IngestError,
+    StoreError,
+    httpx.HTTPError,
+    ValueError,
+    KeyError,
+    OSError,
+    zipfile.BadZipFile,
+)
 
 
 class UpdateFailedError(IngestError):
@@ -91,14 +103,14 @@ def ssvc_step(ctx: StepContext) -> AddResult:
 
 
 def certfr_step(ctx: StepContext) -> AddResult:
-    since = advisory_since(ctx.store.latest_advisory_published(), ctx.config.start)
+    since = advisory_since(ctx.store.latest_advisory_published(certfr.SOURCE), ctx.config.start)
     url = ctx.config.certfr_url
     files = certfr.fetch(ctx.client, url, ctx.raw_dir / "certfr", since, 4)
     return ctx.store.add_advisories(certfr.read(files, url, since))
 
 
 def ancs_step(ctx: StepContext) -> AddResult:
-    since = advisory_since(ctx.store.latest_advisory_published(), ctx.config.start)
+    since = advisory_since(ctx.store.latest_advisory_published(ancs.SOURCE), ctx.config.start)
     pages = ancs.fetch(ctx.client, ctx.config.ancs_url, ctx.raw_dir / "ancs", since, 2)
     return ctx.store.add_advisories(ancs.read(pages, ctx.config.ancs_url))
 
@@ -161,7 +173,7 @@ def run_step(name: str, step: Step, ctx: StepContext, done: Mapping[str, StepRes
         return StepResult(name, StepStatus.SKIPPED, detail=f"{needed} did not succeed")
     try:
         added = step(ctx)
-    except (IngestError, httpx.HTTPError) as e:
+    except STEP_ERRORS as e:
         log.warning("%s: failed: %s", name, e)  # recorded and survived, not re-raised
         return StepResult(name, StepStatus.FAILED, detail=str(e))
     log.info("%s: +%d rows, %d changed", name, added.added, added.changed)

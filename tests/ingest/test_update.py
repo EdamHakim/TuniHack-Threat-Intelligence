@@ -1,5 +1,6 @@
 """Update mode: one failing source never stops the run; nothing is published when all fail."""
 
+import zipfile
 from datetime import date
 from pathlib import Path
 
@@ -92,6 +93,20 @@ def test_epss_skipped_when_cvelist_failed(job):
     results = run(job, {"cvelist": failing_step, "kev": ok_step, "epss": called.append})
     assert statuses(results)["epss"] is StepStatus.SKIPPED
     assert called == []
+
+
+def broken_feed_step(ctx: StepContext) -> AddResult:
+    raise KeyError("reference")  # a feed changed its JSON shape
+
+
+def bad_zip_step(ctx: StepContext) -> AddResult:
+    raise zipfile.BadZipFile("truncated delta")
+
+
+@pytest.mark.parametrize("step", [broken_feed_step, bad_zip_step])
+def test_parse_errors_count_as_failed(job, step):
+    results = run(job, {"a": ok_step, "b": step})
+    assert statuses(results) == {"a": StepStatus.OK, "b": StepStatus.FAILED}
 
 
 def test_httpx_error_counts_as_failed(job):

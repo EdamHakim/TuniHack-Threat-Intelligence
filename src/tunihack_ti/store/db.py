@@ -9,6 +9,7 @@ import duckdb
 import pyarrow as pa
 from pydantic import BaseModel
 
+from tunihack_ti.store.exceptions import StoreError
 from tunihack_ti.store.schema import (
     KEYS,
     TABLES,
@@ -130,8 +131,8 @@ class Store:
     def add_advisories(self, rows: Sequence[AdvisoryRecord]) -> AddResult:
         return self._add("advisory", rows)
 
-    def latest_advisory_published(self) -> date | None:
-        (row,) = self._run("SELECT max(published) FROM advisory")
+    def latest_advisory_published(self, source: str) -> date | None:
+        (row,) = self._run("SELECT max(published) FROM advisory WHERE source = ?", [source])
         return row[0]  # pyright: ignore[reportReturnType]
 
     def put_epss(self, file: EpssFile, window_days: int) -> int:
@@ -213,9 +214,9 @@ class Store:
             )
             added = self.count(table) - before
             self._run("COMMIT")
-        except duckdb.Error:
+        except duckdb.Error as e:
             self._run("ROLLBACK")
-            raise
+            raise StoreError(f"add to {table} rolled back: {e}") from e
         finally:
             self._con.unregister("src")
         return AddResult(added=added, changed=int(row[0]))  # pyright: ignore[reportArgumentType]
