@@ -28,3 +28,26 @@ def test_no_llm_key_is_fine(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     # _env_file=None ignores a developer's real .env; pyright cannot see BaseSettings kwargs
     assert Settings(_env_file=None).anthropic_api_key is None  # pyright: ignore[reportCallIssue]
+
+
+def test_env_cannot_override_frozen_values(monkeypatch):
+    for name, value in {"K": "5", "LABEL_DAYS": "7", "POOL_DAYS": "1"}.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("SPLIT", '{"train_end": "2030-01-01"}')
+    s = Settings(_env_file=None)  # pyright: ignore[reportCallIssue]
+    assert (s.k, s.label_days, s.pool_days) == (20, 90, 30)
+    assert s.split.train_end == date(2024, 12, 31)
+
+
+def test_dotenv_cannot_override_frozen_values(tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("K=5\nPOOL_DAYS=1\n")
+    s = Settings(_env_file=env)  # pyright: ignore[reportCallIssue]
+    assert (s.k, s.pool_days) == (20, 30)
+
+
+def test_env_still_supplies_the_llm_key(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    s = Settings(_env_file=None)  # pyright: ignore[reportCallIssue]
+    assert s.anthropic_api_key is not None
+    assert s.anthropic_api_key.get_secret_value() == "test-key"
