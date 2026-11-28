@@ -9,8 +9,8 @@ type R = [x: number, y: number, w: number, h: number, fill: string]
 
 const SKIN = '#f0c9a0'
 const INK = '#07111d'
-const CLOAK = 'var(--navy-2)'
-const TEAL = 'var(--teal)'
+const CLOAK = 'var(--color-navy-2)'
+const TEAL = 'var(--color-teal)'
 
 // the watchman, drawn on a 12 x 16 grid from parts; each pose swaps eyes, mouth and arms
 const HOOD: R[] = [[3, 0, 6, 1, TEAL], [2, 1, 8, 1, TEAL], [2, 2, 1, 4, TEAL], [9, 2, 1, 4, TEAL]]
@@ -87,17 +87,20 @@ export default function Mascot({ asOf, rows, events, trends, onHide }: Props) {
   const pose: Pose = say?.pose ?? 'idle'
 
   return (
-    <aside className={`mascot mascot--${pose}`} aria-label={t('mascot.aria')}>
-      <div className="mascot__walker">
+    <aside className={`mascot mascot--${pose} pointer-events-none fixed right-4 bottom-2 left-4 z-40 h-0`} aria-label={t('mascot.aria')}>
+      <div className="mascot__walker group/walker pointer-events-auto absolute bottom-0 left-0 w-12">
         {say && (
-          <p className="mascot__bubble" aria-live="polite">
+          <p
+            className="mascot__bubble absolute bottom-20 left-0 m-0 flex w-max max-w-[min(280px,70vw)] flex-col gap-0.75 rounded-[12px_12px_12px_3px] border border-solid bg-navy px-3 py-2.25 text-[12.5px] leading-[1.4] text-ice shadow-[0_10px_30px_rgb(0_0_0/0.35)]"
+            aria-live="polite"
+          >
             <span>{say.text}</span>
             <span className="mono small muted">
               {say.source} · {day(say.date, lang)}
             </span>
           </p>
         )}
-        <svg className="mascot__sprite" viewBox="0 -2 12 18" width={48} height={72} aria-hidden="true" shapeRendering="crispEdges">
+        <svg className="mascot__sprite block overflow-visible [filter:drop-shadow(0_4px_10px_rgb(52_209_191/0.25))]" viewBox="0 -2 12 18" width={48} height={72} aria-hidden="true" shapeRendering="crispEdges">
           {rects(HOOD)}
           {rects(FACE)}
           {rects(EYES[pose])}
@@ -112,7 +115,7 @@ export default function Mascot({ asOf, rows, events, trends, onHide }: Props) {
             </text>
           )}
         </svg>
-        <button type="button" className="mascot__hide" onClick={onHide} aria-label={t('mascot.hide')} title={t('mascot.hide')}>
+        <button type="button" className="absolute bottom-15 left-10 size-5 cursor-pointer rounded-[50%] border border-line bg-navy text-[13px] leading-none text-ice-2 opacity-0 [transition:opacity_0.2s] group-focus-within/walker:opacity-100 group-hover/walker:opacity-100" onClick={onHide} aria-label={t('mascot.hide')} title={t('mascot.hide')}>
           ×
         </button>
       </div>

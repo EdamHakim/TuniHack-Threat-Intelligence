@@ -115,11 +115,11 @@ export default function ThreatMap({ graph, rows, selected, onSelect }: Props) {
           }}
         />
       </div>
-      <ul className="map__legend small muted" aria-hidden="true">
-        <li><span className="dot" style={{ background: COLORS.teal }} />{t('map.likely')}</li>
-        <li><span className="dot" style={{ background: COLORS.navy, outline: `1px solid ${COLORS.teal}` }} />{t('map.unlikely')}</li>
-        <li><span className="dot" style={{ background: COLORS.red }} />{t('map.kev')}</li>
-        <li><span className="dot dot--ring" />{t('map.asset')}</li>
+      <ul className="small muted pointer-events-none absolute bottom-3 left-3.5 m-0 flex list-none flex-wrap gap-x-3.5 gap-y-1 rounded-[14px] bg-[rgb(7_17_29/0.7)] px-3 py-2 backdrop-blur-[8px] [&>li]:inline-flex [&>li]:items-center [&>li]:gap-1.5" aria-hidden="true">
+        <li><span className="inline-block size-[9px] rounded-[50%]" style={{ background: COLORS.teal }} />{t('map.likely')}</li>
+        <li><span className="inline-block size-[9px] rounded-[50%]" style={{ background: COLORS.navy, outline: `1px solid ${COLORS.teal}` }} />{t('map.unlikely')}</li>
+        <li><span className="inline-block size-[9px] rounded-[50%]" style={{ background: COLORS.red }} />{t('map.kev')}</li>
+        <li><span className="inline-block size-[9px] rounded-[50%] border-[1.5px] border-ice bg-ground" />{t('map.asset')}</li>
       </ul>
     </div>
   )

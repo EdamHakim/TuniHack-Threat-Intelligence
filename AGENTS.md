@@ -83,7 +83,7 @@ The baselines are **sort by CVSS** and **sort by EPSS as of D**. The profile ill
 | Backend | FastAPI + pydantic; settings in a pydantic `BaseSettings` reading `config/settings.yaml` |
 | HTTP | httpx, with retry and backoff on 429/5xx |
 | Matching | rapidfuzz (fuzzy product-name fallback) |
-| Frontend | React + Vite + TypeScript in `web/`; react-force-graph. Vite, not Next.js (decided; reasons in DESIGN.md §3) |
+| Frontend | React + Vite + TypeScript in `web/`, styled with Tailwind CSS v4; react-force-graph. Vite, not Next.js (decided; reasons in DESIGN.md §3) |
 
 ```
 src/tunihack_ti/{ingest,correlate,model,rank,trends,evaluate,api,store}/   store = the only module that touches the database

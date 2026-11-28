@@ -96,7 +96,7 @@ flowchart TB
 | **Data** | DuckDB (analytics) and a Parquet snapshot, behind one `store` module; Postgres later for user data |
 | **Engine** | Python 3.12, uv, rapidfuzz, httpx; scikit-learn, LightGBM, XGBoost, SHAP on the F4 branch |
 | **API** | FastAPI + pydantic, settings from `config/settings.yaml` |
-| **Web** | React + Vite + TypeScript, react-force-graph, English / French |
+| **Web** | React + Vite + TypeScript, Tailwind CSS v4, react-force-graph, English / French |
 | **AI** | Exploitation model trained by us (F4 branch); an external LLM only for the grounded Q&A panel (F10, not built) |
 | **Checks** | ruff, basedpyright, pytest (leakage tests and acceptance cases) |
 
