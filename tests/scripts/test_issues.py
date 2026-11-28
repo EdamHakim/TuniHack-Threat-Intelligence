@@ -45,31 +45,29 @@ def test_priority_and_area_labels():
 def test_body_carries_section_and_source():
     body = by_id(parse_features(MD))["F8"].body
     assert "CVSS side-by-side toggle" in body
-    assert "Suggested owner: Frontend + Backend" in body
+    assert "Track verb: All four" in body
+    assert "owner" not in body.lower()  # people self-assign on GitHub
     assert body.endswith("Source: docs/FEATURES.md")
     assert "\n#" not in body  # stops at the next heading of any level
 
 
-TABLE = (
-    "| ID | Feature | Area | Priority | Owner | Track verb | Status |\n"
-    "|---|---|---|---|---|---|---|\n"
-)
+TABLE = "| ID | Feature | Area | Priority | Track verb | Status |\n|---|---|---|---|---|---|\n"
 
 
 def test_done_and_dropped_skipped():
-    md = TABLE + "| X1 | Done | DATA | Must | Backend | — | ✅ |\n"
-    md += "| X2 | Gone | DATA | Must | Backend | — | ❌ |\n"
+    md = TABLE + "| X1 | Done | DATA | Must | — | ✅ |\n"
+    md += "| X2 | Gone | DATA | Must | — | ❌ |\n"
     assert parse_features(md) == []
 
 
 def test_row_without_section():
-    md = TABLE + "| X3 | New | FRONTEND | Should | Frontend | — | ⬜ |\n"
+    md = TABLE + "| X3 | New | FRONTEND | Should | — | ⬜ |\n"
     assert parse_features(md)[0].body.startswith("No details in FEATURES.md yet.")
 
 
 def test_unknown_area_raises():
     with pytest.raises(ValueError, match="X4"):
-        parse_features(TABLE + "| X4 | Typo | DEVV | Must | Frontend | — | ⬜ |\n")
+        parse_features(TABLE + "| X4 | Typo | DEVV | Must | — | ⬜ |\n")
 
 
 def test_every_ticket_title_starts_with_its_area():

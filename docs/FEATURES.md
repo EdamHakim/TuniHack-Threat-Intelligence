@@ -12,27 +12,27 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 
 ## Overview
 
-| ID | Feature | Area | Priority | Owner | Track verb | Status |
-|---|---|---|---|---|---|---|
-| F1 | Company profile (product families + presets) | BACKEND | Must | Backend | Prioritise | 🟨 |
-| F2 | Collect public feeds into a point-in-time store | DATA | Must | Backend | Collect | ⬜ |
-| F3 | Threat stories (cross-source correlation) | DATA | Must | ML 2 | Correlate | ⬜ |
-| F4 | Exploitation-likelihood model with reason codes | AI | Must | ML 1 | Prioritise | ⬜ |
-| F5 | Ranking for a profile | BACKEND | Must | Backend + ML 1 | Prioritise | ⬜ |
-| F6 | Explanation panel | FRONTEND | Must | Frontend | Prioritise | ⬜ |
-| F7 | Emerging-trend alarms | AI | Must | ML 2 | Trends | ⬜ |
-| F8 | Time Machine replay | FRONTEND | Must | Frontend + Backend | All four | ⬜ |
-| E1 | Evidence pack (`make evidence`) and misses list | AI | Must | ML 2 | — | ⬜ |
-| E2 | Four fixed acceptance cases (tests + demo) | AI | Must | ML 1 + Backend | Prioritise | ⬜ |
-| F9 | Live Threat Map | FRONTEND | Should | Frontend | Correlate | ⬜ |
-| F10 | Ask the assistant (grounded Q&A) | AI | Should | Backend + Frontend | — | ⬜ |
-| F10b | Bilingual UI (English / French) | FRONTEND | Should | Frontend | — | 🟨 |
-| F11 | AI-stack view | FRONTEND | Should | Frontend + ML 1 | Prioritise / Trends | ⬜ |
-| F12 | What-if profile edit | FRONTEND | Stretch | Frontend | Prioritise | ⬜ |
-| F13 | Tunisian scam-trend panel | DATA | Stretch | ML 2 + Backend | Trends | ⬜ |
-| S1 | Meaning-based links (multilingual embeddings) | AI | Stretch | ML 2 | Correlate | ⬜ |
-| S2 | MITRE ATT&CK techniques per story | DATA | Stretch | ML 2 + Backend | Correlate | ⬜ |
-| F14 | Mascot (pixel watchman) | FRONTEND | Stretch | Frontend | — | ⬜ |
+| ID | Feature | Area | Priority | Track verb | Status |
+|---|---|---|---|---|---|
+| F1 | Company profile (product families + presets) | BACKEND | Must | Prioritise | 🟨 |
+| F2 | Collect public feeds into a point-in-time store | DATA | Must | Collect | ⬜ |
+| F3 | Threat stories (cross-source correlation) | DATA | Must | Correlate | ⬜ |
+| F4 | Exploitation-likelihood model with reason codes | AI | Must | Prioritise | ⬜ |
+| F5 | Ranking for a profile | BACKEND | Must | Prioritise | ⬜ |
+| F6 | Explanation panel | FRONTEND | Must | Prioritise | ⬜ |
+| F7 | Emerging-trend alarms | AI | Must | Trends | ⬜ |
+| F8 | Time Machine replay | FRONTEND | Must | All four | ⬜ |
+| E1 | Evidence pack (`make evidence`) and misses list | AI | Must | — | ⬜ |
+| E2 | Four fixed acceptance cases (tests + demo) | AI | Must | Prioritise | ⬜ |
+| F9 | Live Threat Map | FRONTEND | Should | Correlate | ⬜ |
+| F10 | Ask the assistant (grounded Q&A) | AI | Should | — | ⬜ |
+| F10b | Bilingual UI (English / French) | FRONTEND | Should | — | 🟨 |
+| F11 | AI-stack view | FRONTEND | Should | Prioritise / Trends | ⬜ |
+| F12 | What-if profile edit | FRONTEND | Stretch | Prioritise | ⬜ |
+| F13 | Tunisian scam-trend panel | DATA | Stretch | Trends | ⬜ |
+| S1 | Meaning-based links (multilingual embeddings) | AI | Stretch | Correlate | ⬜ |
+| S2 | MITRE ATT&CK techniques per story | DATA | Stretch | Correlate | ⬜ |
+| F14 | Mascot (pixel watchman) | FRONTEND | Stretch | — | ⬜ |
 
 ## Must
 

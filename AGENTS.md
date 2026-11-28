@@ -12,7 +12,7 @@ The prototype ranks new CVEs by how likely they are to be confirmed exploited (a
 Read these before changing anything; they are the source of truth:
 
 - [docs/DESIGN.md](docs/DESIGN.md): the key decisions and why.
-- [docs/FEATURES.md](docs/FEATURES.md): feature IDs (F1–F13, E1, E2, S1, S2), priorities, owners and status.
+- [docs/FEATURES.md](docs/FEATURES.md): feature IDs (F1–F14, E1, E2, S1, S2), areas, priorities and status.
 - [README.md](README.md): purpose, how to run, and the disclosure summary.
 
 If this file and DESIGN.md disagree, DESIGN.md wins. Fix this file.
