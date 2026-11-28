@@ -193,8 +193,9 @@ uv run uvicorn tunihack_ti.api.main:app --reload      # API on http://localhost:
 # checks (same as `make check`)
 uv run ruff check . && uv run ruff format --check . && uv run basedpyright && uv run pytest
 
-# evidence (metrics, misses, external tools list)
-make evidence                                         # planned
+# evidence: precision@20, recall@20, lead time, AUC-PR vs CVSS/EPSS, misses → eval/
+uv run python -m tunihack_ti.evaluate --window validate   # while choosing the model (same as `make evidence-validate`)
+make evidence                                         # planned: final run, also scores the test window once
 
 # frontend
 cd web && npm install && npm run dev                  # UI on http://localhost:5173

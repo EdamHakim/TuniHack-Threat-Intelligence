@@ -58,6 +58,19 @@ class Rank(BaseModel):
         return p if p.is_absolute() else REPO_ROOT / p
 
 
+class Evaluate(BaseModel):
+    """E1 evidence. Not frozen: changing it changes only the interval width and file location."""
+
+    out_dir: Path
+    bootstrap_reps: int = Field(ge=100)
+    seed: int
+
+    @field_validator("out_dir")
+    @classmethod
+    def _under_repo(cls, p: Path) -> Path:
+        return p if p.is_absolute() else REPO_ROOT / p
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
 
@@ -69,6 +82,7 @@ class Settings(BaseSettings):
     profiles_path: Path
     ingest: Ingest
     rank: Rank
+    evaluate: Evaluate
     anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
 
     @field_validator("snapshot_dir", "profiles_path")
