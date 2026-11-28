@@ -21,7 +21,10 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 
 | Name | Type | Use | Licence / terms | First used |
 |---|---|---|---|---|
-| scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models (compared on validation) and reason codes | BSD-3 / MIT / Apache-2.0 / MIT | Not yet |
+| scikit-learn | Open-source library | Logistic regression and random forest candidates; preprocessing | BSD-3-Clause (checked 28 Nov 2026) | 28 Nov 2026 |
+| LightGBM | Open-source library | Gradient-boosting candidate (monotone constraints) | MIT (checked 28 Nov 2026) | 28 Nov 2026 |
+| XGBoost | Open-source library | Gradient-boosting candidate (monotone constraints) | Apache-2.0 (checked 28 Nov 2026) | 28 Nov 2026 |
+| SHAP | Open-source library | Top-3 reason codes for each ranked CVE | MIT (checked 28 Nov 2026) | 28 Nov 2026 |
 | Claude API (swappable) | External LLM API | Grounded Q&A panel only; it never ranks | Anthropic commercial terms | Not yet |
 
 ## Application libraries
@@ -31,6 +34,7 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | FastAPI, pydantic, pydantic-settings, uvicorn, PyYAML, httpx | Backend API, settings, HTTP | MIT / MIT / MIT / BSD-3 / MIT / BSD-3 | 28 Nov 2026 |
 | DuckDB, PyArrow | Point-in-time store and Parquet snapshot | MIT / Apache-2.0 | 28 Nov 2026 |
 | rapidfuzz | Typo fallback when matching CVE products to the profile's product families (F5) | MIT | 28 Nov 2026 |
+| pandas, joblib | Feature frames for the model; saving the fitted model and spreading SHAP across cores (F4) | BSD-3 / BSD-3 | 28 Nov 2026 |
 | React, Vite | Frontend | MIT / MIT | 28 Nov 2026 |
 | Geist, Geist Mono (Vercel, via @fontsource-variable) | UI typefaces, self-hosted so the offline demo keeps them | SIL OFL 1.1 | 28 Nov 2026 |
 | react-force-graph-2d 1.29.2 (vasturiano, with force-graph and d3-force) | Live Threat Map (F9): force layout and canvas drawing | MIT | 28 Nov 2026 |

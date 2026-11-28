@@ -1,0 +1,92 @@
+{
+  "edited_cve_count_30d": 100411,
+  "features": [
+    "epss_percentile",
+    "epss_trend",
+    "epss_max",
+    "epss_model",
+    "cvss",
+    "poc_count",
+    "advisory_count",
+    "vendor_kev_count",
+    "age_days",
+    "ai_stack",
+    "epss_percentile_missing",
+    "epss_trend_missing",
+    "epss_max_missing",
+    "epss_model_missing",
+    "cvss_missing",
+    "cwe=CWE-79",
+    "cwe=CWE-89",
+    "cwe=CWE-862",
+    "cwe=CWE-352",
+    "cwe=CWE-20",
+    "cwe=CWE-125",
+    "cwe=CWE-200",
+    "cwe=CWE-22",
+    "cwe=CWE-78",
+    "cwe=CWE-416",
+    "cwe=CWE-434",
+    "cwe=CWE-284",
+    "cwe=other",
+    "cwe=missing"
+  ],
+  "generated_from": "2026-11-27",
+  "redated_shares": {
+    "advisory": 0.027,
+    "ssvc": 0.9767
+  },
+  "rows": {
+    "final": {
+      "positives": 467,
+      "rows": 436867
+    },
+    "train": {
+      "positives": 298,
+      "rows": 305135
+    },
+    "val": {
+      "positives": 901,
+      "rows": 698889
+    }
+  },
+  "scores": {
+    "baseline_cvss": {
+      "auc_pr": 0.0039,
+      "precision_at_20": 0.0138,
+      "recall_at_20": 0.0527
+    },
+    "baseline_cvss_cna": {
+      "auc_pr": 0.0073,
+      "precision_at_20": 0.018,
+      "recall_at_20": 0.0751
+    },
+    "baseline_epss": {
+      "auc_pr": 0.0287,
+      "precision_at_20": 0.039,
+      "recall_at_20": 0.1544
+    },
+    "lightgbm": {
+      "auc_pr": 0.0029,
+      "precision_at_20": 0.0,
+      "recall_at_20": 0.0
+    },
+    "logreg": {
+      "auc_pr": 0.0274,
+      "precision_at_20": 0.0285,
+      "recall_at_20": 0.1156
+    },
+    "random_forest": {
+      "auc_pr": 0.0332,
+      "precision_at_20": 0.0522,
+      "recall_at_20": 0.2056
+    },
+    "xgboost": {
+      "auc_pr": 0.0356,
+      "precision_at_20": 0.0406,
+      "recall_at_20": 0.1592
+    }
+  },
+  "vendor_match_rate": 0.7947,
+  "winner": "random_forest"
+}
