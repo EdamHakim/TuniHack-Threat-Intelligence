@@ -273,7 +273,7 @@ button, select { font: inherit; color: inherit; }
 .tm > :first-child { border-radius: var(--radius) var(--radius) 0 0; }
 .tm > :last-child { border-radius: 0 0 var(--radius) var(--radius); }
 .tm > :only-child { border-radius: var(--radius); }
-.tm__inner { display: grid; grid-template-columns: auto minmax(220px, 1fr) auto auto; gap: 14px 26px; align-items: center; padding: 14px 20px; }
+.tm__inner { display: grid; grid-template-columns: auto minmax(300px, 1fr) auto auto; gap: 14px 26px; align-items: center; padding: 14px 20px; }
 .tm__controls { display: grid; gap: 8px; }
 .tm__buttons { display: flex; gap: 6px; }
 .tm__btn { height: 34px; min-width: 34px; border-radius: 999px; border: 1px solid var(--line); background: rgb(240 244 248 / 0.03); cursor: pointer; font-size: 16px; padding: 0 10px; transition: background 0.2s, border-color 0.2s; }
@@ -288,6 +288,8 @@ button, select { font: inherit; color: inherit; }
 .tm__tick--miss { background: var(--amber); }
 @keyframes tick-in { from { scale: 1 0; opacity: 0; } }
 .tm__ends { display: flex; justify-content: space-between; gap: 8px; }
+.tm__ends > * { white-space: nowrap; }
+.tm__controls .kicker { max-width: 20ch; }
 .tm__now { color: var(--teal); font-weight: 500; }
 .tm input[type='range'] { width: 100%; margin: 0; accent-color: var(--teal); height: 18px; background: transparent; cursor: pointer; appearance: none; }
 .tm input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: rgb(240 244 248 / 0.1); }

@@ -162,9 +162,9 @@ export default function App() {
       </div>
 
       <nav className="nav" aria-label={t('nav.aria')}>
-        <a className="brand" href="#" aria-label="RASSAD">
+        <a className="brand" href="#" aria-label={t('app.title')}>
           <Logo size={30} />
-          <span>RASSAD</span>
+          <span>{t('app.title')}</span>
         </a>
         <label className="nav__field">
           <span className="sr-only">{t('profiles.heading')}</span>

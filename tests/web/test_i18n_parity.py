@@ -16,3 +16,24 @@ def test_every_preset_profile_has_a_translated_name():
 
     en = json.loads((REPO_ROOT / "web" / "src" / "i18n" / "en.json").read_text(encoding="utf-8"))
     assert {f"profile.{pid}" for pid in load_profiles()} <= set(en)  # fr follows by parity
+
+
+def test_every_key_the_ui_uses_is_translated():
+    import re
+
+    en = json.loads((REPO_ROOT / "web" / "src" / "i18n" / "en.json").read_text(encoding="utf-8"))
+    used = {
+        k
+        for f in (REPO_ROOT / "web" / "src").glob("*.tsx")
+        for k in re.findall(r"\bt\('([\w.-]+)'", f.read_text(encoding="utf-8"))
+    }
+    assert used and used <= set(en), sorted(used - set(en))
+
+
+def test_every_reason_code_has_a_template():
+    import re
+
+    en = json.loads((REPO_ROOT / "web" / "src" / "i18n" / "en.json").read_text(encoding="utf-8"))
+    api = (REPO_ROOT / "src" / "tunihack_ti" / "api" / "synthetic.py").read_text(encoding="utf-8")
+    codes = set(re.findall(r'code="(\w+)"', api))
+    assert codes and {f"reason.{c}" for c in codes} <= set(en), codes
