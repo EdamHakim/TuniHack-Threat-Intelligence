@@ -1,0 +1,106 @@
+"""FastAPI app serving the DESIGN §5 contract. Data-backed endpoints are stubs for now."""
+
+from datetime import date
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, Query
+
+from tunihack_ti.api.schemas import (
+    AskRequest,
+    AskResponse,
+    EvaluationResponse,
+    GlobalRankResponse,
+    GraphResponse,
+    RankResponse,
+    ReplayResponse,
+    StoryDetail,
+    TrendsResponse,
+)
+from tunihack_ti.profiles import Profile, load_profiles
+from tunihack_ti.settings import Settings, get_settings
+
+app = FastAPI(title="TuniHack Threat Intelligence")
+
+# shortcut: in-memory, lost on restart and per worker; Postgres once multi-user (DESIGN §3)
+PROFILES: dict[str, Profile] = load_profiles()
+
+
+def as_of_date(as_of: date) -> date:
+    if as_of > date.today():
+        raise HTTPException(422, "as_of is in the future")
+    return as_of
+
+
+def known_profile(profile: str | None = None) -> str | None:
+    if profile is not None and profile not in PROFILES:
+        raise HTTPException(404, f"unknown profile: {profile}")
+    return profile
+
+
+AsOf = Annotated[date, Depends(as_of_date)]
+ProfileId = Annotated[str | None, Depends(known_profile)]
+
+
+@app.get("/profiles")
+def list_profiles() -> list[Profile]:
+    return list(PROFILES.values())
+
+
+@app.post("/profiles")
+def create_profile(profile: Profile) -> Profile:
+    if profile.id in PROFILES:
+        raise HTTPException(409, f"profile already exists: {profile.id}")
+    PROFILES[profile.id] = profile
+    return profile
+
+
+@app.get("/rank", response_model=RankResponse | GlobalRankResponse)
+def rank(
+    as_of: AsOf, profile: ProfileId, k: Annotated[int, Query(ge=1, le=100)] = 20
+) -> RankResponse | GlobalRankResponse:
+    # shortcut: empty stub, replaced by F5
+    if profile is None:
+        return GlobalRankResponse(as_of=as_of, k=k, cves=[])
+    return RankResponse(profile=profile, as_of=as_of, k=k, stories=[], global_watch=[])
+
+
+@app.get("/stories/{story_id}")
+def story(story_id: str, as_of: AsOf) -> StoryDetail:
+    # shortcut: empty stub, replaced by F3
+    raise HTTPException(404, f"unknown story: {story_id}")
+
+
+@app.get("/trends")
+def trends(as_of: AsOf, profile: ProfileId) -> TrendsResponse:
+    # shortcut: empty stub, replaced by F7
+    return TrendsResponse(as_of=as_of, alarms=[])
+
+
+@app.get("/graph")
+def graph(as_of: AsOf, profile: ProfileId) -> GraphResponse:
+    # shortcut: empty stub, replaced by F9
+    return GraphResponse(nodes=[], edges=[])
+
+
+@app.get("/replay/events")
+def replay_events(
+    profile: ProfileId,
+    from_: Annotated[date, Query(alias="from")],
+    to: date,
+) -> ReplayResponse:
+    # shortcut: empty stub, replaced by F8
+    return ReplayResponse(events=[])
+
+
+@app.get("/evaluation")
+def evaluation() -> EvaluationResponse:
+    # shortcut: empty stub, replaced by E1
+    return EvaluationResponse(metrics={}, misses=[])
+
+
+@app.post("/ask")
+def ask(req: AskRequest, settings: Annotated[Settings, Depends(get_settings)]) -> AskResponse:
+    if settings.anthropic_api_key is None:
+        raise HTTPException(503, "assistant disabled: no LLM key set")
+    # shortcut: empty stub, replaced by F10
+    raise HTTPException(501, "assistant not implemented yet")
