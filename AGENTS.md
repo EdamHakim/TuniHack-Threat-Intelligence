@@ -86,7 +86,7 @@ The baselines are **sort by CVSS** and **sort by EPSS as of D**. The profile ill
 | Frontend | React + Vite + TypeScript in `web/`; react-force-graph, Recharts. Vite, not Next.js (decided; reasons in DESIGN.md §3) |
 
 ```
-src/tunihack_ti/{ingest,correlate,model,rank,trends,api}/
+src/tunihack_ti/{ingest,correlate,model,rank,trends,api,store}/   store = the only module that touches the database
 config/          settings.yaml, profiles.yaml (frozen presets)
 data/snapshot/   frozen public data for the demo and evaluation
 eval/            evaluation scripts and generated evidence
