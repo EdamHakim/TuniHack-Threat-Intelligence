@@ -5,8 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, FiniteFloat
 
-Table = Literal["cve", "kev", "epss", "poc"]
-TABLES: tuple[Table, ...] = ("cve", "kev", "epss", "poc")
+Table = Literal["cve", "kev", "epss", "poc", "ssvc", "nvd_cvss", "advisory"]
+TABLES: tuple[Table, ...] = ("cve", "kev", "epss", "poc", "ssvc", "nvd_cvss", "advisory")
 
 
 class CveRecord(BaseModel):
@@ -60,3 +60,43 @@ class PocRecord(BaseModel):
     first_seen: date
     url: str
     fork: bool
+
+
+class SsvcRecord(BaseModel):
+    """CISA Vulnrichment SSVC decision points. Never `Exploitation`: it is partly derived from KEV
+    (AGENTS.md). `first_seen` = the assessment timestamp; a re-assessment moves it later."""
+
+    model_config = ConfigDict(frozen=True)
+
+    cve_id: str
+    first_seen: date
+    automatable: str | None
+    technical_impact: str | None
+
+
+class NvdCvssRecord(BaseModel):
+    """Today's NVD CVSS, for the CVSS baseline only: NVD added it weeks after publication, so it
+    is never a feature (AGENTS.md). `first_seen` = the CVE's NVD publication date."""
+
+    model_config = ConfigDict(frozen=True)
+
+    cve_id: str
+    first_seen: date
+    cvss_score: FiniteFloat
+    cvss_version: str
+
+
+class AdvisoryRecord(BaseModel):
+    """A national CERT advisory (CERT-FR or ANCS/tunCERT), for threat stories. Title stays in its
+    original language. No solution text: remediation is out of the TI track (AGENTS.md).
+    `first_seen` = the latest revision date, since the CVE list may have grown in revisions."""
+
+    model_config = ConfigDict(frozen=True)
+
+    advisory_id: str
+    first_seen: date
+    published: date
+    source: str
+    title: str
+    url: str
+    cve_ids: list[str]

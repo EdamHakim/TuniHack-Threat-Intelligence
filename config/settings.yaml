@@ -19,3 +19,7 @@ ingest:
   epss_url: https://epss.empiricalsecurity.com/epss_scores-{day}.csv.gz
   cvelist_release_url: https://api.github.com/repos/CVEProject/cvelistV5/releases/latest
   poc_url: https://codeload.github.com/nomi-sec/PoC-in-GitHub/zip/refs/heads/master  # JSON index only
+  vulnrichment_url: https://codeload.github.com/cisagov/vulnrichment/zip/refs/heads/develop
+  nvd_url: https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{year}.json.gz  # CVSS baseline only
+  certfr_url: https://cert.cyber.gouv.fr  # public JSON API, see /openapi.json
+  ancs_url: https://www.ancs.tn  # HTML only

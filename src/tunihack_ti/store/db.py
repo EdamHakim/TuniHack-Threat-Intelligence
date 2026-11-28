@@ -9,7 +9,17 @@ import duckdb
 import pyarrow as pa
 from pydantic import BaseModel
 
-from tunihack_ti.store.schema import TABLES, CveRecord, EpssFile, KevRecord, PocRecord, Table
+from tunihack_ti.store.schema import (
+    TABLES,
+    AdvisoryRecord,
+    CveRecord,
+    EpssFile,
+    KevRecord,
+    NvdCvssRecord,
+    PocRecord,
+    SsvcRecord,
+    Table,
+)
 
 DDL: dict[Table, str] = {
     "cve": """CREATE TABLE IF NOT EXISTS cve (
@@ -25,6 +35,16 @@ DDL: dict[Table, str] = {
     "poc": """CREATE TABLE IF NOT EXISTS poc (
         cve_id VARCHAR NOT NULL, first_seen DATE NOT NULL, url VARCHAR NOT NULL,
         fork BOOLEAN NOT NULL, PRIMARY KEY (cve_id, url))""",
+    "ssvc": """CREATE TABLE IF NOT EXISTS ssvc (
+        cve_id VARCHAR PRIMARY KEY, first_seen DATE NOT NULL,
+        automatable VARCHAR, technical_impact VARCHAR)""",
+    "nvd_cvss": """CREATE TABLE IF NOT EXISTS nvd_cvss (
+        cve_id VARCHAR PRIMARY KEY, first_seen DATE NOT NULL,
+        cvss_score DOUBLE NOT NULL, cvss_version VARCHAR NOT NULL)""",
+    "advisory": """CREATE TABLE IF NOT EXISTS advisory (
+        advisory_id VARCHAR PRIMARY KEY, first_seen DATE NOT NULL, published DATE NOT NULL,
+        source VARCHAR NOT NULL, title VARCHAR NOT NULL, url VARCHAR NOT NULL,
+        cve_ids VARCHAR[] NOT NULL)""",
 }
 
 # EPSS rows are kept only while the CVE can be in the daily pool (published ≤ window days ago).
@@ -83,6 +103,15 @@ class Store:
 
     def replace_pocs(self, rows: Sequence[PocRecord]) -> int:
         return self._replace("poc", rows)
+
+    def replace_ssvc(self, rows: Sequence[SsvcRecord]) -> int:
+        return self._replace("ssvc", rows)
+
+    def replace_nvd_cvss(self, rows: Sequence[NvdCvssRecord]) -> int:
+        return self._replace("nvd_cvss", rows)
+
+    def replace_advisories(self, rows: Sequence[AdvisoryRecord]) -> int:
+        return self._replace("advisory", rows)
 
     def put_epss(self, file: EpssFile, window_days: int) -> int:
         """Load one daily EPSS file. Needs the cve table loaded first (it filters on it)."""

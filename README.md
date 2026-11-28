@@ -185,7 +185,7 @@ Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js 20+.
 ```bash
 # backend
 uv sync
-uv run python -m tunihack_ti.ingest                  # build data/snapshot/ (CVE.org, KEV, EPSS, PoC-in-GitHub so far; ~3 GB download, resumable)
+uv run python -m tunihack_ti.ingest                  # build data/snapshot/ (CVE.org, KEV, EPSS, PoC-in-GitHub, Vulnrichment, NVD CVSS, CERT-FR, ANCS; ~3 GB download, resumable)
 uv run tunihack-ti train                              # planned: train the model on the training window
 uv run uvicorn tunihack_ti.api.main:app --reload      # API on http://localhost:8000 (docs at /docs)
 
@@ -220,14 +220,14 @@ Kept up to date from hour one, as the rules require. Full list, with licences an
 
 | Name | Type | Use |
 |---|---|---|
-| NVD CVE API 2.0 | Public API / dataset | CVE descriptions, references, CVSS (baseline only) |
+| NVD CVE JSON 2.0 yearly feeds | Public dataset | CVSS for the CVSS baseline only |
 | CVE.org `cvelistV5` | Public dataset | CNA-provided affected products, CWE, CVSS as published |
 | CISA KEV catalog | Public dataset | Label: CVEs confirmed exploited and the date added |
 | CISA Vulnrichment (SSVC) | Public dataset | `automatable` and `technical impact` features |
 | FIRST EPSS (daily history) | Public API / dataset | Feature and baseline |
 | PoC-in-GitHub index | Public dataset | Proof-of-concept metadata only (no code) |
-| CERT-FR advisories | Public feed | Correlation and trend signals (French) |
-| ANCS / tunCERT alerts | Public feed | Local Tunisian signals (French / Arabic) |
+| CERT-FR advisories and alerts | Public API | Correlation and trend signals (French) |
+| ANCS / tunCERT vulnerability bulletins | Public web pages | Local Tunisian signals (French / Arabic) |
 | scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models and reason codes |
 | Claude API (swappable) | External LLM API | Grounded Q&A panel only; it never ranks |
 

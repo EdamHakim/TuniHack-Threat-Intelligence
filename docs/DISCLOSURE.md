@@ -8,14 +8,14 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 
 | Name | Type | Use | Licence / terms | First used |
 |---|---|---|---|---|
-| NVD CVE API 2.0 | Public API / dataset | CVE descriptions, references, CVSS (baseline only) | US government work; NVD terms of use | Not yet |
+| NVD CVE JSON 2.0 yearly feeds | Public dataset | CVSS for the CVSS baseline only (never a feature) | US government work; NVD terms of use: "This product uses data from the NVD API but is not endorsed or certified by the NVD" (checked 28 Nov 2026) | 28 Nov 2026 |
 | CVE.org `cvelistV5` (`cna` container only) | Public dataset | CNA-provided affected products, CWE, CVSS as published | CVE Program Terms of Use (cve.org/Legal/TermsOfUse, checked 28 Nov 2026): free licence from MITRE; copies must reproduce MITRE's copyright designation and the licence (see `data/snapshot/NOTICE.md`) | 28 Nov 2026 |
 | CISA KEV catalog | Public dataset | Label: CVEs confirmed exploited and the date added | CC0 1.0 (cisa.gov/sites/default/files/licenses/kev/license.txt, checked 28 Nov 2026); no CISA logo or DHS seal | 28 Nov 2026 |
-| CISA Vulnrichment (SSVC) | Public dataset | `automatable` and `technical impact` features | to confirm | Not yet |
+| CISA Vulnrichment (SSVC) | Public dataset | `automatable` and `technical impact` features (never `exploitation`) | CC0 1.0 (github.com/cisagov/vulnrichment, checked 28 Nov 2026) | 28 Nov 2026 |
 | FIRST EPSS (daily history) | Public API / dataset | Feature and baseline | Free to use, no named licence; attribution requested (first.org/epss/faq, checked 28 Nov 2026) | 28 Nov 2026 |
 | PoC-in-GitHub index | Public dataset | Proof-of-concept metadata only (URL, `created_at`, fork flag); no code, no stars | CC0 1.0 (github.com/nomi-sec/PoC-in-GitHub, checked 28 Nov 2026) | 28 Nov 2026 |
-| CERT-FR advisories | Public feed | Correlation and trend signals (French) | to confirm | Not yet |
-| ANCS / tunCERT alerts | Public feed | Local Tunisian signals (French / Arabic) | to confirm | Not yet |
+| CERT-FR advisories and alerts (public JSON API) | Public API | Correlation and trend signals: reference, title (French), dates, CVE IDs; no solution text | Licence Ouverte / Etalab 2.0 (cert.cyber.gouv.fr footer, checked 28 Nov 2026) | 28 Nov 2026 |
+| ANCS / tunCERT vulnerability bulletins (www.ancs.tn pages; no API) | Public web pages | Local Tunisian signals: reference, title (French), dates, CVE IDs; no solution text | to confirm: the site says "Copyright © ANCS" with no open licence; we keep facts and links only | 28 Nov 2026 |
 
 ## Models and external AI services
 
