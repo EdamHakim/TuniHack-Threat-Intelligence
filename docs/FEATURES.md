@@ -1,6 +1,6 @@
 # TuniHack Threat Intelligence prototype — Features
 
-What the prototype will offer, grouped by priority. The full reasoning behind each feature is in the [design doc](DESIGN.md).
+What the prototype will offer, grouped by priority. The key decisions behind them are in the [design doc](DESIGN.md).
 
 - **Must:** needed for the submission (repo, 3-minute video, report).
 - **Should:** makes the demo strong; built once the Musts work.
@@ -45,13 +45,14 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 - A frozen snapshot lets the demo and evaluation run offline.
 
 ### F3. Threat stories
-- Links items that share a CVE ID (CVE ↔ advisory ↔ proof-of-concept ↔ KEV) and CVEs on the same product family within 14 days.
+- Links items that share a CVE ID (CVE ↔ advisory ↔ proof-of-concept ↔ KEV). Grouping by product family is decided while building.
 - Each story shows its sources and a timeline: "first seen in CERT-FR, 4 days before NVD".
 
 ### F4. Exploitation-likelihood model
 - Predicts: will this CVE be added to CISA KEV within 90 days?
 - Uses only what was known that day: EPSS and its trend, SSVC automatable / technical impact, deduplicated proof-of-concept count, advisories, vendor's past KEV count, CWE, AI-stack flag.
-- Monotone constraints: obvious signals (more exploit code, higher EPSS) can only raise the score.
+- Several models compared (at least logistic regression, LightGBM, XGBoost, random forest); the winner is picked on the validation window only.
+- Monotone constraints where the model supports them: obvious signals (more exploit code, higher EPSS) can only raise the score.
 - **Top 3 reason codes** per CVE, from the model itself.
 - **Contested flag** when CVSS, EPSS and the prototype strongly disagree.
 

@@ -11,7 +11,7 @@ The prototype ranks new CVEs by how likely they are to be confirmed exploited (a
 
 Read these before changing anything; they are the source of truth:
 
-- [docs/DESIGN.md](docs/DESIGN.md): the full design, decisions and reasons.
+- [docs/DESIGN.md](docs/DESIGN.md): the key decisions and why.
 - [docs/FEATURES.md](docs/FEATURES.md): feature IDs (F1–F13, E1, E2, S1, S2), priorities, owners and status.
 - [README.md](README.md): purpose, how to run, and the disclosure summary.
 
@@ -32,7 +32,7 @@ Test each feature by asking: "Is this anticipating or prioritising threats from 
 
 ## Competition rules that constrain the code
 
-- **Defensive only.** Never download, store or show exploit code, and never scan systems we don't own. Proof-of-concept repos are metadata only: URL, `created_at`, stars, fork flag.
+- **Defensive only.** Never download, store or show exploit code, and never scan systems we don't own. Proof-of-concept repos are metadata only: URL, `created_at`, fork flag.
 - **Public, open or synthetic data only.** No personal data anywhere. Label synthetic data as synthetic.
 - **Evidence is mandatory**, and every number in the report or video comes from code (`make evidence`). Never hand-edit results.
 - **Disclose everything.** Every external model, API and dataset goes in `docs/DISCLOSURE.md` and the README table as soon as it is used.
@@ -43,8 +43,13 @@ Every query, feature, link, trend and score takes an `as_of` date D. It may only
 
 - **KEV is the label, never a feature.** Never use SSVC `exploitation` either, because it is partly derived from KEV.
 - Never use **NVD-enriched CPE or CVSS** as features or for matching; NVD added them weeks after publication. Use what existed at publication instead: the CNA-provided `affected`, CWE and CVSS from CVE.org `cvelistV5`. Current NVD CVSS is allowed **only** for the CVSS baseline.
-- Use **EPSS as of D**, from the historical files, never today's scores.
+- From `cvelistV5`, read the **`cna` container only**. Never read `adp` containers: CISA-ADP carries SSVC `Exploitation` and a KEV entry.
+- A CNA can edit its record after publication. Use the record as of D when history is available; otherwise report how many records changed.
+- Never use **PoC stars**: the index only has today's count, which grows after exploitation news. Use the PoC count and `created_at`.
+- Use **EPSS as of D**, from the historical files, never today's scores. EPSS v4 replaced v3 on 17 Mar 2025; keep the model version as a feature.
+- SSVC coverage starts around May 2024. Keep "missing" as an explicit value; never impute it.
 - Compute the **vendor/product KEV count** only from KEV entries added before D.
+- Rows that fit the final model must have D ≤ 2025-04-01, so their 90-day labels are known before the test window opens.
 - Every new feature gets a leakage test under `tests/`.
 
 ## Frozen decisions (do not change)
@@ -54,7 +59,9 @@ Do not change these after anyone has looked at test-window KEV entries:
 - the preset profiles and their criticality tags in `config/profiles.yaml`;
 - the time split: train up to 2024-12-31, validate 2025-01-01 → 2025-06-30, **test 2025-07-01 → 2026-06-30**;
 - **K = 20** everywhere: metrics, lead time, false negatives and the Time Machine counter;
-- the label (KEV within 90 days), the metrics (precision@20, recall@20, lead time, AUC-PR) and the success bar.
+- the label: positive on D when D < KEV `dateAdded` ≤ D + 90; CVEs already in KEV on D are left out of the pool;
+- the metrics (precision@20 over all days, recall@20 over days with at least one positive, lead time, AUC-PR), reported with the oracle ceiling and week-block bootstrap intervals, and the success bar;
+- model selection on the validation window only; the test window is scored once, by the chosen model.
 
 The baselines are **sort by CVSS** and **sort by EPSS as of D**. The profile illustrations also show EPSS × asset relevance. The headline metric is the global, CVE-level ranking with no profile.
 
@@ -71,11 +78,12 @@ The baselines are **sort by CVSS** and **sort by EPSS as of D**. The profile ill
 | Layer | Choice |
 |---|---|
 | Python | 3.12, `uv`, ruff, basedpyright, pytest |
-| Storage | DuckDB, plus a Parquet snapshot in `data/snapshot/` |
-| ML | LightGBM with monotone constraints, shap, scikit-learn (sentence-transformers only for stretch S1) |
+| Storage | DuckDB, plus a Parquet snapshot in `data/snapshot/`. All storage access goes through one data-access module; never call DuckDB from other modules. Postgres for user data later, when there are multiple users |
+| ML | several models compared on the validation window (at least logistic regression, LightGBM, XGBoost, random forest); shap for reasons; scikit-learn (sentence-transformers only for stretch S1) |
 | Backend | FastAPI + pydantic; settings in a pydantic `BaseSettings` reading `config/settings.yaml` |
 | HTTP | httpx, with retry and backoff on 429/5xx |
-| Frontend | React + Vite + TypeScript in `web/`; react-force-graph, Recharts |
+| Matching | rapidfuzz (fuzzy product-name fallback) |
+| Frontend | React + Vite + TypeScript in `web/`; react-force-graph, Recharts. Vite, not Next.js (decided; reasons in DESIGN.md §3) |
 
 ```
 src/tunihack_ti/{ingest,correlate,model,rank,trends,api}/
@@ -87,7 +95,7 @@ tests/<area>/    tests per area, plus leakage tests and acceptance cases
 docs/            design, features, disclosure, report sources
 ```
 
-The API contract is in DESIGN.md §8. Don't change endpoint shapes without telling the frontend owner.
+The API contract is in DESIGN.md §5. Don't change endpoint shapes without telling the frontend owner.
 
 Checks to run before every commit, once the skeleton exists:
 
@@ -96,6 +104,8 @@ uv run ruff check . && uv run ruff format --check .
 uv run basedpyright
 uv run pytest
 ```
+
+`make check` runs the same commands. Every `make` target must also work as a plain `uv run …` command, for teammates without `make`.
 
 ## Required tests
 
