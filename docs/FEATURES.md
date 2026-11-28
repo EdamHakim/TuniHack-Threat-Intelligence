@@ -60,7 +60,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 
 ### F4. Exploitation-likelihood model
 - Predicts: will this CVE be added to CISA KEV within 90 days?
-- Uses only what was known that day: EPSS and its trend, SSVC automatable / technical impact, deduplicated proof-of-concept count, advisories, vendor's past KEV count, CWE, AI-stack flag.
+- Uses only what was known that day: EPSS and its trend, deduplicated proof-of-concept count, advisories, vendor's past KEV count, CNA CVSS, CWE, AI-stack flag. SSVC is left out: its stored date moves to the KEV day, so its absence would leak the label (AGENTS.md).
 - Several models compared (at least logistic regression, LightGBM, XGBoost, random forest); the winner is picked on the validation window only.
 - Monotone constraints where the model supports them: obvious signals (more exploit code, higher EPSS) can only raise the score.
 - **Top 3 reason codes** per CVE, from the model itself.

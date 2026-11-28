@@ -48,6 +48,8 @@ Every query, feature, link, trend and score takes an `as_of` date D. It may only
 - Never use **PoC stars**: the index only has today's count, which grows after exploitation news. Use the PoC count and `created_at`.
 - Use **EPSS as of D**, from the historical files, never today's scores. EPSS v4 replaced v3 on 17 Mar 2025; keep the model version as a feature.
 - SSVC coverage starts around May 2024. Keep "missing" as an explicit value; never impute it.
+- **SSVC is not a model feature for now.** The store dates each SSVC row by its latest assessment, and CISA re-assesses a CVE when it adds it to KEV: 96% of KEV CVEs have their SSVC row dated on or after the KEV addition. So "SSVC missing" stands in for the label. It may come back only with the first assessment date and a passing missing-data check.
+- Beyond `first_seen ≤ D`, every source gets a **missing-data check**: the share of KEV CVEs whose row in that source is dated on or after their KEV date. A source that only appears once CISA confirms exploitation leaks through its absence.
 - Compute the **vendor/product KEV count** only from KEV entries added before D.
 - Rows that fit the final model must have D ≤ 2025-04-01, so their 90-day labels are known before the test window opens.
 - Every new feature gets a leakage test under `tests/`.
