@@ -27,7 +27,7 @@ def by_id(tickets):
 
 
 def test_parses_every_open_feature():
-    assert {"F1", "F4", "F8", "E1", "E2"} <= set(IDS)  # guards against an empty or broken table
+    assert {"F1", "F4", "F8", "E1"} <= set(IDS)  # guards against an empty or broken table
     assert [issue_key(t.title) for t in parse_features(MD)] == IDS
     assert by_id(parse_features(MD))["F4"].title == (
         "[AI] F4: Exploitation-likelihood model with reason codes"
@@ -38,7 +38,7 @@ def test_priority_and_area_labels():
     t = by_id(parse_features(MD))
     # no owner labels: people self-assign
     assert t["F5"].labels == ("priority: must", "area: backend", "enhancement")
-    assert t["E2"].labels == ("priority: must", "area: ai", "enhancement")
+    assert t["E1"].labels == ("priority: must", "area: ai", "enhancement")
     assert t["F9"].labels[0] == "priority: should"
     assert t["S1"].labels[0] == "priority: stretch"
 
