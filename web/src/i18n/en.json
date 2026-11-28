@@ -92,5 +92,13 @@
   "compare.kicker": "Baseline",
   "compare.cvss": "Same day, sorted by CVSS",
   "compare.note": "Hindsight: a red mark means CISA confirmed it in the next 90 days. Neither ranking sees that.",
-  "compare.hits": "{n} of these were confirmed by CISA within 90 days"
+  "compare.hits": "{n} of these were confirmed by CISA within 90 days",
+  "ai.toggle": "AI & LLM tooling only",
+  "ai.count": "{n} of {total} threats on this day affect AI and LLM tooling",
+  "ai.empty": "No threats to AI or LLM tooling on this day.",
+  "trends.aria": "Burst alarms",
+  "trends.kicker": "Bursts",
+  "trends.since": "RASSAD · since {date}",
+  "trends.none": "No unusual burst this week.",
+  "trends.none_ai": "No unusual burst in AI or LLM tooling this week."
 }

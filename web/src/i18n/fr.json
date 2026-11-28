@@ -92,5 +92,13 @@
   "compare.kicker": "Référence",
   "compare.cvss": "Même jour, trié par CVSS",
   "compare.note": "Avec le recul : une marque rouge signifie que la CISA l’a confirmée dans les 90 jours suivants. Aucun des deux classements ne le voit.",
-  "compare.hits": "{n} d’entre elles ont été confirmées par la CISA sous 90 jours"
+  "compare.hits": "{n} d’entre elles ont été confirmées par la CISA sous 90 jours",
+  "ai.toggle": "Outils IA et LLM seulement",
+  "ai.count": "{n} menaces sur {total} ce jour-là touchent des outils IA et LLM",
+  "ai.empty": "Aucune menace sur des outils IA ou LLM ce jour-là.",
+  "trends.aria": "Alertes de pic",
+  "trends.kicker": "Pics",
+  "trends.since": "RASSAD · depuis le {date}",
+  "trends.none": "Aucun pic inhabituel cette semaine.",
+  "trends.none_ai": "Aucun pic inhabituel sur les outils IA ou LLM cette semaine."
 }

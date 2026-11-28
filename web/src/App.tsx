@@ -3,6 +3,7 @@ import {
   cveAsStory,
   cveOf,
   getJson,
+  isAi,
   isSynthetic,
   storyOf,
   type Criticality,
@@ -13,6 +14,8 @@ import {
   type ReplayResponse,
   type StoryDetail,
   type StorySummary,
+  type TrendAlarm,
+  type TrendsResponse,
 } from './api'
 import { addDays, day, fill } from './format'
 import { useT } from './i18n'
@@ -20,6 +23,7 @@ import Logo from './Logo'
 import RankList from './RankList'
 import StoryPanel from './StoryPanel'
 import TimeMachine, { TEST_FROM, TEST_TO } from './TimeMachine'
+import TrendStrip from './TrendStrip'
 
 const LABEL_DAYS = 90 // frozen label window (AGENTS.md), used only for the hindsight marks
 const GLOBAL = ''
@@ -51,6 +55,8 @@ export default function App() {
   const [compare, setCompare] = useState(false)
   const [showMisses, setShowMisses] = useState(false)
   const [baseline, setBaseline] = useState<Load<StorySummary[]>>('loading')
+  const [aiOnly, setAiOnly] = useState(false)
+  const [trends, setTrends] = useState<Load<TrendAlarm[]>>('loading')
 
   useEffect(() => {
     getJson<Profile[]>('/profiles')
@@ -99,6 +105,16 @@ export default function App() {
     return () => ctl.abort()
   }, [compare, profileId, asOf, retry])
 
+  useEffect(() => {
+    if (profileId === null) return
+    const ctl = new AbortController()
+    const q = new URLSearchParams({ as_of: asOf, ...(profileId ? { profile: profileId } : {}) })
+    getJson<TrendsResponse>(`/trends?${q}`, ctl.signal)
+      .then((r) => setTrends(r.alarms))
+      .catch(() => !ctl.signal.aborted && setTrends('error'))
+    return () => ctl.abort()
+  }, [profileId, asOf, retry])
+
   // hindsight only: which CVEs CISA confirmed in the label window after this day
   const laterCves = useMemo(() => {
     const end = addDays(asOf, LABEL_DAYS)
@@ -106,7 +122,9 @@ export default function App() {
   }, [events, asOf])
   const laterIn = (list: StorySummary[]) => new Set(list.filter((r) => laterCves.has(cveOf(r.id))).map((r) => r.id))
 
-  const rows = typeof rank === 'object' ? (tab === 'mine' ? rank.mine : rank.watch) : NONE
+  const pick = useCallback((list: StorySummary[]) => (aiOnly ? list.filter(isAi) : list), [aiOnly])
+  const rows = useMemo(() => (typeof rank === 'object' ? pick(tab === 'mine' ? rank.mine : rank.watch) : NONE), [rank, tab, pick])
+  const allRows = typeof rank === 'object' ? [...rank.mine, ...rank.watch] : NONE
   const story = rows.find((r) => r.id === selected) ?? null
 
   // keep a valid selection: the hash one if it is in this list, otherwise the top story
@@ -229,11 +247,20 @@ export default function App() {
                     }}
                   >
                     {t(`tab.${k}`)}
-                    <span className="mono count">{typeof rank === 'object' ? (k === 'mine' ? rank.mine : rank.watch).length : '–'}</span>
+                    <span className="mono count">{typeof rank === 'object' ? pick(k === 'mine' ? rank.mine : rank.watch).length : '–'}</span>
                   </button>
                 ))}
               </div>
             )}
+            <div className="listcol__tools">
+              <button type="button" className={`pill${aiOnly ? ' is-on' : ''}`} aria-pressed={aiOnly} onClick={() => setAiOnly(!aiOnly)}>
+                {t('ai.toggle')}
+              </button>
+              {aiOnly && typeof rank === 'object' && (
+                <span className="muted small">{fill(t('ai.count'), { n: allRows.filter(isAi).length, total: allRows.length })}</span>
+              )}
+            </div>
+            <TrendStrip alarms={trends} aiOnly={aiOnly} />
           </header>
           {profiles === 'error' || rank === 'error' ? (
             <div className="state" role="alert">
@@ -249,7 +276,7 @@ export default function App() {
               ))}
             </ul>
           ) : rows.length === 0 ? (
-            <p className="state muted">{tab === 'mine' ? t('list.empty') : t('list.empty_watch')}</p>
+            <p className="state muted">{aiOnly ? t('ai.empty') : tab === 'mine' ? t('list.empty') : t('list.empty_watch')}</p>
           ) : (
             <>
               {tab === 'watch' && <p className="muted small listcol__note">{t('list.watch_note')}</p>}

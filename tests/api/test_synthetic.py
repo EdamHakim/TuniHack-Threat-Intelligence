@@ -82,3 +82,10 @@ def test_trends_and_graph_shapes():
     g = c.get("/graph", params={"as_of": D, "profile": "ai-startup"}).json()
     ids = {n["id"] for n in g["nodes"]}
     assert g["nodes"] and all(e["source"] in ids and e["target"] in ids for e in g["edges"])
+
+
+def test_ai_tooling_always_carries_the_ai_stack_reason():
+    r = _rank(profile="ai-startup")
+    for row in r["stories"] + r["global_watch"]:
+        ai = synthetic.stories()[row["id"]].family in synthetic.AI
+        assert ai == any(x["code"] == "ai_stack" for x in row["reasons"])
