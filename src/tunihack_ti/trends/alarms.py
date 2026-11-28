@@ -1,14 +1,21 @@
 """Point-in-time trend alarms as of day D (F7)."""
 
+from __future__ import annotations
+
 from collections.abc import Sequence
 from datetime import date, timedelta
+from typing import TYPE_CHECKING
 
 from tunihack_ti.api.schemas import TrendAlarm
-from tunihack_ti.rank.families import FamilyMatcher
 from tunihack_ti.settings import Trends
 from tunihack_ti.store import Store
 from tunihack_ti.trends.detect import detect_alarms
 from tunihack_ti.trends.series import build_series
+
+if TYPE_CHECKING:
+    # type only: importing tunihack_ti.rank here makes `import tunihack_ti.trends` circular
+    # (rank.ranking imports trends back)
+    from tunihack_ti.rank.families import FamilyMatcher
 
 
 def alarms_as_of(

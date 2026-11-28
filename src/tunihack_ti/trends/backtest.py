@@ -1,14 +1,21 @@
 """Backtest F7 alarms against later KEV additions (label only — never a detector feature)."""
 
+from __future__ import annotations
+
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from statistics import median
+from typing import TYPE_CHECKING
 
-from tunihack_ti.rank.families import FamilyMatcher
 from tunihack_ti.settings import Trends
 from tunihack_ti.store import Store
 from tunihack_ti.trends.alarms import alarms_as_of
+
+if TYPE_CHECKING:
+    # type only: importing tunihack_ti.rank here makes `import tunihack_ti.trends` circular
+    # (rank.ranking imports trends back)
+    from tunihack_ti.rank.families import FamilyMatcher
 
 
 @dataclass(frozen=True, slots=True)
