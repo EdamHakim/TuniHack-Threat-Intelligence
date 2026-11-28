@@ -30,41 +30,23 @@ FORM: brief-pinned (brand tile + heliopt.com finish); no seed.
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* shortcut: old names alias the theme tokens while the components migrate; removed in the last task */
-:root {
-  color-scheme: dark;
-  --ground: var(--color-ground);
-  --navy: var(--color-navy);
-  --navy-2: var(--color-navy-2);
-  --ice: var(--color-ice);
-  --ice-2: var(--color-ice-2);
-  --ice-3: var(--color-ice-3);
-  --line: var(--color-line);
-  --teal: var(--color-teal);
-  --teal-soft: var(--color-teal-soft);
-  --amber: var(--color-amber);
-  --red: var(--color-red);
-  --radius: var(--radius-panel);
-  --font: var(--font-sans);
-  --mono: var(--font-mono);
-  --ease: var(--ease-out-expo);
-}
+:root { color-scheme: dark; }
 
 @layer base {
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
-    background: var(--ground);
-    color: var(--ice);
-    font: 15px/1.5 var(--font);
+    background: var(--color-ground);
+    color: var(--color-ice);
+    font: 15px/1.5 var(--font-sans);
     -webkit-font-smoothing: antialiased;
     min-height: 100dvh;
   }
   h1, h2, h3 { margin: 0; font-weight: 560; letter-spacing: -0.02em; text-wrap: balance; }
   p { margin: 0; }
-  a { color: var(--teal); text-underline-offset: 3px; }
+  a { color: var(--color-teal); text-underline-offset: 3px; }
   button, select { font: inherit; color: inherit; }
-  :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 8px; }
+  :focus-visible { outline: 2px solid var(--color-teal); outline-offset: 3px; border-radius: 8px; }
 }
 
 /* shared helpers used across components, as utilities so they take variants */
@@ -129,7 +111,7 @@ FORM: brief-pinned (brand tile + heliopt.com finish); no seed.
   height: 10px;
   margin: -5px;
   border-radius: 50%;
-  background: var(--teal);
+  background: var(--color-teal);
   box-shadow: 0 0 18px 4px rgb(52 209 191 / 0.55);
 }
 .radar__blip::after {
@@ -137,37 +119,37 @@ FORM: brief-pinned (brand tile + heliopt.com finish); no seed.
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid var(--teal);
-  animation: ping 1.6s var(--ease) 1 forwards;
+  border: 1px solid var(--color-teal);
+  animation: ping 1.6s var(--ease-out-expo) 1 forwards;
 }
 @keyframes sweep { to { rotate: 360deg; } }
 @keyframes ping { from { scale: 1; opacity: 1; } to { scale: 7; opacity: 0; } }
 
 /* ---------- nav profile select: the arrow and the themed picker stay in CSS ---------- */
-.nav__field select { height: 34px; border-radius: 999px; border: 1px solid var(--line); padding: 0 32px 0 14px; font-size: 13px; appearance: none; cursor: pointer; background: rgb(240 244 248 / 0.03) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2334d1bf' stroke-width='1.5'/%3E%3C/svg%3E") right 13px center no-repeat; }
-select option { background: var(--navy); color: var(--ice); }
-select option:checked { background: var(--teal-soft); color: var(--teal); }
+.nav__field select { height: 34px; border-radius: 999px; border: 1px solid var(--color-line); padding: 0 32px 0 14px; font-size: 13px; appearance: none; cursor: pointer; background: rgb(240 244 248 / 0.03) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2334d1bf' stroke-width='1.5'/%3E%3C/svg%3E") right 13px center no-repeat; }
+select option { background: var(--color-navy); color: var(--color-ice); }
+select option:checked { background: var(--color-teal-soft); color: var(--color-teal); }
 /* the native popup ignores the theme (pale OS highlight); Chromium's customizable select lets us style it */
 @supports (appearance: base-select) {
   select, .nav__field select, select::picker(select) { appearance: base-select; }
   select::picker-icon { display: none; }
   select { display: inline-flex; align-items: center; }
-  select::picker(select) { margin-top: 6px; padding: 6px; border: 1px solid rgb(52 209 191 / 0.35); border-radius: 14px; background: var(--navy); box-shadow: 0 18px 40px rgb(0 0 0 / 0.45); }
+  select::picker(select) { margin-top: 6px; padding: 6px; border: 1px solid rgb(52 209 191 / 0.35); border-radius: 14px; background: var(--color-navy); box-shadow: 0 18px 40px rgb(0 0 0 / 0.45); }
   select option { padding: 8px 12px; border-radius: 9px; background: transparent; }
   select option:is(:hover, :focus-visible) { background: rgb(240 244 248 / 0.07); outline: none; }
-  select option:checked { background: var(--teal-soft); color: var(--teal); }
+  select option:checked { background: var(--color-teal-soft); color: var(--color-teal); }
   select option::checkmark { display: none; }
 }
 /* ---------- double bezel: shared by the list, panel and time machine; utilities on the children override it ---------- */
 .bezel {
   /* heliopt-style double bezel: hairline shell, gap, inner surface */
-  border-radius: calc(var(--radius) + 6px);
+  border-radius: calc(var(--radius-panel) + 6px);
   padding: 6px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-line);
   background: rgb(7 17 29 / 0.55);
   box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.8);
 }
-.bezel > * { background: linear-gradient(180deg, rgb(16 38 63 / 0.8), rgb(12 29 48 / 0.72)); border-radius: var(--radius); }
+.bezel > * { background: linear-gradient(180deg, rgb(16 38 63 / 0.8), rgb(12 29 48 / 0.72)); border-radius: var(--radius-panel); }
 
 /* ---------- states ---------- */
 .skeleton { display: block; height: 40px; border-radius: 12px; background: linear-gradient(90deg, rgb(240 244 248 / 0.04), rgb(240 244 248 / 0.09), rgb(240 244 248 / 0.04)) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
@@ -179,35 +161,32 @@ select option:checked { background: var(--teal-soft); color: var(--teal); }
 
 /* ---------- time machine (F8): the slider and switch skins need vendor pseudo-elements, so they stay here ---------- */
 @keyframes tick-in { from { scale: 1 0; opacity: 0; } }
-.tm input[type='range'] { width: 100%; margin: 0; accent-color: var(--teal); height: 18px; background: transparent; cursor: pointer; appearance: none; }
+.tm input[type='range'] { width: 100%; margin: 0; accent-color: var(--color-teal); height: 18px; background: transparent; cursor: pointer; appearance: none; }
 .tm input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: rgb(240 244 248 / 0.1); }
 .tm input[type='range']::-moz-range-track { height: 4px; border-radius: 4px; background: rgb(240 244 248 / 0.1); }
-.tm input[type='range']::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 5px var(--teal-soft); }
-.tm input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 5px var(--teal-soft); }
-.toggle { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; cursor: pointer; color: var(--ice-2); white-space: nowrap; }
+.tm input[type='range']::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--color-teal); box-shadow: 0 0 0 5px var(--color-teal-soft); }
+.tm input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--color-teal); box-shadow: 0 0 0 5px var(--color-teal-soft); }
+.toggle { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; cursor: pointer; color: var(--color-ice-2); white-space: nowrap; }
 .toggle input { appearance: none; width: 30px; height: 18px; border-radius: 999px; background: rgb(240 244 248 / 0.12); position: relative; margin: 0; cursor: pointer; transition: background 0.2s; }
-.toggle input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--ice); transition: translate 0.25s var(--ease); }
-.toggle input:checked { background: var(--teal); }
+.toggle input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--color-ice); transition: translate 0.25s var(--ease-out-expo); }
+.toggle input:checked { background: var(--color-teal); }
 .toggle input:checked::after { translate: 12px 0; background: #052421; }
-.toggle input:checked + span { color: var(--ice); }
+.toggle input:checked + span { color: var(--color-ice); }
 @keyframes banner-in { from { opacity: 0; translate: 0 -6px; } }
 @keyframes pulse { to { box-shadow: 0 0 0 10px rgb(255 107 107 / 0); } }
 
 /* ---------- pixel watchman (F14) ---------- */
-.mascot { position: fixed; left: 16px; right: 16px; bottom: 8px; height: 0; z-index: 40; pointer-events: none; }
-.mascot__walker { position: absolute; left: 0; bottom: 0; width: 48px; pointer-events: auto; animation: mascot-walk 70s linear infinite alternate; }
-.mascot__sprite { display: block; overflow: visible; animation: mascot-face 140s step-end infinite; filter: drop-shadow(0 4px 10px rgb(52 209 191 / 0.25)); }
+.mascot__walker { animation: mascot-walk 70s linear infinite alternate; }
+.mascot__sprite { animation: mascot-face 140s step-end infinite; }
 .mascot:not(.mascot--idle):not(.mascot--talk) :is(.mascot__walker, .mascot__sprite),
 .mascot__walker:is(:hover, :focus-within), .mascot__walker:is(:hover, :focus-within) .mascot__sprite { animation-play-state: paused; }
 .mascot--idle .mascot__leg--l, .mascot--talk .mascot__leg--l { animation: mascot-step 0.6s steps(1) infinite; }
 .mascot--idle .mascot__leg--r, .mascot--talk .mascot__leg--r { animation: mascot-step 0.6s steps(1) infinite 0.3s; }
 .mascot--celebrate .mascot__sprite { animation: mascot-hop 0.7s ease-in-out infinite; }
-.mascot__z { font: 600 3px var(--mono); animation: mascot-z 2.4s ease-in-out infinite; }
-.mascot__bubble { position: absolute; left: 0; bottom: 80px; width: max-content; max-width: min(280px, 70vw); margin: 0; padding: 9px 12px; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; line-height: 1.4; color: var(--ice); background: var(--navy); border: 1px solid rgb(52 209 191 / 0.4); border-radius: 12px 12px 12px 3px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); }
+.mascot__z { font: 600 3px var(--font-mono); animation: mascot-z 2.4s ease-in-out infinite; }
+.mascot__bubble { border-color: rgb(52 209 191 / 0.4); }
 .mascot--sorry .mascot__bubble { border-color: rgb(245 184 74 / 0.55); }
 .mascot--celebrate .mascot__bubble { border-color: rgb(255 107 107 / 0.55); }
-.mascot__hide { position: absolute; left: 40px; bottom: 60px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); background: var(--navy); color: var(--ice-2); font-size: 13px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.2s; }
-.mascot__walker:is(:hover, :focus-within) .mascot__hide { opacity: 1; }
 @keyframes mascot-walk { to { transform: translateX(max(0px, calc(100vw - 340px))); } }
 @keyframes mascot-face { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
 @keyframes mascot-step { 50% { transform: translateY(-1px); } }

@@ -88,7 +88,7 @@ flowchart LR
 | **Data** | DuckDB (analytics) and a Parquet snapshot, behind one `store` module; Postgres later for user data |
 | **Engine** | Python 3.12, uv, scikit-learn, LightGBM, XGBoost, SHAP, rapidfuzz, httpx |
 | **API** | FastAPI + pydantic, settings from `config/settings.yaml` |
-| **Web** | React + Vite + TypeScript, react-force-graph, Recharts, English / French |
+| **Web** | React + Vite + TypeScript, Tailwind CSS v4, react-force-graph, Recharts, English / French |
 | **AI** | Exploitation model trained by us; an external LLM only for the grounded Q&A panel |
 | **Checks** | ruff, basedpyright, pytest (leakage tests and acceptance cases) |
 
