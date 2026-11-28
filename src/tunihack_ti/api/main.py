@@ -84,6 +84,7 @@ def reset_ranker() -> None:
         _ranker = None
         cached_global_rank.cache_clear()
         cached_profile_rank.cache_clear()
+        cached_trends.cache_clear()
 
 
 # shortcut: per-worker in-memory cache, lost on restart; F8 precomputes the test-window days.
@@ -96,6 +97,11 @@ def cached_global_rank(ranker: Ranker, as_of: date, k: int) -> GlobalRankRespons
 @lru_cache(maxsize=get_settings().rank.cache_size)
 def cached_profile_rank(ranker: Ranker, profile_id: str, as_of: date, k: int) -> RankResponse:
     return ranker.rank_profile(PROFILES[profile_id], as_of, k)
+
+
+@lru_cache(maxsize=get_settings().rank.cache_size)
+def cached_trends(ranker: Ranker, as_of: date, profile_id: str | None) -> TrendsResponse:
+    return TrendsResponse(as_of=as_of, alarms=ranker.trends(as_of, _profile(profile_id)))
 
 
 def _profile(profile: str | None) -> Profile | None:
@@ -149,7 +155,7 @@ def story(story_id: str, as_of: AsOf, ranker: RankerDep) -> StoryDetail:
 
 @app.get("/trends")
 def trends(as_of: AsOf, profile: ProfileId, ranker: RankerDep) -> TrendsResponse:
-    return TrendsResponse(as_of=as_of, alarms=ranker.trends(as_of, _profile(profile)))
+    return cached_trends(ranker, as_of, profile)
 
 
 @app.get("/graph")

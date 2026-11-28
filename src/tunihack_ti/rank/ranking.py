@@ -3,6 +3,7 @@
 Momentum and emerging come from F7 trend alarms; contested waits on F4.
 """
 
+from collections import OrderedDict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
@@ -34,6 +35,7 @@ class RankConfig:
     plugin_weight: float
     trends: Trends
     family_names: tuple[str, ...]
+    cache_size: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +69,7 @@ class Ranker:
         self._likelihood = likelihood
         self._matcher = matcher
         self._config = config
+        self._trends_cache: OrderedDict[tuple[date, str | None], list[TrendAlarm]] = OrderedDict()
 
     @property
     def store(self) -> Store:
@@ -78,15 +81,25 @@ class Ranker:
 
     def trends(self, as_of: date, profile: Profile | None) -> list[TrendAlarm]:
         """Active F7 burst alarms on `as_of`, optionally limited to a profile's families."""
+        key = (as_of, None if profile is None else profile.id)
+        cached = self._trends_cache.get(key)
+        if cached is not None:
+            self._trends_cache.move_to_end(key)
+            return cached
         names = (
             self._config.family_names
             if profile is None
             else tuple(a.family for a in profile.assets)
         )
-        return alarms_as_of(self._store, self._matcher, as_of, self._config.trends, names)
+        alarms = alarms_as_of(self._store, self._matcher, as_of, self._config.trends, names)
+        self._trends_cache[key] = alarms
+        while len(self._trends_cache) > self._config.cache_size:
+            self._trends_cache.popitem(last=False)
+        return alarms
 
     def rank_global(self, as_of: date, k: int) -> GlobalRankResponse:
-        rows = sorted(self._score_pool(as_of, None), key=by_likelihood)[:k]
+        # sort by full score (likelihood × relevance × momentum), not likelihood alone
+        rows = sorted(self._score_pool(as_of, None), key=by_score)[:k]
         cves = [
             RankedCve(
                 cve_id=r.cve_id, score=breakdown(r), reasons=r.likelihood.reasons, contested=False

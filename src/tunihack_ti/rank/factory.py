@@ -26,5 +26,6 @@ def make_ranker(
         plugin_weight=settings.plugin_weight,
         trends=cfg,
         family_names=tuple(families),
+        cache_size=settings.cache_size,
     )
     return Ranker(store, make_likelihood(settings.likelihood, store), matcher, config)
