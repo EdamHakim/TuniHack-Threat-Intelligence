@@ -2,7 +2,7 @@
 
 **TuniHack 12.0 · Threat Intelligence track** · Theme: *Smart Threats, Smarter Defense*
 
-> **Status: in progress (28 Nov 2026).** The design is done; the code is being built. Sections marked *planned* describe what the prototype will do and will be updated as features land. We report what works and what does not.
+> **Status (28 Nov 2026): working prototype.** The data store, ranking, threat stories, trend alarms, Time Machine, Threat Map and bilingual UI run offline from the committed snapshot. The trained exploitation model (F4) and the assistant (F10) are not on `main` yet, so the ranking uses EPSS as of each day as its likelihood. See [What works and what does not](#what-works-and-what-does-not). Commands marked *planned* have not been run yet.
 
 ## The problem
 
@@ -27,7 +27,7 @@ The IT lead of a Tunisian SME (one person, no SOC) who must decide what to patch
 
 ## Architecture
 
-> *Planned:* these diagrams show the design in [docs/DESIGN.md](docs/DESIGN.md). Today only the profiles, settings, API stubs and the web shell exist.
+> These diagrams show the design in [docs/DESIGN.md](docs/DESIGN.md). Everything in them runs except the **model** box (F4, not merged: EPSS as of D stands in for its likelihood, with no SHAP reasons yet) and the **assistant** with its external LLM (F10, not built).
 
 ```mermaid
 flowchart LR
@@ -180,27 +180,35 @@ The prototype stays inside Threat Intelligence. It does **not** decide whether a
 
 ## How to run
 
-Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js 20+.
+Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js 20+. `make` is optional: every target has its `uv run` form below.
+
+A fresh clone already contains the frozen public data in `data/snapshot/` (about 47 MB), so the demo and the evaluation run offline with no download. We checked every command below from a fresh clone on 28 Nov 2026, apart from the ones marked *planned* and the two `ingest` commands, which need the network.
 
 ```bash
 # backend
 uv sync
-uv run python -m tunihack_ti.ingest                  # build data/snapshot/ (CVE.org, KEV, EPSS, PoC-in-GitHub, Vulnrichment, NVD CVSS, CERT-FR, ANCS; ~3 GB download, resumable)
-uv run python -m tunihack_ti.ingest --update         # add new rows on top of the snapshot (same as `make update`)
-uv run tunihack-ti train                              # planned: train the model on the training window
-uv run uvicorn tunihack_ti.api.main:app --reload      # API on http://localhost:8000 (docs at /docs)
+uv run uvicorn tunihack_ti.api.main:app --reload      # API on http://localhost:8000 (docs at /docs); loads the snapshot first, ready in ~10-30 s
+
+# frontend (second terminal; proxies /api to port 8000)
+cd web && npm install && npm run dev                  # UI on http://localhost:5173
 
 # checks (same as `make check`)
 uv run ruff check . && uv run ruff format --check . && uv run basedpyright && uv run pytest
 
 # evidence: precision@20, recall@20, lead time, AUC-PR vs CVSS/EPSS, misses → eval/
-uv run python -m tunihack_ti.evaluate --window validate   # while choosing the model (same as `make evidence-validate`)
-make evidence                                         # planned: final run, also scores the test window once
-uv run python -m tunihack_ti.evaluate.replay          # Time Machine events → eval/replay-test.json (same as `make replay`)
+uv run python -m tunihack_ti.evaluate --window validate   # validation window, ~1.5 min (same as `make evidence-validate`); fills /evaluation
+uv run python -m tunihack_ti.evaluate.replay          # Time Machine events → eval/replay-test.json, ~20 min (same as `make replay`); fills /replay/events
+make evidence                                         # planned: final run, scores the test window once, after the F4 model lands
 
-# frontend
-cd web && npm install && npm run dev                  # UI on http://localhost:5173
+# exploitation model (F4)
+uv run python -m tunihack_ti.model run                # planned: on branch feature/5-exploit-model, not on main yet (same as `make model` there)
+
+# rebuild or refresh the data (network; not needed for the demo)
+uv run python -m tunihack_ti.ingest                  # rebuild data/snapshot/ from CVE.org, KEV, EPSS, PoC-in-GitHub, Vulnrichment, NVD CVSS, CERT-FR, ANCS; ~3 GB download, resumable (same as `make ingest`)
+uv run python -m tunihack_ti.ingest --update         # add new rows on top of the snapshot (same as `make update`)
 ```
+
+Without an LLM key the assistant panel stays hidden, `POST /ask` answers 503, and nothing else changes.
 
 ### Fresh data
 
@@ -212,7 +220,21 @@ git checkout origin/data/daily-snapshot -- data/snapshot
 git restore --source=HEAD --staged --worktree data/snapshot   # back to the committed snapshot
 ```
 
-`/rank` and `/stories/{id}` now rank real CVEs from the snapshot (EPSS as of the day until the F4 model lands); the server loads the snapshot at startup, which takes about 30 seconds before it answers. The other endpoints still return empty stubs. The demo runs offline from the snapshot, so no live API calls are needed.
+All endpoints in the DESIGN §5 contract serve real data from the snapshot: `/profiles`, `/families`, `/rank` (global, per profile, or `baseline=cvss`), `/stories/{id}`, `/trends` and `/graph`. Each takes `as_of`. `/evaluation` and `/replay/events` read the files that the evidence and replay commands write to `eval/`, and stay empty until those commands have run (never synthetic). `/ask` is not built yet (F10). The demo runs offline from the snapshot, so no live API calls are needed.
+
+## What works and what does not
+
+Status as of 28 Nov 2026, from [docs/FEATURES.md](docs/FEATURES.md).
+
+**Works:** company profiles and presets (F1); the point-in-time data store and 3-hourly refresh (F2); emerging-trend alarms with a backtest (F7); the four acceptance cases as tests (E2); the Live Threat Map (F9); English / French UI (F10b); the AI-stack view (F11); What-if profile edits (F12); the mascot (F14).
+
+**Partly works:**
+- **Threat stories (F3):** one story per CVE, with its CERT-FR, ANCS, PoC and KEV timeline. Stories are not grouped by product family.
+- **Ranking (F5)** and **explanation panel (F6):** real CVEs, relevance and trend bonus, with source and date on every fact. Likelihood is EPSS as of the day, so the reasons are EPSS, CVSS and product relevance, not the model's SHAP factors.
+- **Time Machine (F8):** slider, CVSS side-by-side and KEV banner, all working. It replays the EPSS-based ranking until F4 lands, and its events need `evaluate.replay` to have run.
+- **Evidence (E1):** the validation-window evidence and burst backtest regenerate from code. The test window has not been scored: that happens once, with the chosen model.
+
+**Does not work yet:** the trained exploitation model (F4, on its own branch); the grounded assistant (F10) and the other LLM features (F15–F19); the Tunisian scam-trend panel (F13); meaning-based links (S1); ATT&CK mapping (S2); reading advisories without a CVE ID (F20).
 
 ## Repository layout
 
