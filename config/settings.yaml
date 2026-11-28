@@ -29,6 +29,6 @@ rank:
   families_path: config/families.yaml
   likelihood: epss
   plugin_weight: 0.5
-  fuzzy_threshold: 85
+  fuzzy_max_edits: 1
   fuzzy_min_len: 6
   cache_size: 128

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 from pydantic import TypeAdapter
-from rapidfuzz import fuzz
+from rapidfuzz.distance import OSA
 
 from tunihack_ti.rank.exceptions import DuplicateFamilyError
 from tunihack_ti.rank.schema import Family, Match, Rule
@@ -26,10 +26,10 @@ def load_families(path: Path) -> dict[str, Family]:
 
 class FamilyMatcher:
     def __init__(
-        self, families: dict[str, Family], fuzzy_threshold: int, fuzzy_min_len: int
+        self, families: dict[str, Family], fuzzy_max_edits: int, fuzzy_min_len: int
     ) -> None:
         self._families = families
-        self._threshold = fuzzy_threshold
+        self._max_edits = fuzzy_max_edits
         self._min_len = fuzzy_min_len
 
     def match(
@@ -61,8 +61,9 @@ class FamilyMatcher:
         term = term.lower()
         if any(term in t for t in texts):
             return True
-        # fuzzy is a typo fallback ("NetSclaer ADC"): whole-string ratio, since partial_ratio
-        # scored lookalikes like "NetScaler Console" 92; short terms ("php", "f5") never fuzz
+        # fuzzy is a typo fallback ("NetSclaer ADC", "Microsfot"): at most a few edits, a swap
+        # counting as one. Similarity ratios let lookalikes in (orocommerce~woocommerce 91,
+        # FortiDDoS~FortiOS 88); short terms ("php", "f5") never fuzz
         return len(term) >= self._min_len and any(
-            fuzz.ratio(term, t) >= self._threshold for t in texts
+            OSA.distance(term, t) <= self._max_edits for t in texts
         )

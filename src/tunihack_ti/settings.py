@@ -48,7 +48,7 @@ class Rank(BaseModel):
     families_path: Path
     likelihood: str  # a name in rank.likelihood.SOURCES
     plugin_weight: FiniteFloat = Field(gt=0, le=1)
-    fuzzy_threshold: int = Field(ge=0, le=100)
+    fuzzy_max_edits: int = Field(ge=0)
     fuzzy_min_len: int = Field(ge=1)
     cache_size: int = Field(ge=1)
 

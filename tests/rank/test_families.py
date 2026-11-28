@@ -12,7 +12,7 @@ from tunihack_ti.settings import get_settings
 @pytest.fixture(scope="module")
 def matcher() -> FamilyMatcher:
     s = get_settings().rank
-    return FamilyMatcher(load_families(s.families_path), s.fuzzy_threshold, s.fuzzy_min_len)
+    return FamilyMatcher(load_families(s.families_path), s.fuzzy_max_edits, s.fuzzy_min_len)
 
 
 def one(matcher: FamilyMatcher, family: str, vendor: str, product: str) -> list[Match]:
@@ -57,6 +57,10 @@ def test_fuzzy_rejects_lookalike_names(matcher):
     assert one(matcher, "Citrix NetScaler ADC", "NetScaler", "NetScaler Console") == []
     assert one(matcher, "Citrix NetScaler ADC", "Netgear", "Nighthawk") == []
     assert one(matcher, "ComfyUI", "anonymous", "image tool") == []
+    # real snapshot names that a similarity ratio >= 85 let through
+    assert one(matcher, "Fortinet VPN", "Fortinet", "FortiDDoS") == []
+    for shop in ["osCommerce", "orocommerce", "BootCommerce"]:
+        assert one(matcher, "WooCommerce", "Acme", shop) == []
 
 
 def test_php_apps_are_not_php(matcher):
