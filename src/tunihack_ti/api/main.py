@@ -25,10 +25,14 @@ app = FastAPI(title="TuniHack Threat Intelligence")
 PROFILES: dict[str, Profile] = load_profiles()
 
 
+def not_future(day: date, field: str) -> date:
+    if day > date.today():
+        raise HTTPException(422, f"{field} is in the future")
+    return day
+
+
 def as_of_date(as_of: date) -> date:
-    if as_of > date.today():
-        raise HTTPException(422, "as_of is in the future")
-    return as_of
+    return not_future(as_of, "as_of")
 
 
 def known_profile(profile: str | None = None) -> str | None:
@@ -93,6 +97,10 @@ def replay_events(
     from_: Annotated[date, Query(alias="from")],
     to: date,
 ) -> ReplayResponse:
+    not_future(from_, "from")
+    not_future(to, "to")
+    if from_ > to:
+        raise HTTPException(422, "from is after to")
     # shortcut: empty stub, replaced by F8
     return ReplayResponse(events=[])
 
@@ -105,6 +113,9 @@ def evaluation() -> EvaluationResponse:
 
 @app.post("/ask")
 def ask(req: AskRequest, settings: Annotated[Settings, Depends(get_settings)]) -> AskResponse:
+    # body fields, so the query dependencies can't run on them; same checks, same errors (#24)
+    as_of_date(req.as_of)
+    known_profile(req.profile)
     if settings.anthropic_api_key is None:
         raise HTTPException(503, "assistant disabled: no LLM key set")
     # shortcut: empty stub, replaced by F10

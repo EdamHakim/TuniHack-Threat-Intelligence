@@ -67,3 +67,26 @@ def test_other_stubs_respond():
         assert c.get(path, params={"as_of": D}).status_code == 200
     assert c.get("/replay/events", params={"from": "2025-07-01", "to": D}).json() == {"events": []}
     assert c.get("/evaluation").json() == {"metrics": {}, "misses": []}
+
+
+TOMORROW = (date.today() + timedelta(days=1)).isoformat()
+
+
+def test_replay_rejects_future_and_reversed_dates():
+    for params in ({"from": D, "to": TOMORROW}, {"from": TOMORROW, "to": TOMORROW}):
+        assert c.get("/replay/events", params=params).status_code == 422
+    r = c.get("/replay/events", params={"from": D, "to": "2025-07-01"})
+    assert r.status_code == 422
+    assert "after" in r.json()["detail"]
+
+
+def test_replay_unknown_profile_404():
+    params = {"profile": "nope", "from": "2025-07-01", "to": D}
+    assert c.get("/replay/events", params=params).status_code == 404
+
+
+def test_ask_validates_as_of_and_profile():
+    future = c.post("/ask", json={"question": "q", "profile": None, "as_of": TOMORROW})
+    assert future.status_code == 422
+    unknown = c.post("/ask", json={"question": "q", "profile": "nope", "as_of": D})
+    assert unknown.status_code == 404
