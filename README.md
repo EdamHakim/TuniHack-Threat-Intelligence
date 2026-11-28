@@ -92,38 +92,6 @@ flowchart LR
 | **AI** | Exploitation model trained by us; an external LLM only for the grounded Q&A panel |
 | **Checks** | ruff, basedpyright, pytest (leakage tests and acceptance cases) |
 
-<details open>
-<summary><b>Point-in-time rule: what the model may see on day D</b></summary>
-
-```mermaid
-flowchart LR
-  subgraph Known["Known on day D · first_seen ≤ D"]
-    K1[EPSS score as of D]
-    K2["SSVC automatable,<br/>technical impact"]
-    K3["PoC count + created_at"]
-    K4["CNA affected, CWE, CVSS<br/>as published"]
-    K5["Advisories"]
-    K6["Vendor KEV count<br/>before D"]
-  end
-
-  subgraph Later["After D · scoring only"]
-    L1["KEV dateAdded<br/>in (D, D + 90]"]
-  end
-
-  subgraph Never["Never used"]
-    N1["PoC stars · NVD CPE / CVSS enrichment<br/>ADP containers · SSVC exploitation"]
-  end
-
-  Known --> FEAT[Model features] --> SCORE[Score on day D]
-  L1 --> LABEL[Label]
-  NVDC["Current NVD CVSS"] --> BASE[CVSS baseline only]
-  SCORE & LABEL & BASE --> EVAL["Evaluation<br/>precision@20 · recall@20 · lead time"]
-```
-
-Every feature gets a leakage test under `tests/`. The full rule list is in [AGENTS.md](AGENTS.md).
-
-</details>
-
 <details>
 <summary><b>Daily ranking: from 100+ new CVEs to the 20 to watch</b></summary>
 
