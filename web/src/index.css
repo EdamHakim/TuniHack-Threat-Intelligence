@@ -125,6 +125,7 @@ select option:checked { background: var(--teal-soft); color: var(--teal); }
 @supports (appearance: base-select) {
   select, .nav__field select, select::picker(select) { appearance: base-select; }
   select::picker-icon { display: none; }
+  select { display: inline-flex; align-items: center; }
   select::picker(select) { margin-top: 6px; padding: 6px; border: 1px solid rgb(52 209 191 / 0.35); border-radius: 14px; background: var(--navy); box-shadow: 0 18px 40px rgb(0 0 0 / 0.45); }
   select option { padding: 8px 12px; border-radius: 9px; background: transparent; }
   select option:is(:hover, :focus-visible) { background: rgb(240 244 248 / 0.07); outline: none; }
