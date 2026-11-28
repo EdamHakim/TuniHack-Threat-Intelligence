@@ -27,60 +27,68 @@ The IT lead of a Tunisian SME (one person, no SOC) who must decide what to patch
 
 ## Architecture
 
-> These diagrams show the design in [docs/DESIGN.md](docs/DESIGN.md). Everything in them runs except the **model** box (F4, not merged: EPSS as of D stands in for its likelihood, with no SHAP reasons yet) and the **assistant** with its external LLM (F10, not built).
+> Read it top to bottom: public feeds become rows stamped with the day they became public, every part of the engine answers *as of day D*, and the API serves the result to the web app. **Red** = the label we predict, never an input. **Dashed** = not built yet. The **likelihood** box uses EPSS as of D until the F4 model (on its own branch) replaces it. Details: [docs/EXPLAINED.md](docs/EXPLAINED.md#how-it-works-in-detail).
 
 ```mermaid
-flowchart LR
-  subgraph Sources["Public feeds · frozen offline"]
-    NVD[NVD API 2.0]
-    CVE["CVE.org cvelistV5<br/>cna container only"]
-    KEV[CISA KEV]
-    VR["CISA Vulnrichment<br/>SSVC"]
-    EPSS["FIRST EPSS<br/>daily history"]
-    POC["PoC-in-GitHub<br/>metadata only"]
-    ADV["CERT-FR · ANCS/tunCERT"]
+flowchart TB
+  subgraph SRC["① public feeds · frozen offline snapshot"]
+    CVE["<b>CVE.org</b><br/>CNA record"]
+    EPSS["<b>FIRST EPSS</b><br/>daily history"]
+    POC["<b>PoC-in-GitHub</b><br/>links only"]
+    ADV["<b>CERT-FR</b><br/><b>ANCS</b>"]
+    VR["<b>CISA</b><br/>SSVC"]
+    KEV["<b>CISA KEV</b><br/>label only"]
+    NVD["<b>NVD</b><br/>baseline only"]
   end
 
-  ING["ingest<br/>first_seen on every row"]
+  ING["<b>② ingest</b><br/><i>first_seen</i> on each row<br/>refreshed every 3 h"]
+  STORE[("<b>③ store</b><br/>DuckDB + Parquet<br/>reads <i>as of day D</i>")]
 
-  subgraph Store["store · sole DB access"]
-    DB[(DuckDB)]
-    SNAP[("Parquet snapshot<br/>data/snapshot")]
+  subgraph ENG["④ engine · everything as of day D"]
+    COR["<b>correlate</b><br/>threat stories"]
+    LIK["<b>likelihood</b><br/>EPSS as of D<br/><i>F4 model next</i>"]
+    TR["<b>trends</b><br/>EWMA + CUSUM bursts"]
+    RK["<b>rank → top 20</b><br/>likelihood × relevance<br/>× momentum<br/>+ reason codes"]
+    PROF[/"profile<br/>product families"/]
+    LIK --> RK
+    TR -- momentum --> RK
+    PROF -- relevance --> RK
   end
 
-  subgraph Engine["engine · as_of = D"]
-    COR["correlate<br/>threat stories"]
-    MOD["model<br/>P(KEV within 90 days)<br/>+ SHAP reasons"]
-    TR["trends<br/>CUSUM / EWMA bursts"]
-    RK["rank<br/>likelihood × relevance × trend"]
+  EV[["<b>evaluate</b><br/>graded against KEV<br/>evidence → eval/"]]
+  API["<b>⑤ FastAPI</b><br/>/rank · /stories<br/>/trends · /graph<br/>/replay · /evaluation"]
+
+  subgraph WEB["⑥ web · React + Vite · English / French"]
+    LIST["Ranked list<br/>+ explanation"]
+    TM["Time Machine"]
+    MAP["Threat Map"]
+    AI["AI-stack · What-if"]
   end
 
-  subgraph API["api · FastAPI"]
-    EP{{"/rank · /stories · /trends · /graph<br/>/replay/events · /evaluation · /ask"}}
-  end
+  LLM["assistant<br/>external LLM<br/><i>F10, not built</i>"]
 
-  subgraph Web["web · React + Vite · EN / FR"]
-    LIST["Ranked list<br/>+ explanation panel"]
-    TM[Time Machine]
-    MAP[Live Threat Map]
-    CHAT[Assistant panel]
-  end
+  CVE & EPSS & POC & ADV & VR & KEV & NVD --> ING --> STORE
+  STORE --> COR & LIK & TR
+  RK --> EV
+  COR --> API
+  RK --> API
+  EV --> API
+  API --> LIST & TM & MAP & AI
+  API -. "ranked list only" .-> LLM
 
-  PROF[/"config/profiles.yaml<br/>frozen presets"/]
-  LLM[["External LLM<br/>never ranks"]]
-  EV[["make evidence<br/>eval/"]]
-  USER([SME IT lead])
-
-  NVD & CVE & KEV & VR & EPSS & POC & ADV --> ING --> DB
-  DB --- SNAP
-  DB --> COR & MOD & TR
-  COR & MOD & TR --> RK
-  PROF --> RK
-  RK --> EP
-  EP --> LIST & TM & MAP & CHAT
-  CHAT -. "ranked-list JSON only" .-> LLM
-  MOD & RK --> EV
-  USER --> LIST & TM
+  classDef feed fill:#e6f4f4,stroke:#0f766e,color:#0b2530
+  classDef label fill:#fde8e8,stroke:#b91c1c,color:#3b0a0a
+  classDef core fill:#0b2540,stroke:#14b8a6,color:#f0fdfa,stroke-width:2px
+  classDef step fill:#ffffff,stroke:#0b2540,color:#0b2540
+  classDef todo fill:#f8fafc,stroke:#94a3b8,color:#475569,stroke-dasharray:5 4
+  class CVE,EPSS,POC,ADV,VR,NVD feed
+  class KEV label
+  class ING,STORE,API core
+  class COR,TR,RK,LIK,PROF,LIST,TM,MAP,AI,EV step
+  class LLM todo
+  style SRC fill:transparent,stroke:#0f766e
+  style ENG fill:transparent,stroke:#14b8a6,stroke-width:2px
+  style WEB fill:transparent,stroke:#0f766e
 ```
 
 | Layer | Technology |
