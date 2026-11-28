@@ -27,13 +27,23 @@ jobs:
         run: uv sync --frozen
 
       - name: Start from the last published snapshot
-        # first run: the branch does not exist yet, so main's snapshot is the starting state
+        # only a missing branch (ls-remote exit 2) falls back to main's snapshot; any other
+        # failure stops the job, or the force-push below would wipe the published history
         run: |
-          if git fetch --depth 1 origin data/daily-snapshot; then
+          set +e
+          git ls-remote --exit-code --heads origin data/daily-snapshot
+          found=$?
+          set -e
+          if [ "$found" -eq 0 ]; then
+            git fetch --depth 1 origin data/daily-snapshot
             git checkout FETCH_HEAD -- data/snapshot
-          else
+          elif [ "$found" -eq 2 ]; then
             echo "no data/daily-snapshot branch yet, starting from main's snapshot"
+          else
+            echo "cannot reach origin (exit $found), refusing to publish"; exit 1
           fi
+          # the summary must describe this run, never the previous one
+          rm -f data/snapshot/RUN.md
 
       - name: Update
         run: uv run python -m tunihack_ti.ingest --update
