@@ -20,7 +20,7 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 | F4 | Exploitation-likelihood model with reason codes | AI | Must | Prioritise | ⬜ |
 | F5 | Ranking for a profile | BACKEND | Must | Prioritise | 🟨 |
 | F6 | Explanation panel | FRONTEND | Must | Prioritise | 🟨 |
-| F7 | Emerging-trend alarms | AI | Must | Trends | ⬜ |
+| F7 | Emerging-trend alarms | AI | Must | Trends | ✅ |
 | F8 | Time Machine replay | FRONTEND | Must | All four | 🟨 |
 | E1 | Evidence pack (`make evidence`) and misses list | AI | Must | — | ⬜ |
 | E2 | Four fixed acceptance cases (tests + demo) | AI | Must | Prioritise | ✅ |
@@ -67,10 +67,11 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 - Score breakdown, top 3 reasons, matched product families, contested flag, source timeline and links to the public pages.
 - **Every fact shows its source and date** ("EPSS 0.42 · FIRST · 12 Mar 2025"). Missing data shows as "unknown", never filled in.
 
-### F7. Emerging-trend alarms
+### F7. Emerging-trend alarms ✅
 - Daily counts per product family and per CWE, watched with CUSUM / EWMA burst detection.
 - "Emerging" badges and a trend strip ("AI tooling vulnerabilities ×3 this month").
 - Backtested: how early the alarm fired before the related KEV addition, and how many alarms were noise.
+- Live on `GET /trends`; ranking applies `emerging` + momentum from active alarms (`tunihack_ti.trends`).
 
 ### F8. Time Machine
 - Date slider and play button over the held-out test window.

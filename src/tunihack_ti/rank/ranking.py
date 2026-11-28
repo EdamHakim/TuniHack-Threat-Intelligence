@@ -1,6 +1,6 @@
 """F5 ranking: score = likelihood × relevance to the profile × momentum, as of day D.
 
-Momentum is 1.0 until F7 (trend alarms) exists; contested and emerging wait on F4 and F7.
+Momentum and emerging come from F7 trend alarms; contested waits on F4.
 """
 
 from collections.abc import Sequence
@@ -16,21 +16,24 @@ from tunihack_ti.api.schemas import (
     ScoreBreakdown,
     StoryDetail,
     StorySummary,
+    TrendAlarm,
 )
 from tunihack_ti.correlate import build_story
 from tunihack_ti.profiles import WEIGHTS, Profile
 from tunihack_ti.rank.families import FamilyMatcher
 from tunihack_ti.rank.likelihood import LikelihoodSource
 from tunihack_ti.rank.schema import Likelihood, Match
+from tunihack_ti.settings import Trends
 from tunihack_ti.store import Store
-
-MOMENTUM = 1.0  # shortcut: no trend bonus until F7 lands
+from tunihack_ti.trends import alarms_as_of
 
 
 @dataclass(frozen=True, slots=True)
 class RankConfig:
     pool_days: int
     plugin_weight: float
+    trends: Trends
+    family_names: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,10 +46,13 @@ class Scored:
     likelihood: Likelihood
     matches: list[Match]
     relevance: float
+    momentum: float
+    emerging: bool
+    cwes: tuple[str, ...]
 
     @property
     def score(self) -> float:
-        return (self.likelihood.value or 0.0) * self.relevance * MOMENTUM
+        return (self.likelihood.value or 0.0) * self.relevance * self.momentum
 
 
 class Ranker:
@@ -61,6 +67,23 @@ class Ranker:
         self._likelihood = likelihood
         self._matcher = matcher
         self._config = config
+
+    @property
+    def store(self) -> Store:
+        return self._store
+
+    @property
+    def matcher(self) -> FamilyMatcher:
+        return self._matcher
+
+    def trends(self, as_of: date, profile: Profile | None) -> list[TrendAlarm]:
+        """Active F7 burst alarms on `as_of`, optionally limited to a profile's families."""
+        names = (
+            self._config.family_names
+            if profile is None
+            else tuple(a.family for a in profile.assets)
+        )
+        return alarms_as_of(self._store, self._matcher, as_of, self._config.trends, names)
 
     def rank_global(self, as_of: date, k: int) -> GlobalRankResponse:
         rows = sorted(self._score_pool(as_of, None), key=by_likelihood)[:k]
@@ -88,6 +111,15 @@ class Ranker:
         """Raises `StoryNotFoundError` when nothing mentions the CVE by `as_of`."""
         story = build_story(self._store, story_id, as_of)
         records = self._store.as_of_for_cve("cve", story_id, as_of).to_pylist()
+        record = records[0] if records else None
+        cwes = tuple(c for c in ((record or {}).get("cwes") or []) if isinstance(c, str))
+        matches = (
+            self._matcher.match(record["vendors"], record["products"], self._config.family_names)
+            if record
+            else []
+        )
+        alarms = self.trends(as_of, None)
+        emerging = _is_emerging(matches, cwes, alarms)
         row = Scored(
             cve_id=story_id,
             title=self._title(story_id, records, as_of),
@@ -95,6 +127,9 @@ class Ranker:
             likelihood=self._likelihood.score([story_id], as_of)[story_id],
             matches=[],
             relevance=1.0,
+            momentum=self._config.trends.momentum_bonus if emerging else 1.0,
+            emerging=emerging,
+            cwes=cwes,
         )
         return StoryDetail(**summary(row).model_dump(), members=story.members)
 
@@ -107,24 +142,39 @@ class Ranker:
     def _score_pool(self, as_of: date, profile: Profile | None) -> list[Scored]:
         rows = self._store.pool(as_of, self._config.pool_days).to_pylist()
         likelihoods = self._likelihood.score([r["cve_id"] for r in rows], as_of)
-        return [self._score(r, likelihoods[r["cve_id"]], profile) for r in rows]
+        alarms = self.trends(as_of, profile)
+        return [self._score(r, likelihoods[r["cve_id"]], profile, alarms) for r in rows]
 
     def _score(
-        self, row: dict[str, Any], likelihood: Likelihood, profile: Profile | None
+        self,
+        row: dict[str, Any],
+        likelihood: Likelihood,
+        profile: Profile | None,
+        alarms: Sequence[TrendAlarm],
     ) -> Scored:
         matches: list[Match] = []
         relevance = 1.0
+        cwes = tuple(c for c in (row["cwes"] or []) if isinstance(c, str))
         if profile is not None:
             wanted = [a.family for a in profile.assets]
             matches = self._matcher.match(row["vendors"], row["products"], wanted)
             relevance = self._relevance(profile, matches)
+        else:
+            matches = self._matcher.match(
+                row["vendors"], row["products"], self._config.family_names
+            )
+        emerging = _is_emerging(matches, cwes, alarms)
+        momentum = self._config.trends.momentum_bonus if emerging else 1.0
         return Scored(
             cve_id=row["cve_id"],
             title=record_title(row) or row["cve_id"],
             first_seen=row["first_seen"],
             likelihood=likelihood,
-            matches=matches,
+            matches=matches if profile is not None else [],
             relevance=relevance,
+            momentum=momentum,
+            emerging=emerging,
+            cwes=cwes,
         )
 
     def _relevance(self, profile: Profile, matches: Sequence[Match]) -> float:
@@ -166,9 +216,21 @@ def breakdown(r: Scored) -> ScoreBreakdown:
     return ScoreBreakdown(
         likelihood=r.likelihood.value or 0.0,
         relevance=r.relevance,
-        momentum=MOMENTUM,
+        momentum=r.momentum,
         score=r.score,
     )
+
+
+def _is_emerging(
+    matches: Sequence[Match], cwes: Sequence[str], alarms: Sequence[TrendAlarm]
+) -> bool:
+    families = {m.family for m in matches}
+    for alarm in alarms:
+        if alarm.kind == "family" and alarm.key in families:
+            return True
+        if alarm.kind == "cwe" and alarm.key in cwes:
+            return True
+    return False
 
 
 def reasons(r: Scored) -> list[ReasonCode]:
@@ -199,5 +261,5 @@ def summary(r: Scored) -> StorySummary:
         reasons=reasons(r),
         matched_families=[m.family for m in r.matches],
         contested=False,
-        emerging=False,
+        emerging=r.emerging,
     )
