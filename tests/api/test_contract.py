@@ -67,7 +67,8 @@ def test_ask_without_key_503():
 def test_other_stubs_respond():
     for path in ["/trends", "/graph"]:
         assert c.get(path, params={"as_of": D}).status_code == 200
-    assert c.get("/replay/events", params={"from": "2025-07-01", "to": D}).json() == {"events": []}
+    assert set(c.get("/replay/events", params={"from": "2025-07-01", "to": D}).json()) == {"events"}
+    # synthetic data must never reach the evidence endpoint
     assert c.get("/evaluation").json() == {"metrics": {}, "misses": []}
 
 

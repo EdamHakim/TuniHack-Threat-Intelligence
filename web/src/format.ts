@@ -13,6 +13,10 @@ export function day(iso: string, lang: string): string {
   return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso))
 }
 
+export function addDays(iso: string, n: number): string {
+  return new Date(Date.parse(iso) + n * 86_400_000).toISOString().slice(0, 10)
+}
+
 export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000)
 }

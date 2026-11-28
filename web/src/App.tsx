@@ -1,23 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   cveAsStory,
+  cveOf,
   getJson,
   isSynthetic,
+  storyOf,
   type Criticality,
   type GlobalRankResponse,
   type Profile,
   type RankResponse,
+  type ReplayEvent,
+  type ReplayResponse,
   type StoryDetail,
   type StorySummary,
 } from './api'
-import { day } from './format'
+import { addDays, day, fill } from './format'
 import { useT } from './i18n'
 import Logo from './Logo'
 import RankList from './RankList'
 import StoryPanel from './StoryPanel'
+import TimeMachine, { TEST_FROM, TEST_TO } from './TimeMachine'
 
-// shortcut: fixed day until the Time Machine (F8) drives as_of
-const AS_OF = '2025-08-01'
+const LABEL_DAYS = 90 // frozen label window (AGENTS.md), used only for the hindsight marks
 const GLOBAL = ''
 const NONE: StorySummary[] = []
 
@@ -26,7 +30,9 @@ type Load<T> = T | 'loading' | 'error'
 
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1))
-  return { profile: p.get('profile'), story: p.get('story') }
+  const asof = p.get('asof') ?? ''
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(asof) && asof >= TEST_FROM && asof <= TEST_TO
+  return { profile: p.get('profile'), story: p.get('story'), asOf: valid ? asof : TEST_FROM }
 }
 
 export default function App() {
@@ -39,6 +45,12 @@ export default function App() {
   const [open, setOpen] = useState(false)
   const [detail, setDetail] = useState<Load<StoryDetail> | 'none'>('none')
   const [retry, setRetry] = useState(0)
+  const [asOf, setAsOf] = useState(() => readHash().asOf)
+  const [playing, setPlaying] = useState(false)
+  const [events, setEvents] = useState<Load<ReplayEvent[]>>('loading')
+  const [compare, setCompare] = useState(false)
+  const [showMisses, setShowMisses] = useState(false)
+  const [baseline, setBaseline] = useState<Load<StorySummary[]>>('loading')
 
   useEffect(() => {
     getJson<Profile[]>('/profiles')
@@ -52,8 +64,9 @@ export default function App() {
   useEffect(() => {
     if (profileId === null) return
     const ctl = new AbortController()
-    setRank('loading')
-    const q = new URLSearchParams({ as_of: AS_OF, ...(profileId ? { profile: profileId } : {}) })
+    // keep the previous day on screen while the next one loads, so playback does not flicker
+    setRank((r) => (typeof r === 'object' ? r : 'loading'))
+    const q = new URLSearchParams({ as_of: asOf, ...(profileId ? { profile: profileId } : {}) })
     getJson<RankResponse | GlobalRankResponse>(`/rank?${q}`, ctl.signal)
       .then((r) =>
         setRank('cves' in r ? { mine: r.cves.map(cveAsStory), watch: [] } : { mine: r.stories, watch: r.global_watch }),
@@ -62,7 +75,36 @@ export default function App() {
         if (!ctl.signal.aborted) setRank('error')
       })
     return () => ctl.abort()
+  }, [profileId, asOf, retry])
+
+  useEffect(() => {
+    if (profileId === null) return
+    const ctl = new AbortController()
+    setEvents('loading')
+    const q = new URLSearchParams({ from: TEST_FROM, to: TEST_TO, ...(profileId ? { profile: profileId } : {}) })
+    getJson<ReplayResponse>(`/replay/events?${q}`, ctl.signal)
+      .then((r) => setEvents(r.events))
+      .catch(() => !ctl.signal.aborted && setEvents('error'))
+    return () => ctl.abort()
   }, [profileId, retry])
+
+  useEffect(() => {
+    if (!compare || profileId === null) return
+    const ctl = new AbortController()
+    setBaseline((b) => (typeof b === 'object' ? b : 'loading'))
+    const q = new URLSearchParams({ as_of: asOf, baseline: 'cvss', ...(profileId ? { profile: profileId } : {}) })
+    getJson<GlobalRankResponse>(`/rank?${q}`, ctl.signal)
+      .then((r) => setBaseline(r.cves.map(cveAsStory)))
+      .catch(() => !ctl.signal.aborted && setBaseline('error'))
+    return () => ctl.abort()
+  }, [compare, profileId, asOf, retry])
+
+  // hindsight only: which CVEs CISA confirmed in the label window after this day
+  const laterCves = useMemo(() => {
+    const end = addDays(asOf, LABEL_DAYS)
+    return new Set(typeof events === 'object' ? events.filter((e) => e.kev_date > asOf && e.kev_date <= end).map((e) => e.cve_id) : [])
+  }, [events, asOf])
+  const laterIn = (list: StorySummary[]) => new Set(list.filter((r) => laterCves.has(cveOf(r.id))).map((r) => r.id))
 
   const rows = typeof rank === 'object' ? (tab === 'mine' ? rank.mine : rank.watch) : NONE
   const story = rows.find((r) => r.id === selected) ?? null
@@ -74,21 +116,21 @@ export default function App() {
 
   useEffect(() => {
     if (profileId === null) return
-    const p = new URLSearchParams({ profile: profileId, ...(selected ? { story: selected } : {}) })
+    const p = new URLSearchParams({ profile: profileId, asof: asOf, ...(selected ? { story: selected } : {}) })
     history.replaceState(null, '', `#${p}`)
-  }, [profileId, selected])
+  }, [profileId, selected, asOf])
 
   // the global ranking is CVE-level: those rows have no story yet
   const hasStory = story !== null && profileId !== GLOBAL
   useEffect(() => {
     if (!hasStory || !selected) return setDetail('none')
     const ctl = new AbortController()
-    setDetail('loading')
-    getJson<StoryDetail>(`/stories/${encodeURIComponent(selected)}?as_of=${AS_OF}`, ctl.signal)
+    setDetail((d) => (typeof d === 'object' && d.id === selected ? d : 'loading'))
+    getJson<StoryDetail>(`/stories/${encodeURIComponent(selected)}?as_of=${asOf}`, ctl.signal)
       .then(setDetail)
       .catch(() => !ctl.signal.aborted && setDetail('error'))
     return () => ctl.abort()
-  }, [selected, hasStory, retry])
+  }, [selected, hasStory, asOf, retry])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
@@ -106,6 +148,11 @@ export default function App() {
     setSelected(id)
     if (openSheet) setOpen(true)
   }, [])
+  const leaveCompare = (id: string) => {
+    setCompare(false)
+    select(id, true)
+  }
+  const top = rows.slice(0, 20)
 
   return (
     <>
@@ -141,7 +188,7 @@ export default function App() {
         </label>
         <span className="nav__chip" title={t('asof.help')}>
           <span className="live-dot" aria-hidden="true" />
-          {t('asof.label')} <time className="mono" dateTime={AS_OF}>{day(AS_OF, lang)}</time>
+          {t('asof.label')} <time className="mono" dateTime={asOf}>{day(asOf, lang)}</time>
         </span>
         {synthetic && <span className="nav__chip nav__chip--warn">{t('synthetic.badge')}</span>}
         <button type="button" className="nav__lang" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} lang={lang === 'en' ? 'fr' : 'en'}>
@@ -149,7 +196,21 @@ export default function App() {
         </button>
       </nav>
 
-      <main className="room">
+      <div className="tmwrap">
+        <TimeMachine
+          asOf={asOf}
+          setAsOf={setAsOf}
+          events={events}
+          playing={playing}
+          setPlaying={setPlaying}
+          compare={compare}
+          setCompare={setCompare}
+          showMisses={showMisses}
+          setShowMisses={setShowMisses}
+        />
+      </div>
+
+      <main className={`room${compare ? ' room--compare' : ''}`}>
         <section className={`listcol bezel${open ? ' is-behind' : ''}`} aria-labelledby="list-title">
           <header className="listcol__head">
             <p className="kicker">{t('app.tagline_short')}</p>
@@ -192,11 +253,44 @@ export default function App() {
           ) : (
             <>
               {tab === 'watch' && <p className="muted small listcol__note">{t('list.watch_note')}</p>}
-              <RankList rows={rows} selected={selected} onSelect={select} muted={tab === 'watch'} />
+              <RankList
+                rows={compare ? top : rows}
+                selected={selected}
+                onSelect={compare ? leaveCompare : select}
+                muted={tab === 'watch'}
+                later={compare ? laterIn(top) : undefined}
+              />
+              {compare && typeof events === 'object' && <p className="muted small listcol__foot">{fill(t('compare.hits'), { n: laterIn(top).size })}</p>}
             </>
           )}
         </section>
 
+        {compare ? (
+          <section className="listcol bezel" aria-labelledby="cvss-title">
+            <header className="listcol__head">
+              <p className="kicker">{t('compare.kicker')}</p>
+              <h2 id="cvss-title">{t('compare.cvss')}</h2>
+              <p className="muted small">{t('compare.note')}</p>
+            </header>
+            {baseline === 'error' ? (
+              <p className="state" role="alert">{t('list.error')}</p>
+            ) : baseline === 'loading' ? (
+              <p className="state muted">{t('list.loading')}</p>
+            ) : (
+              <>
+                <RankList
+                  rows={baseline.map((r) => ({ ...r, title: fill(t('reason.cvss'), { value: String(r.reasons[0]?.value ?? t('unknown')) }) }))}
+                  selected={null}
+                  idPrefix="cvss"
+                  label={t('compare.cvss')}
+                  onSelect={(id) => leaveCompare(profileId === GLOBAL ? id : storyOf(id))}
+                  later={laterIn(baseline)}
+                />
+                {typeof events === 'object' && <p className="muted small listcol__foot">{fill(t('compare.hits'), { n: laterIn(baseline).size })}</p>}
+              </>
+            )}
+          </section>
+        ) : (
         <aside className={`panel bezel${open ? ' is-open' : ''}`} aria-label={t('panel.aria')}>
           {story ? (
             <StoryPanel
@@ -210,6 +304,7 @@ export default function App() {
             <p className="state muted">{rank === 'loading' ? t('list.loading') : t('panel.empty')}</p>
           )}
         </aside>
+        )}
       </main>
     </>
   )

@@ -1,23 +1,28 @@
-"""The SYNTHETIC stub fixture: labelled, point-in-time safe, and shaped like the contract."""
+"""The SYNTHETIC generator: labelled, point-in-time safe, and shaped like the contract."""
 
 from datetime import date
 
 from fastapi.testclient import TestClient
 
+from tunihack_ti.api import synthetic
 from tunihack_ti.api.main import app
 
 c = TestClient(app)
 D = "2025-08-01"
 
 
+def _rank(**params: str):
+    return c.get("/rank", params={"as_of": D, **params}).json()
+
+
 def test_every_id_is_marked_synthetic():
-    r = c.get("/rank", params={"profile": "ai-startup", "as_of": D}).json()
+    r = _rank(profile="ai-startup")
     stories = r["stories"] + r["global_watch"]
     assert stories and all(s["id"].startswith("SYN-") for s in stories)
 
 
 def test_profile_split_and_order():
-    r = c.get("/rank", params={"profile": "ai-startup", "as_of": D}).json()
+    r = _rank(profile="ai-startup")
     assert all(s["matched_families"] for s in r["stories"])
     assert all(not s["matched_families"] for s in r["global_watch"])
     scores = [s["score"]["score"] for s in r["stories"]]
@@ -25,17 +30,55 @@ def test_profile_split_and_order():
 
 
 def test_outside_profile_says_not_in_your_products():
-    r = c.get("/rank", params={"profile": "ai-startup", "as_of": D}).json()
+    r = _rank(profile="ai-startup")
     assert all(s["reasons"][0]["code"] == "not_in_profile" for s in r["global_watch"])
 
 
+def test_pool_is_point_in_time():
+    day = date.fromisoformat(D)
+    for s in synthetic.rank(day, 100, None).cves:  # pyright: ignore[reportAttributeAccessIssue]
+        syn = synthetic.stories()[s.cve_id.replace("SYN-CVE-", "SYN-")]
+        assert syn.published <= day
+        assert syn.kev is None or syn.kev > day  # already in KEV on D: left out of the pool
+        assert all(r.seen_on is None or r.seen_on <= day for r in s.reasons)
+
+
 def test_story_timeline_never_after_as_of():
-    s = c.get("/stories/SYN-0001", params={"as_of": D}).json()
+    sid = _rank(profile="ai-startup")["stories"][0]["id"]
+    s = c.get(f"/stories/{sid}", params={"as_of": D}).json()
     days = [m["first_seen"] for m in s["members"]]
     assert days == sorted(days) and max(days) <= D
-    assert all(r["seen_on"] is None or r["seen_on"] <= D for r in s["reasons"])
-    assert date.fromisoformat(days[0]) < date.fromisoformat(D)
 
 
-def test_unknown_story_404():
+def test_story_404_before_it_was_published():
+    syn = max(synthetic.stories().values(), key=lambda s: s.published)
+    before = str(date.fromordinal(syn.published.toordinal() - 1))
+    assert c.get(f"/stories/{syn.id}", params={"as_of": before}).status_code == 404
     assert c.get("/stories/SYN-9999", params={"as_of": D}).status_code == 404
+
+
+def test_cvss_baseline_is_sorted_by_cvss():
+    r = _rank(baseline="cvss")
+    cvss = [x["reasons"][0]["value"] for x in r["cves"]]
+    assert cvss and cvss == sorted(cvss, reverse=True)
+    assert all(x["reasons"][0]["code"] == "cvss" for x in r["cves"])
+
+
+def test_replay_lead_days_match_dates():
+    r = c.get("/replay/events", params={"from": "2025-07-01", "to": "2025-12-31"}).json()
+    assert r["events"]
+    for e in r["events"]:
+        assert "2025-07-01" <= e["kev_date"] <= "2025-12-31"
+        if e["first_top20"] is None:
+            assert e["lead_days"] is None
+        else:
+            lead = date.fromisoformat(e["kev_date"]) - date.fromisoformat(e["first_top20"])
+            assert e["lead_days"] == lead.days > 0
+
+
+def test_trends_and_graph_shapes():
+    t = c.get("/trends", params={"as_of": D}).json()
+    assert all(a["kind"] in ("family", "cwe") and a["since"] <= D for a in t["alarms"])
+    g = c.get("/graph", params={"as_of": D, "profile": "ai-startup"}).json()
+    ids = {n["id"] for n in g["nodes"]}
+    assert g["nodes"] and all(e["source"] in ids and e["target"] in ids for e in g["edges"])

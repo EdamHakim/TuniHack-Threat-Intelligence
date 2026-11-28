@@ -1,7 +1,7 @@
 """FastAPI app serving the DESIGN §5 contract. Data-backed endpoints are stubs for now."""
 
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 
@@ -42,6 +42,10 @@ def known_profile(profile: str | None = None) -> str | None:
     return profile
 
 
+def _profile(profile: str | None) -> Profile | None:
+    return PROFILES[profile] if profile else None
+
+
 AsOf = Annotated[date, Depends(as_of_date)]
 ProfileId = Annotated[str | None, Depends(known_profile)]
 
@@ -65,11 +69,12 @@ def rank(
     profile: ProfileId,
     settings: Annotated[Settings, Depends(get_settings)],
     k: Annotated[int | None, Query(ge=1, le=100)] = None,
+    baseline: Literal["cvss"] | None = None,
 ) -> RankResponse | GlobalRankResponse:
     # default K comes from settings.yaml so the API and the evaluation never diverge (#23)
     k = settings.k if k is None else k
     # shortcut: SYNTHETIC fixture, replaced by F5
-    return synthetic.rank(as_of, k, PROFILES[profile] if profile else None)
+    return synthetic.rank(as_of, k, _profile(profile), baseline)
 
 
 @app.get("/stories/{story_id}")
@@ -83,14 +88,16 @@ def story(story_id: str, as_of: AsOf) -> StoryDetail:
 
 @app.get("/trends")
 def trends(as_of: AsOf, profile: ProfileId) -> TrendsResponse:
-    # shortcut: empty stub, replaced by F7
-    return TrendsResponse(as_of=as_of, alarms=[])
+    # shortcut: SYNTHETIC generator, replaced by F7
+    return TrendsResponse(as_of=as_of, alarms=synthetic.trends(as_of, _profile(profile)))
 
 
 @app.get("/graph")
-def graph(as_of: AsOf, profile: ProfileId) -> GraphResponse:
-    # shortcut: empty stub, replaced by F9
-    return GraphResponse(nodes=[], edges=[])
+def graph(
+    as_of: AsOf, profile: ProfileId, settings: Annotated[Settings, Depends(get_settings)]
+) -> GraphResponse:
+    # shortcut: SYNTHETIC generator, replaced by F9's backend
+    return synthetic.graph(as_of, settings.k, _profile(profile))
 
 
 @app.get("/replay/events")
@@ -98,13 +105,14 @@ def replay_events(
     profile: ProfileId,
     from_: Annotated[date, Query(alias="from")],
     to: date,
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> ReplayResponse:
     not_future(from_, "from")
     not_future(to, "to")
     if from_ > to:
         raise HTTPException(422, "from is after to")
-    # shortcut: empty stub, replaced by F8
-    return ReplayResponse(events=[])
+    # shortcut: SYNTHETIC generator, replaced by F8's backend
+    return ReplayResponse(events=synthetic.replay(from_, to, settings.k, _profile(profile)))
 
 
 @app.get("/evaluation")
