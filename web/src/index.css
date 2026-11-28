@@ -119,7 +119,18 @@ button, select { font: inherit; color: inherit; }
   font-size: 13px;
 }
 .nav__field select { padding-right: 32px; appearance: none; cursor: pointer; background: rgb(240 244 248 / 0.03) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2334d1bf' stroke-width='1.5'/%3E%3C/svg%3E") right 13px center no-repeat; }
-.nav__field select option { background: var(--navy); }
+select option { background: var(--navy); color: var(--ice); }
+select option:checked { background: var(--teal-soft); color: var(--teal); }
+/* the native popup ignores the theme (pale OS highlight); Chromium's customizable select lets us style it */
+@supports (appearance: base-select) {
+  select, .nav__field select, select::picker(select) { appearance: base-select; }
+  select::picker-icon { display: none; }
+  select::picker(select) { margin-top: 6px; padding: 6px; border: 1px solid rgb(52 209 191 / 0.35); border-radius: 14px; background: var(--navy); box-shadow: 0 18px 40px rgb(0 0 0 / 0.45); }
+  select option { padding: 8px 12px; border-radius: 9px; background: transparent; }
+  select option:is(:hover, :focus-visible) { background: rgb(240 244 248 / 0.07); outline: none; }
+  select option:checked { background: var(--teal-soft); color: var(--teal); }
+  select option::checkmark { display: none; }
+}
 .nav__chip { display: inline-flex; align-items: center; gap: 8px; color: var(--ice-2); }
 .nav__chip time { color: var(--ice); }
 .nav__chip--warn { color: var(--amber); border-color: rgb(245 184 74 / 0.35); }
