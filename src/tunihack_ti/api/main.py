@@ -1,5 +1,5 @@
-"""FastAPI app serving the DESIGN §5 contract. /rank, /stories, /trends, /replay and
-/evaluation are live; /graph is SYNTHETIC until F9's backend lands.
+"""FastAPI app serving the DESIGN §5 contract: /rank, /stories, /trends, /graph, /replay and
+/evaluation are live over the snapshot; /ask is a stub until F10.
 """
 
 import json
@@ -13,7 +13,6 @@ from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 
-from tunihack_ti.api import synthetic
 from tunihack_ti.api.evaluation import evaluation_view
 from tunihack_ti.api.schemas import (
     AskRequest,
@@ -91,6 +90,7 @@ def reset_ranker() -> None:
         cached_profile_rank.cache_clear()
         cached_cvss_rank.cache_clear()
         cached_trends.cache_clear()
+        cached_graph.cache_clear()
 
 
 # shortcut: per-worker in-memory cache, lost on restart; F8 precomputes the test-window days.
@@ -110,6 +110,11 @@ def cached_cvss_rank(
     ranker: Ranker, profile_id: str | None, as_of: date, k: int
 ) -> GlobalRankResponse:
     return ranker.rank_by(CvssBaseline(ranker.store), as_of, k, _profile(profile_id))
+
+
+@lru_cache(maxsize=get_settings().rank.cache_size)
+def cached_graph(ranker: Ranker, as_of: date, k: int, profile_id: str | None) -> GraphResponse:
+    return ranker.graph(as_of, k, _profile(profile_id))
 
 
 @lru_cache(maxsize=get_settings().rank.cache_size)
@@ -183,10 +188,12 @@ def trends(as_of: AsOf, profile: ProfileId, ranker: RankerDep) -> TrendsResponse
 
 @app.get("/graph")
 def graph(
-    as_of: AsOf, profile: ProfileId, settings: Annotated[Settings, Depends(get_settings)]
+    as_of: AsOf,
+    profile: ProfileId,
+    ranker: RankerDep,
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> GraphResponse:
-    # shortcut: SYNTHETIC generator, replaced by F9's backend
-    return synthetic.graph(as_of, settings.k, _profile(profile))
+    return cached_graph(ranker, as_of, settings.k, profile)
 
 
 @app.get("/replay/events")

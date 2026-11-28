@@ -11,6 +11,9 @@ from typing import Any
 
 from tunihack_ti.api.schemas import (
     GlobalRankResponse,
+    GraphEdge,
+    GraphNode,
+    GraphResponse,
     RankedCve,
     RankResponse,
     ReasonCode,
@@ -19,7 +22,7 @@ from tunihack_ti.api.schemas import (
     StorySummary,
     TrendAlarm,
 )
-from tunihack_ti.correlate import build_story
+from tunihack_ti.correlate import StoryNotFoundError, build_story
 from tunihack_ti.profiles import WEIGHTS, Profile
 from tunihack_ti.rank.families import FamilyMatcher
 from tunihack_ti.rank.likelihood import LikelihoodSource
@@ -27,6 +30,10 @@ from tunihack_ti.rank.schema import Likelihood, Match, Watch
 from tunihack_ti.settings import Trends
 from tunihack_ti.store import Store
 from tunihack_ti.trends import alarms_as_of
+
+# F11's AI and LLM tooling families (FEATURES.md); names not in families.yaml match nothing
+AI_FAMILIES = frozenset({"Langflow", "Ollama", "vLLM", "LangChain", "ComfyUI", "MLflow", "Gradio"})
+CONFIRMED_DAYS = 14  # the map keeps a CVE CISA confirmed this recently, so its node turns red
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +58,7 @@ class Scored:
     momentum: float
     emerging: bool
     cwes: tuple[str, ...]
+    ai: bool = False  # in an F11 AI-tooling family, whatever the reader ticked
 
     @property
     def score(self) -> float:
@@ -102,7 +110,10 @@ class Ranker:
         rows = sorted(self._score_pool(as_of, None), key=by_score)[:k]
         cves = [
             RankedCve(
-                cve_id=r.cve_id, score=breakdown(r), reasons=r.likelihood.reasons, contested=False
+                cve_id=r.cve_id,
+                score=breakdown(r),
+                reasons=[*r.likelihood.reasons, *ai_reason(r)],
+                contested=False,
             )
             for r in rows
         ]
@@ -147,6 +158,61 @@ class Ranker:
         ]
         return GlobalRankResponse(as_of=as_of, k=k, cves=cves)
 
+    def graph(self, as_of: date, k: int, profile: Profile | None) -> GraphResponse:
+        """F9 map: product families, the reader's top-k stories around them and each story's
+        source items; CVEs CISA confirmed in the last CONFIRMED_DAYS stay on so they turn red."""
+        names = self._config.family_names if profile is None else [a.family for a in profile.assets]
+        top = sorted(self._eligible(as_of, profile), key=by_score)[:k]
+        shown = {r.cve_id: r for r in top}
+        confirmed = [
+            c
+            for c, added in self._store.kev_dates().items()
+            if 0 <= (as_of - added).days < CONFIRMED_DAYS and c not in shown
+        ]
+        nodes: dict[str, GraphNode] = {}
+        edges: list[GraphEdge] = []
+        if profile is not None:
+            for a in profile.assets:
+                nodes[f"asset:{a.family}"] = GraphNode(
+                    id=f"asset:{a.family}", kind="asset", label=a.family, score=None
+                )
+        stories: list[tuple[str, str, float | None, list[str]]] = [
+            (r.cve_id, r.title, r.score, [m.family for m in self._families(r.cve_id, as_of, names)])
+            for r in top
+        ]
+        for c in confirmed:
+            families = [m.family for m in self._families(c, as_of, names)]
+            if profile is None or families:  # a confirmed CVE outside the profile stays off its map
+                records = self._store.as_of_for_cve("cve", c, as_of).to_pylist()
+                stories.append((c, self._title(c, records, as_of), None, families))
+        for cve_id, title, score, families in stories:
+            try:
+                members = build_story(self._store, cve_id, as_of).members
+            except StoryNotFoundError:
+                continue
+            nodes[cve_id] = GraphNode(id=cve_id, kind="story", label=title, score=score)
+            for f in families:
+                hub = f"asset:{f}"
+                nodes.setdefault(hub, GraphNode(id=hub, kind="asset", label=f, score=None))
+                edges.append(GraphEdge(source=cve_id, target=hub))
+            for m in members:
+                if m.kind == "cve":
+                    continue
+                item = f"{cve_id}|{m.kind}|{m.id}"
+                nodes[item] = GraphNode(
+                    id=item, kind="item", label=f"{m.kind}:{m.source}", score=None
+                )
+                edges.append(GraphEdge(source=item, target=cve_id))
+        return GraphResponse(nodes=list(nodes.values()), edges=edges)
+
+    def _families(self, cve_id: str, as_of: date, names: Sequence[str]) -> list[Match]:
+        records = self._store.as_of_for_cve("cve", cve_id, as_of).to_pylist()
+        return (
+            self._matcher.match(records[0]["vendors"], records[0]["products"], names)
+            if records
+            else []
+        )
+
     def watch(self, as_of: date, k: int, profile: Profile | None) -> Watch:
         """The same top k as `rank_global` / `rank_profile` stories, plus the pool behind it."""
         rows = self._eligible(as_of, profile)
@@ -176,6 +242,7 @@ class Ranker:
             momentum=self._config.trends.momentum_bonus if emerging else 1.0,
             emerging=emerging,
             cwes=cwes,
+            ai=any(m.family in AI_FAMILIES for m in matches),
         )
         return StoryDetail(**summary(row).model_dump(), members=story.members)
 
@@ -203,17 +270,16 @@ class Ranker:
         profile: Profile | None,
         alarms: Sequence[TrendAlarm],
     ) -> Scored:
-        matches: list[Match] = []
         relevance = 1.0
         cwes = tuple(c for c in (row["cwes"] or []) if isinstance(c, str))
+        # match every family once: the profile's matches are a subset, and AI tooling is flagged
+        # whatever the reader ticked
+        everything = self._matcher.match(row["vendors"], row["products"], self._config.family_names)
+        matches = everything
         if profile is not None:
-            wanted = [a.family for a in profile.assets]
-            matches = self._matcher.match(row["vendors"], row["products"], wanted)
+            wanted = {a.family for a in profile.assets}
+            matches = [m for m in everything if m.family in wanted]
             relevance = self._relevance(profile, matches)
-        else:
-            matches = self._matcher.match(
-                row["vendors"], row["products"], self._config.family_names
-            )
         emerging = _is_emerging(matches, cwes, alarms)
         momentum = self._config.trends.momentum_bonus if emerging else 1.0
         return Scored(
@@ -226,6 +292,7 @@ class Ranker:
             momentum=momentum,
             emerging=emerging,
             cwes=cwes,
+            ai=any(m.family in AI_FAMILIES for m in everything),
         )
 
     def _relevance(self, profile: Profile, matches: Sequence[Match]) -> float:
@@ -301,7 +368,14 @@ def reasons(r: Scored) -> list[ReasonCode]:
             )
             for m in r.matches
         ]
-    return [*r.likelihood.reasons, *family]
+    return [*r.likelihood.reasons, *family, *ai_reason(r)]
+
+
+def ai_reason(r: Scored) -> list[ReasonCode]:
+    """F11 tag: the frontend's AI-tooling filter keys on it."""
+    if not r.ai:
+        return []
+    return [ReasonCode(code="ai_stack", value="yes", source="CVE.org", seen_on=r.first_seen)]
 
 
 def summary(r: Scored) -> StorySummary:

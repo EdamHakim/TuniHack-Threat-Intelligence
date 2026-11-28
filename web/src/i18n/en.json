@@ -11,7 +11,6 @@
   "profile.global": "Global ranking (no profile)",
   "asof.label": "As of",
   "asof.help": "Everything on screen uses only data that existed on this day.",
-  "synthetic.badge": "Synthetic demo data",
   "list.aria": "Ranked threats",
   "list.title": "Top threats to products like yours",
   "list.title_global": "Top CVEs to watch, all products",

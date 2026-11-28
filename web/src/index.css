@@ -134,7 +134,6 @@ select option:checked { background: var(--teal-soft); color: var(--teal); }
 }
 .nav__chip { display: inline-flex; align-items: center; gap: 8px; color: var(--ice-2); }
 .nav__chip time { color: var(--ice); }
-.nav__chip--warn { color: var(--amber); border-color: rgb(245 184 74 / 0.35); }
 .nav__lang { cursor: pointer; background: var(--teal); color: #052421; border-color: transparent; font-weight: 600; }
 .nav__lang:hover { background: #5ee0d1; }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }

@@ -11,7 +11,6 @@
   "profile.global": "Classement global (sans profil)",
   "asof.label": "Au",
   "asof.help": "Tout ce qui est affiché n'utilise que les données qui existaient ce jour-là.",
-  "synthetic.badge": "Données de démo synthétiques",
   "list.aria": "Menaces classées",
   "list.title": "Menaces prioritaires pour des produits comme les vôtres",
   "list.title_global": "CVE à surveiller, tous produits",

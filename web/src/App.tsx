@@ -1,12 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   cveAsStory,
-  cveOf,
   getJson,
   isAi,
-  isSynthetic,
   postJson,
-  storyOf,
   WHATIF,
   type Asset,
   type Criticality,
@@ -68,6 +65,7 @@ export default function App() {
   const [view, setView] = useState<'list' | 'map'>('list')
   const [graph, setGraph] = useState<Load<GraphResponse>>('loading')
   const [editing, setEditing] = useState(false)
+  const [families, setFamilies] = useState<string[]>([])
   const [whatif, setWhatif] = useState<{ base: string; assets: Asset[] } | null>(null)
   const [whatifFailed, setWhatifFailed] = useState(false)
   const [watchman, setWatchmanState] = useState(() => {
@@ -154,6 +152,11 @@ export default function App() {
     return () => ctl.abort()
   }, [view, profileId, asOf, retry])
 
+  useEffect(() => {
+    // the family vocabulary POST /profiles accepts; until it loads the editor shows the current profile's families
+    getJson<string[]>('/families').then(setFamilies).catch(() => {})
+  }, [])
+
   // every edit becomes a throwaway profile, so the ranking re-scores through the same /rank call
   // shortcut: each edit adds one in-memory profile on the server; fine for a demo, prune once profiles persist
   useEffect(() => {
@@ -176,7 +179,7 @@ export default function App() {
     const end = addDays(asOf, LABEL_DAYS)
     return new Set(typeof events === 'object' ? events.filter((e) => e.kev_date > asOf && e.kev_date <= end).map((e) => e.cve_id) : [])
   }, [events, asOf])
-  const laterIn = (list: StorySummary[]) => new Set(list.filter((r) => laterCves.has(cveOf(r.id))).map((r) => r.id))
+  const laterIn = (list: StorySummary[]) => new Set(list.filter((r) => laterCves.has(r.id)).map((r) => r.id))
 
   const pick = useCallback((list: StorySummary[]) => (aiOnly ? list.filter(isAi) : list), [aiOnly])
   const rows = useMemo(() => (typeof rank === 'object' ? pick(tab === 'mine' ? rank.mine : rank.watch) : NONE), [rank, tab, pick])
@@ -217,7 +220,6 @@ export default function App() {
     return Object.fromEntries((p?.assets ?? []).map((a) => [a.family, a.criticality])) as Record<string, Criticality>
   }, [profiles, profileId])
 
-  const synthetic = typeof rank === 'object' && [...rank.mine, ...rank.watch].some((r) => isSynthetic(r.id))
   const select = useCallback((id: string, openSheet: boolean) => {
     setSelected(id)
     if (openSheet) setOpen(true)
@@ -228,7 +230,6 @@ export default function App() {
   }
   const top = rows.slice(0, 20)
   const presets = typeof profiles === 'object' ? profiles.filter((p) => !p.id.startsWith(WHATIF)) : []
-  const families = [...new Set(presets.flatMap((p) => p.assets.map((a) => a.family)))].sort()
   const current = typeof profiles === 'object' ? profiles.find((x) => x.id === profileId) : undefined
   const resetWhatif = () => {
     if (whatif) setProfileId(whatif.base)
@@ -273,7 +274,6 @@ export default function App() {
           <span className="live-dot" aria-hidden="true" />
           {t('asof.label')} <time className="mono" dateTime={asOf}>{day(asOf, lang)}</time>
         </span>
-        {synthetic && <span className="nav__chip nav__chip--warn">{t('synthetic.badge')}</span>}
         <button type="button" className="nav__chip nav__toggle" aria-pressed={watchman} onClick={() => setWatchman(!watchman)}>
           {t('mascot.toggle')}
         </button>
@@ -348,7 +348,7 @@ export default function App() {
             </div>
             {editing && profileId !== GLOBAL && current && (
               <WhatIf
-                families={families}
+                families={families.length ? families : current.assets.map((a) => a.family)}
                 assets={whatif?.assets ?? current.assets}
                 edited={whatif !== null}
                 failed={whatifFailed}
@@ -416,7 +416,7 @@ export default function App() {
                   selected={null}
                   idPrefix="cvss"
                   label={t('compare.cvss')}
-                  onSelect={(id) => leaveCompare(profileId === GLOBAL ? id : storyOf(id))}
+                  onSelect={(id) => leaveCompare(id)}
                   later={laterIn(baseline)}
                 />
                 {typeof events === 'object' && <p className="muted small listcol__foot">{fill(t('compare.hits'), { n: laterIn(baseline).size })}</p>}

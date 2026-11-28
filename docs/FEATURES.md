@@ -24,10 +24,10 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 | F8 | Time Machine replay | FRONTEND | Must | All four | 🟨 |
 | E1 | Evidence pack (`make evidence`) and misses list | AI | Must | — | 🟨 |
 | E2 | Four fixed acceptance cases (tests + demo) | AI | Must | Prioritise | ✅ |
-| F9 | Live Threat Map | FRONTEND | Should | Correlate | 🟨 |
+| F9 | Live Threat Map | FRONTEND | Should | Correlate | ✅ |
 | F10 | Ask the assistant (grounded Q&A) | AI | Should | — | ⬜ |
 | F10b | Bilingual UI (English / French) | FRONTEND | Should | — | ✅ |
-| F11 | AI-stack view | FRONTEND | Should | Prioritise / Trends | 🟨 |
+| F11 | AI-stack view | FRONTEND | Should | Prioritise / Trends | ✅ |
 | F12 | What-if profile edit | FRONTEND | Stretch | Prioritise | ✅ |
 | F13 | Tunisian scam-trend panel | DATA | Stretch | Trends | ⬜ |
 | S1 | Meaning-based links (multilingual embeddings) | AI | Stretch | Correlate | ⬜ |
