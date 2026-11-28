@@ -24,7 +24,7 @@
 ## Facts found on `main` (28 Nov, commit 671edbf)
 
 - The status banner still says "Today only the profiles, settings, API stubs and the web shell exist". This is false.
-- Live endpoints: `/profiles` (GET, POST), `/families`, `/rank`, `/stories/{id}`, `/trends`, `/graph`, `/replay/events` and `/evaluation`. `/ask` returns 501 until F10 (`src/tunihack_ti/api/main.py:235-243`). The README line "The other endpoints still return empty stubs" is false.
+- Live endpoints: `/profiles` (GET, POST), `/families`, `/rank`, `/stories/{id}`, `/trends`, `/graph`, `/replay/events` and `/evaluation`. `/ask` returns 503 with no LLM key and 501 with one, until F10 (`src/tunihack_ti/api/main.py:235-243`). The README line "The other endpoints still return empty stubs" is false.
 - `uv run tunihack-ti train` does not exist. F4 lives on `feature/5-exploit-model` (not merged), and its command is `uv run python -m tunihack_ti.model [run|score]` (`make model`).
 - `make evidence` = `replay` + `evaluate --window validate --window test`. The test window may be scored only once, by the chosen model, so it waits for F4.
 - FEATURES.md status: ✅ F1 F2 F7 E2 F9 F10b F11 F12 F14; 🟨 F3 F5 F6 F8 E1; ⬜ F4 F10 F13 S1 S2 F15–F20.

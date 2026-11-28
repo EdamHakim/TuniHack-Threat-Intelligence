@@ -22,7 +22,7 @@ A single-page web app (React + Vite) on a FastAPI backend that ranks each day fr
 - Threat Intelligence track only: anticipate and prioritise threats from outside signals. Never classify a message, URL or file, audit code or configs, block anything, triage incidents or give remediation steps.
 - The profile is a ticked list of product families, each tagged internet-facing, internal or dev-only. Three frozen presets: Tunisian e-commerce SME, AI startup, Accounting office.
 - Every fact shows its source and date. Missing data shows as "unknown" and is never filled in.
-- Reason codes come from the model (SHAP). The backend sends codes and values; the frontend renders sentences from templates.
+- Reason codes come from the model (SHAP, once F4 lands; until then EPSS, matched product families and the AI-stack tag). The backend sends codes and values; the frontend renders sentences from templates.
 - The UI is in English and French, and all strings live in `web/src/i18n/*.json`. Source texts stay in their own language.
 - K = 20 everywhere.
 

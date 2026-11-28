@@ -54,7 +54,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 - A frozen snapshot lets the demo and evaluation run offline.
 
 ### F3. Threat stories
-- Links items that share a CVE ID (CVE ↔ advisory ↔ proof-of-concept ↔ KEV). Grouping by product family is decided while building.
+- Links items that share a CVE ID (CVE ↔ advisory ↔ proof-of-concept ↔ KEV). No product-family grouping (decided 28 Nov, DESIGN §3.6).
 - Each story shows its sources and a timeline: "first seen in CERT-FR, 4 days before NVD".
 - **Status:** one story per CVE with its CERT-FR, ANCS, PoC and KEV timeline (`GET /stories/{id}`). No product-family grouping (DESIGN §3.6).
 
@@ -75,7 +75,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 ### F6. Explanation panel
 - Score breakdown, top 3 reasons, matched product families, contested flag, source timeline and links to the public pages.
 - **Every fact shows its source and date** ("EPSS 0.42 · FIRST · 12 Mar 2025"). Missing data shows as "unknown", never filled in.
-- **Status:** live, with source and date on every fact. Reasons are EPSS, CVSS and product relevance until F4 adds SHAP reasons.
+- **Status:** live, with source and date on every fact. Until F4 adds SHAP reasons, the reasons are EPSS as of the day, the matched product families (or "not in your products") and the AI-stack tag, not the model's SHAP factors. The contested flag waits on F4.
 
 ### F7. Emerging-trend alarms ✅
 - Daily counts per product family and per CWE, watched with CUSUM / EWMA burst detection.
@@ -90,7 +90,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 - **CVSS side-by-side toggle**: the plain CVSS list next to ours for the same day.
 - **Misses toggle**: confirmed-exploited CVEs we never ranked in the top 20, and why.
 - Two modes: Global (the evaluated ranking) and Profile (stories for a preset).
-- **Status:** slider, CVSS side-by-side, KEV banner and misses work; it replays the EPSS-based ranking until F4 lands, and its events need `uv run python -m tunihack_ti.evaluate.replay`.
+- **Status:** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet) work; it replays the EPSS-based ranking until F4 lands, and its events need `uv run python -m tunihack_ti.evaluate.replay`.
 
 ### E1. Evidence pack
 - `make evidence` regenerates all metrics from code: precision@20, recall@20, lead times, false positives, false negatives, burst-alarm backtest, and the list of external tools.

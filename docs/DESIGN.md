@@ -34,7 +34,7 @@ This doc keeps only the decisions that shape the project. Details (weights, thre
 9. **Assistant:** the LLM never ranks. It sees only the ranked list, must cite story IDs, says "I don't know from the available data" otherwise, and is hidden when no key is set.
 10. **Languages:** the UI is English and French with a toggle; pitch, video and report in English. Source texts stay in their own language.
 11. **Stack:** Python 3.12 with uv, FastAPI, DuckDB (an embedded SQL database stored in one file, good at fast queries over big tables) plus a Parquet snapshot; React with Vite. Vite, not Next.js: the app is one interactive page with no need for server rendering, FastAPI is already the backend, and Vite builds static files that scale on any host.
-12. **Scalability:** the API computes each day's ranking from the snapshot and caches it, so repeat requests are cheap reads, and FastAPI can run many workers. DuckDB handles the analytical load well (hundreds of millions of EPSS history rows on one machine) and allows many read-only processes at once, but only one writer. So all storage access goes through one data-access module in `src/tunihack_ti/`. **Decided (28 Nov):** DuckDB stays for the analytics. When the app gets multiple users, their data (accounts, saved profiles) moves to Postgres. Both changes stay inside that module, not the rest of the code. ClickHouse is the option if the analytics outgrow one machine.
+12. **Scalability:** **Decided (28 Nov):** the API computes each day's ranking from the snapshot and caches it (the first plan precomputed every day), so repeat requests are cheap reads, and FastAPI can run many workers. DuckDB handles the analytical load well (hundreds of millions of EPSS history rows on one machine) and allows many read-only processes at once, but only one writer. So all storage access goes through one data-access module in `src/tunihack_ti/`. **Decided (28 Nov):** DuckDB stays for the analytics. When the app gets multiple users, their data (accounts, saved profiles) moves to Postgres. Both changes stay inside that module, not the rest of the code. ClickHouse is the option if the analytics outgrow one machine.
 
 ## 4. Evaluation (pre-registered)
 
@@ -75,7 +75,7 @@ API (backend ↔ frontend contract; changes are agreed with the frontend owner):
 - `GET /evaluation`
 - `POST /ask`
 
-Rankings are computed on demand from the snapshot for the requested day and cached per API worker; the KEV events the Time Machine plays are precomputed by `evaluate.replay` into `eval/`, so playback runs offline.
+**Decided (28 Nov):** rankings are computed on demand (the first plan precomputed them) from the snapshot for the requested day and cached per API worker; the KEV events the Time Machine plays are precomputed by `evaluate.replay` into `eval/`, so playback runs offline.
 
 ## 6. Team and timeline
 

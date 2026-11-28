@@ -13,8 +13,8 @@ Every day, 100+ new vulnerabilities (CVEs), advisories and exploit releases are 
 The prototype turns the daily flood into a **short, ranked, explained list of what to address first**:
 
 1. **Collect** public feeds: NVD, CVE.org, CISA KEV, CISA Vulnrichment, FIRST EPSS, public proof-of-concept metadata, CERT-FR and ANCS/tunCERT advisories.
-2. **Correlate** related items into *threat stories* (same CVE, same product family).
-3. **Prioritise** with a machine-learning model that predicts which CVEs will be confirmed exploited (added to CISA KEV) within 90 days, weighted by the product families the user cares about. Every rank shows its top 3 reasons.
+2. **Correlate** related items into *threat stories* (one story per CVE, linking its advisories, proofs of concept and KEV entry).
+3. **Prioritise** with a machine-learning model (F4, on its own branch; EPSS as of the day stands in on `main`) that predicts which CVEs will be confirmed exploited (added to CISA KEV) within 90 days, weighted by the product families the user cares about. Every rank shows its top 3 reasons.
 4. **Spot emerging trends** with burst detection per product family (CUSUM / EWMA).
 
 **The Time Machine.** Drag a date slider into the past: the prototype rebuilds the world using only data that existed that day, ranks it, then plays forward to the day CISA confirmed exploitation. The counter shows how many days ahead we flagged it. The demo is our held-out evaluation, made visible.
@@ -86,10 +86,10 @@ flowchart LR
 | Layer | Technology |
 |---|---|
 | **Data** | DuckDB (analytics) and a Parquet snapshot, behind one `store` module; Postgres later for user data |
-| **Engine** | Python 3.12, uv, scikit-learn, LightGBM, XGBoost, SHAP, rapidfuzz, httpx |
+| **Engine** | Python 3.12, uv, rapidfuzz, httpx; scikit-learn, LightGBM, XGBoost, SHAP on the F4 branch |
 | **API** | FastAPI + pydantic, settings from `config/settings.yaml` |
 | **Web** | React + Vite + TypeScript, react-force-graph, English / French |
-| **AI** | Exploitation model trained by us; an external LLM only for the grounded Q&A panel |
+| **AI** | Exploitation model trained by us (F4 branch); an external LLM only for the grounded Q&A panel (F10, not built) |
 | **Checks** | ruff, basedpyright, pytest (leakage tests and acceptance cases) |
 
 <details>
@@ -114,7 +114,7 @@ flowchart LR
 | **Reasons** | top 3 SHAP factors, returned as codes and values; the UI renders them in English or French | reasons come from the model, never invented |
 | **Relevance** | matches the profile's product families (internet-facing, internal, dev-only) on the CNA `affected` data, with a fuzzy fallback | "threats to products like yours", never an audit |
 | **Trend bonus** | product families and CWEs with a burst alarm | emerging trends move up |
-| **Output** | top 20 stories, a global-watch tab, and a contested flag when CVSS, EPSS and our score disagree | a CVSS 9.8 in software you don't run is visibly ranked low, with its reason |
+| **Output** | top 20 stories, a global-watch tab, and a contested flag when CVSS, EPSS and our score disagree (waits on F4) | a CVSS 9.8 in software you don't run is visibly ranked low, with its reason |
 
 </details>
 
@@ -133,8 +133,8 @@ sequenceDiagram
   A->>S: read the ranking for D
   S-->>A: top 20 + reasons, built from data up to D
   A-->>W: ranked list
-  W->>A: GET /replay/events?from=D&to=D+90
-  A-->>W: KEV additions in the window
+  W->>A: GET /replay/events (whole test window, once per profile)
+  A-->>W: KEV additions and earlier top-20 flags
   Note over W: a CVE from an earlier top 20 enters KEV
   W-->>U: banner "We flagged this N days before CISA"
 ```
@@ -180,9 +180,9 @@ The prototype stays inside Threat Intelligence. It does **not** decide whether a
 
 ## How to run
 
-Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js 20+. `make` is optional: every target has its `uv run` form below.
+Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js 20+. `make` is optional: every target has its `uv run` form below. On Windows, run the `&&` chains in Git Bash or PowerShell 7.
 
-A fresh clone already contains the frozen public data in `data/snapshot/` (about 47 MB), so the demo and the evaluation run offline with no download. We checked every command below from a fresh clone on 28 Nov 2026, apart from the ones marked *planned* and the two `ingest` commands, which need the network.
+A fresh clone already contains the frozen public data in `data/snapshot/` (about 47 MB), so the demo and the evaluation run with no data download (`uv sync` and `npm install` still fetch packages). We checked every command below from a fresh clone on 28 Nov 2026, apart from the ones marked *planned* and the two `ingest` commands, which need the network.
 
 ```bash
 # backend
@@ -199,6 +199,7 @@ uv run ruff check . && uv run ruff format --check . && uv run basedpyright && uv
 uv run python -m tunihack_ti.evaluate --window validate   # validation window, ~1.5 min (same as `make evidence-validate`); fills /evaluation
 uv run python -m tunihack_ti.evaluate.replay          # Time Machine events → eval/replay-test.json, ~20 min (same as `make replay`); fills /replay/events
 make evidence                                         # planned: final run, scores the test window once, after the F4 model lands
+                                                      # = uv run python -m tunihack_ti.evaluate.replay && uv run python -m tunihack_ti.evaluate --window validate --window test
 
 # exploitation model (F4)
 uv run python -m tunihack_ti.model run                # planned: on branch feature/5-exploit-model, not on main yet (same as `make model` there)
@@ -208,7 +209,7 @@ uv run python -m tunihack_ti.ingest                  # rebuild data/snapshot/ fr
 uv run python -m tunihack_ti.ingest --update         # add new rows on top of the snapshot (same as `make update`)
 ```
 
-Without an LLM key the assistant panel stays hidden, `POST /ask` answers 503, and nothing else changes.
+There is no assistant panel yet (F10). `POST /ask` answers 503 without `ANTHROPIC_API_KEY` and 501 with one; nothing else depends on it.
 
 ### Fresh data
 
@@ -220,7 +221,7 @@ git checkout origin/data/daily-snapshot -- data/snapshot
 git restore --source=HEAD --staged --worktree data/snapshot   # back to the committed snapshot
 ```
 
-All endpoints in the DESIGN §5 contract serve real data from the snapshot: `/profiles`, `/families`, `/rank` (global, per profile, or `baseline=cvss`), `/stories/{id}`, `/trends` and `/graph`. Each takes `as_of`. `/evaluation` and `/replay/events` read the files that the evidence and replay commands write to `eval/`, and stay empty until those commands have run (never synthetic). `/ask` is not built yet (F10). The demo runs offline from the snapshot, so no live API calls are needed.
+Every endpoint in the DESIGN §5 contract except `/ask` serves real data from the snapshot: `/profiles`, `/families`, `/rank` (global, per profile, or `baseline=cvss`), `/stories/{id}`, `/trends` and `/graph`; the last four require `as_of`. Profiles added with `POST /profiles` live in memory and are lost on restart. `/evaluation` and `/replay/events` read the files that the evidence and replay commands write to `eval/`, and stay empty until those commands have run (never synthetic). `/ask` is not built yet (F10). The demo runs offline from the snapshot, so no live API calls are needed.
 
 ## What works and what does not
 
@@ -230,8 +231,8 @@ Status as of 28 Nov 2026, from [docs/FEATURES.md](docs/FEATURES.md).
 
 **Partly works:**
 - **Threat stories (F3):** one story per CVE, with its CERT-FR, ANCS, PoC and KEV timeline. Stories are not grouped by product family.
-- **Ranking (F5)** and **explanation panel (F6):** real CVEs, relevance and trend bonus, with source and date on every fact. Likelihood is EPSS as of the day, so the reasons are EPSS, CVSS and product relevance, not the model's SHAP factors.
-- **Time Machine (F8):** slider, CVSS side-by-side and KEV banner, all working. It replays the EPSS-based ranking until F4 lands, and its events need `evaluate.replay` to have run.
+- **Ranking (F5)** and **explanation panel (F6):** real CVEs, relevance and trend bonus, with source and date on every fact. Likelihood is EPSS as of the day, so the reasons are EPSS as of the day, the matched product families (or "not in your products") and the AI-stack tag, not the model's SHAP factors. The contested flag waits on F4.
+- **Time Machine (F8):** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet). Before `evaluate.replay` has run, the misses list reads "No misses so far". It replays the EPSS-based ranking until F4 lands, Its events need `evaluate.replay` to have run.
 - **Evidence (E1):** the validation-window evidence and burst backtest regenerate from code. The test window has not been scored: that happens once, with the chosen model.
 
 **Does not work yet:** the trained exploitation model (F4, on its own branch); the grounded assistant (F10) and the other LLM features (F15–F19); the Tunisian scam-trend panel (F13); meaning-based links (S1); ATT&CK mapping (S2); reading advisories without a CVE ID (F20).
@@ -259,7 +260,7 @@ Kept up to date from hour one, as the rules require. Full list, with licences an
 | CVE.org `cvelistV5` | Public dataset | CNA-provided affected products, CWE, CVSS as published |
 | CISA KEV catalog | Public dataset | Label: CVEs confirmed exploited and the date added |
 | CISA Vulnrichment (SSVC) | Public dataset | `automatable` and `technical impact` features |
-| FIRST EPSS (daily history) | Public API / dataset | Feature and baseline |
+| FIRST EPSS (daily history) | Public API / dataset | Likelihood until F4 lands, then a model feature; and a baseline |
 | PoC-in-GitHub index | Public dataset | Proof-of-concept metadata only (no code) |
 | CERT-FR advisories and alerts | Public API | Correlation and trend signals (French) |
 | ANCS / tunCERT vulnerability bulletins | Public web pages | Local Tunisian signals (French / Arabic) |
@@ -270,7 +271,7 @@ Kept up to date from hour one, as the rules require. Full list, with licences an
 ## What we built vs reused
 
 - **Reused:** public datasets above, open-source ML libraries, an external LLM for the Q&A panel.
-- **Built by us:** the point-in-time data store, the exploitation model and its features, correlation into threat stories, burst detection, the ranking and reason codes, the Time Machine, the Live Threat Map, the bilingual UI, and the evaluation pipeline.
+- **Built by us:** the point-in-time data store, the exploitation model and its features (F4 branch), correlation into threat stories, burst detection, the ranking and reason codes, the Time Machine, the Live Threat Map, the bilingual UI, and the evaluation pipeline.
 
 ## Limitations (summary)
 
