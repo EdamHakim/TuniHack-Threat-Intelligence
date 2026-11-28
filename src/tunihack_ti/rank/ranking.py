@@ -23,7 +23,7 @@ from tunihack_ti.correlate import build_story
 from tunihack_ti.profiles import WEIGHTS, Profile
 from tunihack_ti.rank.families import FamilyMatcher
 from tunihack_ti.rank.likelihood import LikelihoodSource
-from tunihack_ti.rank.schema import Likelihood, Match
+from tunihack_ti.rank.schema import Likelihood, Match, Watch
 from tunihack_ti.settings import Trends
 from tunihack_ti.store import Store
 from tunihack_ti.trends import alarms_as_of
@@ -120,6 +120,39 @@ class Ranker:
             global_watch=[summary(r) for r in others],
         )
 
+    def rank_by(
+        self, source: LikelihoodSource, as_of: date, k: int, profile: Profile | None
+    ) -> GlobalRankResponse:
+        """The reader's pool sorted by another source (a baseline). Our own score stays
+        attached for comparison; the source's reasons replace ours."""
+        rows = self._eligible(as_of, profile)
+        values = source.score([r.cve_id for r in rows], as_of)
+        # lambda: the key needs `values`; same order as evaluate.metrics.order
+        top = sorted(
+            rows,
+            key=lambda r: (
+                values[r.cve_id].value is None,
+                -(values[r.cve_id].value or 0.0),
+                r.cve_id,
+            ),
+        )[:k]
+        cves = [
+            RankedCve(
+                cve_id=r.cve_id,
+                score=breakdown(r),
+                reasons=values[r.cve_id].reasons,
+                contested=False,
+            )
+            for r in top
+        ]
+        return GlobalRankResponse(as_of=as_of, k=k, cves=cves)
+
+    def watch(self, as_of: date, k: int, profile: Profile | None) -> Watch:
+        """The same top k as `rank_global` / `rank_profile` stories, plus the pool behind it."""
+        rows = self._eligible(as_of, profile)
+        top = sorted(rows, key=by_score)[:k]
+        return Watch(pool=frozenset(r.cve_id for r in rows), top=frozenset(r.cve_id for r in top))
+
     def story(self, story_id: str, as_of: date) -> StoryDetail:
         """Raises `StoryNotFoundError` when nothing mentions the CVE by `as_of`."""
         story = build_story(self._store, story_id, as_of)
@@ -151,6 +184,11 @@ class Ranker:
         product names (no history kept), so E1 reports the count (AGENTS.md)."""
         updated = self._store.pool(as_of, self._config.pool_days).column("date_updated")
         return sum(1 for d in updated.to_pylist() if d is not None and d > as_of)
+
+    def _eligible(self, as_of: date, profile: Profile | None) -> list[Scored]:
+        """The whole pool without a profile, else only the CVEs in the profile's families."""
+        rows = self._score_pool(as_of, profile)
+        return rows if profile is None else [r for r in rows if r.matches]
 
     def _score_pool(self, as_of: date, profile: Profile | None) -> list[Scored]:
         rows = self._store.pool(as_of, self._config.pool_days).to_pylist()

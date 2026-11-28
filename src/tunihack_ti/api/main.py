@@ -1,6 +1,5 @@
-"""FastAPI app serving the DESIGN §5 contract. /rank, /stories and /trends are live.
-
-The CVSS baseline, /graph and /replay are SYNTHETIC until their features land.
+"""FastAPI app serving the DESIGN §5 contract. /rank, /stories, /trends, /replay and
+/evaluation are live; /graph is SYNTHETIC until F9's backend lands.
 """
 
 import json
@@ -8,6 +7,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import date
 from functools import lru_cache
+from pathlib import Path
 from threading import Lock
 from typing import Annotated, Literal
 
@@ -27,6 +27,8 @@ from tunihack_ti.api.schemas import (
     TrendsResponse,
 )
 from tunihack_ti.correlate import StoryNotFoundError
+from tunihack_ti.evaluate.baselines import CvssBaseline
+from tunihack_ti.evaluate.replay import FILE_NAME, GLOBAL, ReplayFile
 from tunihack_ti.profiles import Profile, load_profiles
 from tunihack_ti.rank import Ranker, known_family_names, make_ranker
 from tunihack_ti.settings import Settings, get_settings
@@ -87,6 +89,7 @@ def reset_ranker() -> None:
         _ranker = None
         cached_global_rank.cache_clear()
         cached_profile_rank.cache_clear()
+        cached_cvss_rank.cache_clear()
         cached_trends.cache_clear()
 
 
@@ -100,6 +103,13 @@ def cached_global_rank(ranker: Ranker, as_of: date, k: int) -> GlobalRankRespons
 @lru_cache(maxsize=get_settings().rank.cache_size)
 def cached_profile_rank(ranker: Ranker, profile_id: str, as_of: date, k: int) -> RankResponse:
     return ranker.rank_profile(PROFILES[profile_id], as_of, k)
+
+
+@lru_cache(maxsize=get_settings().rank.cache_size)
+def cached_cvss_rank(
+    ranker: Ranker, profile_id: str | None, as_of: date, k: int
+) -> GlobalRankResponse:
+    return ranker.rank_by(CvssBaseline(ranker.store), as_of, k, _profile(profile_id))
 
 
 @lru_cache(maxsize=get_settings().rank.cache_size)
@@ -151,8 +161,8 @@ def rank(
     # default K comes from settings.yaml so the API and the evaluation never diverge (#23)
     k = settings.k if k is None else k
     if baseline == "cvss":
-        # shortcut: SYNTHETIC CVSS baseline for the Time Machine, replaced by E1's baseline
-        return synthetic.rank(as_of, k, _profile(profile), baseline)
+        # E1's CVSS baseline (NVD today, else the CNA score) over the same pool
+        return cached_cvss_rank(ranker, profile, as_of, k)
     if profile is None:
         return cached_global_rank(ranker, as_of, k)
     return cached_profile_rank(ranker, profile, as_of, k)
@@ -186,12 +196,22 @@ def replay_events(
     to: date,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> ReplayResponse:
+    """Precomputed by `python -m tunihack_ti.evaluate.replay` (about 1 s per ranked day).
+    Empty, never synthetic, before that runs or for a profile it did not cover (What-if)."""
     not_future(from_, "from")
     not_future(to, "to")
     if from_ > to:
         raise HTTPException(422, "from is after to")
-    # shortcut: SYNTHETIC generator, replaced by F8's backend
-    return ReplayResponse(events=synthetic.replay(from_, to, settings.k, _profile(profile)))
+    path = settings.evaluate.out_dir / FILE_NAME
+    if not path.exists():
+        return ReplayResponse(events=[])
+    events = load_replay(path).events.get(profile or GLOBAL, [])
+    return ReplayResponse(events=[e for e in events if from_ <= e.kev_date <= to])
+
+
+@lru_cache(maxsize=1)
+def load_replay(path: Path) -> ReplayFile:
+    return ReplayFile.model_validate_json(path.read_text("utf-8"))
 
 
 @app.get("/evaluation")

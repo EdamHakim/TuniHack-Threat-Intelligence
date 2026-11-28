@@ -1,4 +1,4 @@
-.PHONY: fmt check test ingest update evidence evidence-validate
+.PHONY: fmt check test ingest update evidence evidence-validate replay
 
 fmt:
 	uv run ruff format .
@@ -19,8 +19,12 @@ update:
 	uv run python -m tunihack_ti.ingest --update
 
 # final run: scores the test window, which happens once, with the chosen model (AGENTS.md)
-evidence:
+evidence: replay
 	uv run python -m tunihack_ti.evaluate --window validate --window test
+
+# Time Machine events over the test window (~20 min); part of the final run
+replay:
+	uv run python -m tunihack_ti.evaluate.replay
 
 # while choosing the model: validation window only
 evidence-validate:

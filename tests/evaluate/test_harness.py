@@ -50,5 +50,7 @@ def test_markdown_reports_every_source_and_the_success_bar():
 def test_markdown_reports_the_burst_backtest():
     e = evaluator(build_store(), FLAWED)[0].run(WINDOW)
     assert "Not run." in markdown(e)
-    burst = BacktestResult(alarms=4, hits=3, false_alarms=1, median_lead_days=12.0)
-    assert "| 4 | 3 | 1 | 12.0 |" in markdown(replace(e, burst_backtest=burst))
+    burst = BacktestResult(
+        alarms=4, hits=3, false_alarms=1, median_lead_days=12.0, base_rate=0.25, lift=3.0
+    )
+    assert "| 4 | 3 | 1 | 12.0 | 0.250 | 3.00 |" in markdown(replace(e, burst_backtest=burst))

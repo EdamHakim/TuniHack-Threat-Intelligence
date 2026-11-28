@@ -1,7 +1,7 @@
 """SYNTHETIC stories so the UI can be built before F3/F5/F7/F8/F9 land. Not real data.
 
-A seeded generator spreads fake CVE stories over the test window. Every endpoint rebuilds
-day D only from rows that exist on D, like the real store will (point-in-time rule).
+Only /graph still serves it. A seeded generator spreads fake CVE stories over the test
+window, and rebuilds day D only from rows that exist on D (point-in-time rule).
 
 shortcut: fixture only, delete this module when the endpoints read the real store and model.
 """
@@ -19,7 +19,6 @@ from tunihack_ti.api.schemas import (
     RankedCve,
     RankResponse,
     ReasonCode,
-    ReplayEvent,
     ScoreBreakdown,
     StoryDetail,
     StoryItem,
@@ -270,25 +269,8 @@ def _cve_id(story_id: str) -> str:
     return story_id.replace("SYN-", "SYN-CVE-")
 
 
-def rank(
-    day: date, k: int, profile: Profile | None, baseline: str | None = None
-) -> RankResponse | GlobalRankResponse:
+def rank(day: date, k: int, profile: Profile | None) -> RankResponse | GlobalRankResponse:
     ranked = _ranked(day, _w(profile))
-    if baseline == "cvss":
-        # the plain CVSS list for the same day; our own score stays attached for comparison
-        by_id = {r.id: r for r in ranked}
-        pool = [s for s in _pool(day) if not profile or by_id[s.id].matched_families]
-        pool.sort(key=lambda s: (-s.cvss, s.id))
-        cves = [
-            RankedCve(
-                cve_id=_cve_id(s.id),
-                score=by_id[s.id].score,
-                reasons=[ReasonCode(code="cvss", value=s.cvss, source="NVD", seen_on=s.published)],
-                contested=by_id[s.id].contested,
-            )
-            for s in pool[:k]
-        ]
-        return GlobalRankResponse(as_of=day, k=k, cves=cves)
     if profile is None:
         cves = [
             RankedCve(cve_id=_cve_id(r.id), score=r.score, reasons=r.reasons, contested=r.contested)
@@ -319,40 +301,6 @@ def story(story_id: str, day: date) -> StoryDetail | None:
         for i, (kind, src, seen) in enumerate(_seen(s, day))
     ]
     return StoryDetail(**_summary(s, day, None).model_dump(), members=members)
-
-
-def _top_ids(day: date, k: int, w: Weights) -> set[str]:
-    ranked = _ranked(day, w)
-    return {r.id for r in (ranked if w is None else [r for r in ranked if r.matched_families])[:k]}
-
-
-def replay(start: date, end: date, k: int, profile: Profile | None) -> list[ReplayEvent]:
-    """KEV additions in [start, end], with the first day each one sat in our top k beforehand."""
-    families = {a.family for a in profile.assets} if profile else None
-    label_days = get_settings().label_days
-    events: list[ReplayEvent] = []
-    for s in sorted(stories().values(), key=lambda x: (x.kev or LAST_DAY, x.id)):
-        if (
-            s.kev is None
-            or not start <= s.kev <= end
-            or (families is not None and s.family not in families)
-        ):
-            continue
-        day, first = max(s.published, _days(s.kev, -label_days)), None
-        while day < s.kev:
-            if s.id in _top_ids(day, k, _w(profile)):
-                first = day
-                break
-            day = _days(day, 1)
-        events.append(
-            ReplayEvent(
-                cve_id=_cve_id(s.id),
-                kev_date=s.kev,
-                first_top20=first,
-                lead_days=(s.kev - first).days if first else None,
-            )
-        )
-    return events
 
 
 def graph(day: date, k: int, profile: Profile | None) -> GraphResponse:

@@ -92,12 +92,15 @@ def _burst(e: Evidence) -> list[str]:
     return [
         "## Burst alarms (F7)",
         "",
-        f"An alarm is a hit when a CVE of its family or CWE enters KEV within {e.label_days} "
-        "days after the burst started; lead time counts from that start.",
+        f"An alarm first raised on day D is a hit when a CVE of its family or CWE, born during "
+        f"the burst, enters KEV within {e.label_days} days after D; lead time counts from D. "
+        "The base rate is the same test on every day of the window, for the same keys and "
+        "burst lengths; a lift near 1 means the alarms do no better than chance.",
         "",
-        "| alarms | hits | false alarms | median lead (days) |",
-        "|---|---|---|---|",
-        f"| {b.alarms} | {b.hits} | {b.false_alarms} | {_num(b.median_lead_days, 1)} |",
+        "| alarms | hits | false alarms | median lead (days) | base rate | lift |",
+        "|---|---|---|---|---|---|",
+        f"| {b.alarms} | {b.hits} | {b.false_alarms} | {_num(b.median_lead_days, 1)} "
+        f"| {_num(b.base_rate)} | {_num(b.lift, 2)} |",
         "",
     ]
 

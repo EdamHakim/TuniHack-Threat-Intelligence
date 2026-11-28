@@ -45,3 +45,11 @@ class Likelihood:
 class Match:
     family: str
     plugin: bool  # third-party plugin, counts at plugin_weight
+
+
+@dataclass(frozen=True, slots=True)
+class Watch:
+    """One day for a reader: the pool CVEs that count for them, and the k they are shown."""
+
+    pool: frozenset[str]
+    top: frozenset[str]
