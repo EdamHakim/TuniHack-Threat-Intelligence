@@ -8,7 +8,7 @@ What the prototype will offer, grouped by priority. The key decisions behind the
 
 Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 
-Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONTEND · DOCS · RESEARCH
+Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority is only a `priority:` label): AI · DATA · BACKEND · FRONTEND · DOCS · RESEARCH
 
 ## Overview
 

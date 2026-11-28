@@ -129,19 +129,14 @@ FOLLOW_UPS: list[Ticket] = [
 ]
 
 
-def with_priority(t: Ticket) -> Ticket:
-    """Title as used on GitHub: "[MUST][DATA] F2: ...", priority first, then area."""
-    priority = next(lb for lb in t.labels if lb.startswith("priority: "))
-    return Ticket(f"[{priority.removeprefix('priority: ').upper()}]{t.title}", t.body, t.labels)
-
-
 def all_tickets(md: str) -> list[Ticket]:
-    return [with_priority(t) for t in parse_features(md) + FOLLOW_UPS]
+    # priority is a label only; the [AREA] prefix stays in the title for readability
+    return parse_features(md) + FOLLOW_UPS
 
 
 def issue_key(title: str) -> str:
     """Stable identity of an issue: the feature ID, or the title without its [..] prefixes."""
-    # titles on GitHub may carry several prefixes, e.g. "[MUST][DATA] F2: ..."; strip them all,
+    # older titles carry "[MUST][DATA] F2: ..."; strip every prefix,
     # or no existing issue matches and --apply creates a duplicate of every one
     bare = re.sub(r"^(?:\[[A-Z]+\]\s*)+", "", title)
     m = re.match(r"^([A-Z]\d+b?): ", bare)
