@@ -56,6 +56,8 @@
   "reason.vendor_kev_count": "Cet éditeur a déjà {value} CVE dont l'exploitation est confirmée",
   "reason.cwe": "Type de faiblesse {value}",
   "reason.ai_stack": "Touche les outils d'IA et de LLM",
+  "reason.matched_family": "Menace pour des produits comme les vôtres : {value}",
+  "reason.not_in_your_products": "Absent de vos produits",
   "reason.not_in_profile": "Absent de vos produits",
   "crit.internet-facing": "Exposé à Internet",
   "crit.internal": "Interne",

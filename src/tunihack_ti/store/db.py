@@ -63,6 +63,21 @@ WHERE isfinite(e.epss) AND isfinite(e.percentile)
 """
 
 
+POOL_QUERY = """
+SELECT c.* FROM cve c
+WHERE c.first_seen <= $day AND c.first_seen > $day - to_days($days)
+  AND NOT EXISTS (SELECT 1 FROM kev k WHERE k.cve_id = c.cve_id AND k.first_seen <= $day)
+ORDER BY c.cve_id
+"""
+
+EPSS_AS_OF_QUERY = """
+SELECT * FROM epss
+WHERE cve_id IN (SELECT unnest($ids::VARCHAR[])) AND first_seen <= $day
+QUALIFY row_number() OVER (PARTITION BY cve_id ORDER BY first_seen DESC) = 1
+ORDER BY cve_id
+"""
+
+
 class Store:
     """Point-in-time store: a read on day D sees only rows first seen on or before D."""
 
@@ -159,7 +174,25 @@ class Store:
     def as_of(self, table: Table, day: date) -> pa.Table:
         """Rows public on `day`: first_seen ≤ day. The one point-in-time gate for every reader."""
         query = f"SELECT * FROM {_checked(table)} WHERE first_seen <= ? ORDER BY ALL"
-        return self._con.sql(query, params=[day]).to_arrow_table()
+        return self._read(query, [day])
+
+    def as_of_for_cve(self, table: Table, cve_id: str, day: date) -> pa.Table:
+        """`as_of` narrowed to the rows that mention one CVE (advisories list several)."""
+        match_cve = "list_contains(cve_ids, ?)" if table == "advisory" else "cve_id = ?"
+        query = (
+            f"SELECT * FROM {_checked(table)} WHERE {match_cve} AND first_seen <= ? ORDER BY ALL"
+        )
+        return self._read(query, [cve_id, day])
+
+    def pool(self, day: date, days: int) -> pa.Table:
+        """CVEs that can be ranked on `day`: published in the `days` up to it, not in KEV on it.
+        A CVE added to KEV after `day` stays: it is a future positive, not a known one."""
+        return self._read(POOL_QUERY, {"day": day, "days": days})
+
+    def epss_as_of(self, cve_ids: Sequence[str], day: date) -> pa.Table:
+        """Each CVE's latest EPSS row first seen on or before `day`; CVEs with none are absent."""
+        params = {"ids": list(cve_ids), "day": day}
+        return self._read(EPSS_AS_OF_QUERY, params)
 
     def export_snapshot(self, snapshot_dir: Path) -> None:
         snapshot_dir.mkdir(parents=True, exist_ok=True)
@@ -169,6 +202,12 @@ class Store:
                 f"COPY (SELECT * FROM {table} ORDER BY ALL) TO '{dest.as_posix()}' "
                 "(FORMAT parquet, COMPRESSION zstd)"
             )
+
+    def _read(self, sql: str, params: object) -> pa.Table:
+        # one cursor per read: a DuckDB connection serves one call at a time, and the API
+        # reads the shared Store from FastAPI's threadpool
+        with self._con.cursor() as cur:
+            return cur.sql(sql, params=params).to_arrow_table()
 
     def _run(self, sql: str, params: object = None) -> list[tuple[object, ...]]:
         # DuckDB 2.0 refuses the next statement until the previous result is fetched

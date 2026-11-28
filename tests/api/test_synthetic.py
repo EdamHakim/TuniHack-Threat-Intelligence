@@ -5,14 +5,16 @@ from datetime import date
 from fastapi.testclient import TestClient
 
 from tunihack_ti.api import synthetic
-from tunihack_ti.api.main import app
+from tunihack_ti.api.main import PROFILES, app
 
 c = TestClient(app)
 D = "2025-08-01"
 
 
-def _rank(**params: str):
-    return c.get("/rank", params={"as_of": D, **params}).json()
+def _rank(profile: str | None = None):
+    # /rank serves the real ranker now (F5): call the generator the CVSS baseline still uses
+    p = PROFILES[profile] if profile else None
+    return synthetic.rank(date.fromisoformat(D), 20, p).model_dump(mode="json")
 
 
 def test_every_id_is_marked_synthetic():
@@ -45,20 +47,21 @@ def test_pool_is_point_in_time():
 
 def test_story_timeline_never_after_as_of():
     sid = _rank(profile="ai-startup")["stories"][0]["id"]
-    s = c.get(f"/stories/{sid}", params={"as_of": D}).json()
-    days = [m["first_seen"] for m in s["members"]]
+    s = synthetic.story(sid, date.fromisoformat(D))
+    assert s is not None
+    days = [m.first_seen.isoformat() for m in s.members]
     assert days == sorted(days) and max(days) <= D
 
 
 def test_story_404_before_it_was_published():
     syn = max(synthetic.stories().values(), key=lambda s: s.published)
     before = str(date.fromordinal(syn.published.toordinal() - 1))
-    assert c.get(f"/stories/{syn.id}", params={"as_of": before}).status_code == 404
-    assert c.get("/stories/SYN-9999", params={"as_of": D}).status_code == 404
+    assert synthetic.story(syn.id, date.fromisoformat(before)) is None
+    assert synthetic.story("SYN-9999", date.fromisoformat(D)) is None
 
 
 def test_cvss_baseline_is_sorted_by_cvss():
-    r = _rank(baseline="cvss")
+    r = c.get("/rank", params={"as_of": D, "baseline": "cvss"}).json()
     cvss = [x["reasons"][0]["value"] for x in r["cves"]]
     assert cvss and cvss == sorted(cvss, reverse=True)
     assert all(x["reasons"][0]["code"] == "cvss" for x in r["cves"])

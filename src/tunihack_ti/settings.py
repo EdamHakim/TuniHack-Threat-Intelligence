@@ -2,7 +2,7 @@ from datetime import date
 from functools import cache
 from pathlib import Path
 
-from pydantic import BaseModel, Field, SecretStr, field_validator
+from pydantic import BaseModel, Field, FiniteFloat, SecretStr, field_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -42,6 +42,22 @@ class Ingest(BaseModel):
         return p if p.is_absolute() else REPO_ROOT / p
 
 
+class Rank(BaseModel):
+    """F5 ranking. Not frozen, except `families.yaml` itself (see its header)."""
+
+    families_path: Path
+    likelihood: str  # a name in rank.likelihood.SOURCES
+    plugin_weight: FiniteFloat = Field(gt=0, le=1)
+    fuzzy_max_edits: int = Field(ge=0)
+    fuzzy_min_len: int = Field(ge=1)
+    cache_size: int = Field(ge=1)
+
+    @field_validator("families_path")
+    @classmethod
+    def _under_repo(cls, p: Path) -> Path:
+        return p if p.is_absolute() else REPO_ROOT / p
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
 
@@ -52,6 +68,7 @@ class Settings(BaseSettings):
     snapshot_dir: Path
     profiles_path: Path
     ingest: Ingest
+    rank: Rank
     anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
 
     @field_validator("snapshot_dir", "profiles_path")

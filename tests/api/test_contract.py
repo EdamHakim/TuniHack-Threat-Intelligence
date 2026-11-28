@@ -24,7 +24,7 @@ def test_rank_default_k_follows_settings():
     try:
         r = c.get("/rank", params={"as_of": D})
     finally:
-        app.dependency_overrides.clear()
+        app.dependency_overrides.pop(get_settings)
     assert r.json()["k"] == 7
 
 
@@ -60,7 +60,7 @@ def test_ask_without_key_503():
     try:
         r = c.post("/ask", json={"question": "q", "profile": None, "as_of": D})
     finally:
-        app.dependency_overrides.clear()
+        app.dependency_overrides.pop(get_settings)
     assert r.status_code == 503
 
 

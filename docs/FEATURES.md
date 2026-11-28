@@ -16,9 +16,9 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 |---|---|---|---|---|---|
 | F1 | Company profile (product families + presets) | BACKEND | Must | Prioritise | 🟨 |
 | F2 | Collect public feeds into a point-in-time store | DATA | Must | Collect | ✅ |
-| F3 | Threat stories (cross-source correlation) | DATA | Must | Correlate | ⬜ |
+| F3 | Threat stories (cross-source correlation) | DATA | Must | Correlate | 🟨 |
 | F4 | Exploitation-likelihood model with reason codes | AI | Must | Prioritise | ⬜ |
-| F5 | Ranking for a profile | BACKEND | Must | Prioritise | ⬜ |
+| F5 | Ranking for a profile | BACKEND | Must | Prioritise | 🟨 |
 | F6 | Explanation panel | FRONTEND | Must | Prioritise | 🟨 |
 | F7 | Emerging-trend alarms | AI | Must | Trends | ⬜ |
 | F8 | Time Machine replay | FRONTEND | Must | All four | 🟨 |
