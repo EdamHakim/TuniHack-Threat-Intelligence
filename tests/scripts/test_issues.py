@@ -1,49 +1,43 @@
-from issues import FOLLOW_UPS, LABELS, Ticket, create_issue, parse_features, plan_issues
+import re
+
+import pytest
+from issues import (
+    AREAS,
+    FOLLOW_UPS,
+    LABELS,
+    Ticket,
+    create_issue,
+    edit_issue,
+    issue_key,
+    parse_features,
+    sync_plan,
+)
 
 from tunihack_ti.settings import REPO_ROOT
 
 MD = (REPO_ROOT / "docs" / "FEATURES.md").read_text(encoding="utf-8")
-IDS = [
-    "F1",
-    "F2",
-    "F3",
-    "F4",
-    "F5",
-    "F6",
-    "F7",
-    "F8",
-    "E1",
-    "E2",
-    "F9",
-    "F10",
-    "F10b",
-    "F11",
-    "F12",
-    "F13",
-    "S1",
-    "S2",
-    "F14",
-]
+# open IDs read straight from the Overview table, so adding a feature needs no test edit
+ROWS = [[c.strip() for c in line.strip().strip("|").split("|")] for line in MD.splitlines()]
+IDS = [r[0] for r in ROWS if re.fullmatch(r"[A-Z]\d+b?", r[0]) and r[-1] not in ("✅", "❌")]
 
 
 def by_id(tickets):
-    return {t.title.split(":")[0]: t for t in tickets}
+    return {issue_key(t.title): t for t in tickets}
 
 
 def test_parses_every_open_feature():
-    assert [t.title.split(":")[0] for t in parse_features(MD)] == IDS
-    assert (
-        by_id(parse_features(MD))["F1"].title == "F1: Company profile (product families + presets)"
+    assert {"F1", "F4", "F8", "E1", "E2"} <= set(IDS)  # guards against an empty or broken table
+    assert [issue_key(t.title) for t in parse_features(MD)] == IDS
+    assert by_id(parse_features(MD))["F4"].title == (
+        "[AI] F4: Exploitation-likelihood model with reason codes"
     )
 
 
-def test_priority_labels():
+def test_priority_and_area_labels():
     t = by_id(parse_features(MD))
-    assert t["F5"].labels == (
-        "priority: must",
-        "enhancement",
-    )  # no owner labels: people self-assign
-    assert t["E2"].labels == ("priority: must", "enhancement")
+    # no owner labels: people self-assign
+    assert t["F5"].labels == ("priority: must", "area: backend", "enhancement")
+    assert t["E2"].labels == ("priority: must", "area: ai", "enhancement")
     assert t["F9"].labels[0] == "priority: should"
     assert t["S1"].labels[0] == "priority: stretch"
 
@@ -56,20 +50,33 @@ def test_body_carries_section_and_source():
     assert "\n#" not in body  # stops at the next heading of any level
 
 
-TABLE = "| ID | Feature | Priority | Owner | Track verb | Status |\n|---|---|---|---|---|---|\n"
+TABLE = (
+    "| ID | Feature | Area | Priority | Owner | Track verb | Status |\n"
+    "|---|---|---|---|---|---|---|\n"
+)
 
 
 def test_done_and_dropped_skipped():
-    md = (
-        TABLE
-        + "| X1 | Done | Must | Backend | — | ✅ |\n| X2 | Dropped | Must | Backend | — | ❌ |\n"
-    )
+    md = TABLE + "| X1 | Done | DATA | Must | Backend | — | ✅ |\n"
+    md += "| X2 | Gone | DATA | Must | Backend | — | ❌ |\n"
     assert parse_features(md) == []
 
 
 def test_row_without_section():
-    md = TABLE + "| X3 | New | Should | Frontend | — | ⬜ |\n"
+    md = TABLE + "| X3 | New | FRONTEND | Should | Frontend | — | ⬜ |\n"
     assert parse_features(md)[0].body.startswith("No details in FEATURES.md yet.")
+
+
+def test_unknown_area_raises():
+    with pytest.raises(ValueError, match="X4"):
+        parse_features(TABLE + "| X4 | Typo | DEVV | Must | Frontend | — | ⬜ |\n")
+
+
+def test_every_ticket_title_starts_with_its_area():
+    for t in parse_features(MD) + FOLLOW_UPS:
+        area = t.title[1 : t.title.index("]")]
+        assert t.title.startswith(f"[{area}] "), t.title
+        assert area in AREAS and f"area: {area.lower()}" in t.labels, t.title
 
 
 KNOWN = set(LABELS) | {"enhancement", "bug", "documentation", "accessibility"}
@@ -80,17 +87,45 @@ def test_every_label_is_known():
         assert set(t.labels) <= KNOWN, t.title
 
 
-def test_follow_ups_have_one_priority_each():
+def test_follow_ups_have_one_priority_and_area_each():
     assert len(FOLLOW_UPS) == 8
     for t in FOLLOW_UPS:
         assert sum(label.startswith("priority: ") for label in t.labels) == 1, t.title
-        assert not any(label.startswith("owner: ") for label in t.labels), t.title
+        assert sum(label.startswith("area: ") for label in t.labels) == 1, t.title
 
 
-def test_plan_skips_existing_titles():
-    a, b = Ticket("A", "x", ()), Ticket("B", "y", ())
-    assert plan_issues([a, b], {"A"}) == [b]
-    assert plan_issues([a, b], {"A", "B"}) == []
+def gh(number, title, *labels):
+    return {"number": number, "title": title, "labels": [{"name": n} for n in labels]}
+
+
+def test_issue_key_ignores_area_prefix():
+    assert issue_key("[AI] F4: Model") == issue_key("F4: Model renamed") == "F4"
+    assert issue_key("[DOCS] chore: confirm licences") == "chore: confirm licences"
+
+
+def test_sync_renames_old_titles_and_creates_new():
+    new = Ticket("[AI] F4: Model", "b", ("priority: must", "area: ai", "enhancement"))
+    extra = Ticket("[DATA] F2: Collect", "b", ("priority: must", "area: data", "enhancement"))
+    old = [gh(5, "F4: Model", "priority: must", "enhancement")]
+    assert sync_plan([new, extra], old) == ([extra], [(5, new)])
+
+
+def test_sync_is_a_no_op_when_up_to_date():
+    t = Ticket("[AI] F4: Model", "b", ("priority: must", "area: ai"))
+    assert sync_plan([t], [gh(5, "[AI] F4: Model", "priority: must", "area: ai", "x")]) == ([], [])
+
+
+def test_edit_renames_and_adds_labels():
+    calls = []
+    edit_issue(
+        5,
+        Ticket("[AI] F4: M", "b", ("area: ai", "priority: must")),
+        run=lambda *a, **kw: calls.append((a, kw)),
+    )
+    (args,), kw = calls[0]
+    assert args[:4] == ["gh", "issue", "edit", "5"]
+    assert args[args.index("--title") + 1] == "[AI] F4: M"
+    assert args.count("--add-label") == 2 and kw["check"] is True
 
 
 def test_create_passes_body_on_stdin_utf8():
