@@ -97,8 +97,6 @@ Rankings are precomputed for every day of the test window, so the Time Machine p
 | 08:00 | Video recorded (≤ 3:00) |
 | 09:30 | Report submitted; deadline 10:00 |
 
-Also before 17:00: a 15-minute interview with a real IT lead, for one quote. Only their role is recorded.
-
 ## 7. Demo video (≤ 3:00)
 
 The flood of CVEs → the ranked list for the *AI startup* profile → a CVSS 9.8 in software they don't use, ranked low with its reason → the Time Machine and the KEV banner → the explanation panel and the French assistant → the metrics against the baselines, with one miss explained.

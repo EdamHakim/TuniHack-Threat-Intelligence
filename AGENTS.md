@@ -12,7 +12,7 @@ The prototype ranks new CVEs by how likely they are to be confirmed exploited (a
 Read these before changing anything; they are the source of truth:
 
 - [docs/DESIGN.md](docs/DESIGN.md): the key decisions and why.
-- [docs/FEATURES.md](docs/FEATURES.md): feature IDs (F1–F13, E1, E2, S1, S2), priorities, owners and status.
+- [docs/FEATURES.md](docs/FEATURES.md): feature IDs (F1–F14, E1, E2, S1, S2), areas, priorities and status.
 - [README.md](README.md): purpose, how to run, and the disclosure summary.
 
 If this file and DESIGN.md disagree, DESIGN.md wins. Fix this file.
@@ -127,7 +127,7 @@ uv run pytest
 ## Bookkeeping
 
 - When a feature lands, update its status in `docs/FEATURES.md` (⬜ 🟨 ✅ ❌).
-- Work is tracked as GitHub issues, created from FEATURES.md by `uv run python scripts/issues.py --apply` (dry run without the flag); priority labels mirror FEATURES.md. Issues carry no owner: assign yourself to the issue you take on.
+- Work is tracked as GitHub issues, created from FEATURES.md by `uv run python scripts/issues.py --apply` (dry run without the flag); priority and area labels mirror FEATURES.md, and the title starts with the priority, then the area, e.g. `[MUST][AI]`. Issues carry no owner: assign yourself to the issue you take on.
 - Remove a *planned* marker from the README only after actually running that command.
 - Build the smallest thing that works end to end first. Must features before Should; Stretch only after 04:00 on 29 Nov.
 

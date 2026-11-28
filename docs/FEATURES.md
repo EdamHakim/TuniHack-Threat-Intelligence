@@ -8,30 +8,31 @@ What the prototype will offer, grouped by priority. The key decisions behind the
 
 Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 
+Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONTEND · DOCS · RESEARCH
+
 ## Overview
 
-| ID | Feature | Priority | Owner | Track verb | Status |
+| ID | Feature | Area | Priority | Track verb | Status |
 |---|---|---|---|---|---|
-| F1 | Company profile (product families + presets) | Must | Backend | Prioritise | 🟨 |
-| F2 | Collect public feeds into a point-in-time store | Must | Backend | Collect | 🟨 |
-| F3 | Threat stories (cross-source correlation) | Must | ML 2 | Correlate | ⬜ |
-| F4 | Exploitation-likelihood model with reason codes | Must | ML 1 | Prioritise | ⬜ |
-| F5 | Ranking for a profile | Must | Backend + ML 1 | Prioritise | ⬜ |
-| F6 | Explanation panel | Must | Frontend | Prioritise | ⬜ |
-| F7 | Emerging-trend alarms | Must | ML 2 | Trends | ⬜ |
-| F8 | Time Machine replay | Must | Frontend + Backend | All four | ⬜ |
-| E1 | Evidence pack (`make evidence`) and misses list | Must | ML 2 | — | ⬜ |
-| E2 | Four fixed acceptance cases (tests + demo) | Must | ML 1 + Backend | Prioritise | ⬜ |
-| R1 | 15-minute interview with a real IT lead | Must | Any member | — | ⬜ |
-| F9 | Live Threat Map | Should | Frontend | Correlate | ⬜ |
-| F10 | Ask the assistant (grounded Q&A) | Should | Backend + Frontend | — | ⬜ |
-| F10b | Bilingual UI (English / French) | Should | Frontend | — | 🟨 |
-| F11 | AI-stack view | Should | Frontend + ML 1 | Prioritise / Trends | ⬜ |
-| F12 | What-if profile edit | Stretch | Frontend | Prioritise | ⬜ |
-| F13 | Tunisian scam-trend panel | Stretch | ML 2 + Backend | Trends | ⬜ |
-| S1 | Meaning-based links (multilingual embeddings) | Stretch | ML 2 | Correlate | ⬜ |
-| S2 | MITRE ATT&CK techniques per story | Stretch | ML 2 + Backend | Correlate | ⬜ |
-| F14 | Mascot (pixel watchman) | Stretch | Frontend | — | ⬜ |
+| F1 | Company profile (product families + presets) | BACKEND | Must | Prioritise | 🟨 |
+| F2 | Collect public feeds into a point-in-time store | DATA | Must | Collect | 🟨 |
+| F3 | Threat stories (cross-source correlation) | DATA | Must | Correlate | ⬜ |
+| F4 | Exploitation-likelihood model with reason codes | AI | Must | Prioritise | ⬜ |
+| F5 | Ranking for a profile | BACKEND | Must | Prioritise | ⬜ |
+| F6 | Explanation panel | FRONTEND | Must | Prioritise | ⬜ |
+| F7 | Emerging-trend alarms | AI | Must | Trends | ⬜ |
+| F8 | Time Machine replay | FRONTEND | Must | All four | ⬜ |
+| E1 | Evidence pack (`make evidence`) and misses list | AI | Must | — | ⬜ |
+| E2 | Four fixed acceptance cases (tests + demo) | AI | Must | Prioritise | ⬜ |
+| F9 | Live Threat Map | FRONTEND | Should | Correlate | ⬜ |
+| F10 | Ask the assistant (grounded Q&A) | AI | Should | — | ⬜ |
+| F10b | Bilingual UI (English / French) | FRONTEND | Should | — | 🟨 |
+| F11 | AI-stack view | FRONTEND | Should | Prioritise / Trends | ⬜ |
+| F12 | What-if profile edit | FRONTEND | Stretch | Prioritise | ⬜ |
+| F13 | Tunisian scam-trend panel | DATA | Stretch | Trends | ⬜ |
+| S1 | Meaning-based links (multilingual embeddings) | AI | Stretch | Correlate | ⬜ |
+| S2 | MITRE ATT&CK techniques per story | DATA | Stretch | Correlate | ⬜ |
+| F14 | Mascot (pixel watchman) | FRONTEND | Stretch | — | ⬜ |
 
 ## Must
 
@@ -89,10 +90,6 @@ Four real CVEs checked against a preset profile, as automated tests and as demo 
 2. CVE in a product the profile doesn't use → ranked low, reason "not in your products".
 3. Severe CVE (CVSS ≥ 9) with no exploitation signal → ranked below case 1, reason shown.
 4. Important CVE with a moderate CVSS → still in the top 20, with its reasons.
-
-### R1. User interview
-- One member talks to a real sysadmin or IT lead for 15 minutes: how they choose what to patch today, and what's missing.
-- One quote for the pitch and the report. Only their role is recorded, no personal data.
 
 ## Should
 

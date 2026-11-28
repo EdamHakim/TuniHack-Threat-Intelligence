@@ -16,7 +16,7 @@ export default function App() {
   }, [])
 
   return (
-    <main lang={lang}>
+    <main>
       <header>
         <h1>{t('app.title')}</h1>
         <p>{t('app.tagline')}</p>
@@ -33,7 +33,8 @@ export default function App() {
         ) : (
           <ul>
             {profiles.map((p) => (
-              <li key={p.id}>{p.name}</li>
+              // presets are translated; profiles posted by users show their own name
+              <li key={p.id}>{t(`profile.${p.id}`, p.name)}</li>
             ))}
           </ul>
         )}

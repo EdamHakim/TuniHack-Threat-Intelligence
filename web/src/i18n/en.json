@@ -4,5 +4,8 @@
   "lang.toggle": "Français",
   "profiles.heading": "Profiles",
   "profiles.loading": "Loading profiles…",
-  "profiles.error": "Could not load profiles."
+  "profiles.error": "Could not load profiles.",
+  "profile.ecommerce-sme": "Tunisian e-commerce SME",
+  "profile.ai-startup": "AI startup",
+  "profile.accounting-office": "Accounting office"
 }
