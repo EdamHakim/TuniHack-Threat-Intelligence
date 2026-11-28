@@ -1,25 +1,37 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   cveAsStory,
   cveOf,
   getJson,
+  isAi,
   isSynthetic,
+  postJson,
   storyOf,
+  WHATIF,
+  type Asset,
   type Criticality,
   type GlobalRankResponse,
+  type GraphResponse,
   type Profile,
   type RankResponse,
   type ReplayEvent,
   type ReplayResponse,
   type StoryDetail,
   type StorySummary,
+  type TrendAlarm,
+  type TrendsResponse,
 } from './api'
 import { addDays, day, fill } from './format'
 import { useT } from './i18n'
 import Logo from './Logo'
+import Mascot from './Mascot'
 import RankList from './RankList'
 import StoryPanel from './StoryPanel'
 import TimeMachine, { TEST_FROM, TEST_TO } from './TimeMachine'
+import TrendStrip from './TrendStrip'
+import WhatIf from './WhatIf'
+
+const ThreatMap = lazy(() => import('./ThreatMap')) // the graph library only loads with the map
 
 const LABEL_DAYS = 90 // frozen label window (AGENTS.md), used only for the hindsight marks
 const GLOBAL = ''
@@ -51,6 +63,28 @@ export default function App() {
   const [compare, setCompare] = useState(false)
   const [showMisses, setShowMisses] = useState(false)
   const [baseline, setBaseline] = useState<Load<StorySummary[]>>('loading')
+  const [aiOnly, setAiOnly] = useState(false)
+  const [trends, setTrends] = useState<Load<TrendAlarm[]>>('loading')
+  const [view, setView] = useState<'list' | 'map'>('list')
+  const [graph, setGraph] = useState<Load<GraphResponse>>('loading')
+  const [editing, setEditing] = useState(false)
+  const [whatif, setWhatif] = useState<{ base: string; assets: Asset[] } | null>(null)
+  const [whatifFailed, setWhatifFailed] = useState(false)
+  const [watchman, setWatchmanState] = useState(() => {
+    try {
+      return localStorage.getItem('rassad.watchman') !== 'off'
+    } catch {
+      return true
+    }
+  })
+  const setWatchman = (on: boolean) => {
+    setWatchmanState(on)
+    try {
+      localStorage.setItem('rassad.watchman', on ? 'on' : 'off')
+    } catch {
+      // storage blocked: the choice lasts for this visit only
+    }
+  }
 
   useEffect(() => {
     getJson<Profile[]>('/profiles')
@@ -99,6 +133,44 @@ export default function App() {
     return () => ctl.abort()
   }, [compare, profileId, asOf, retry])
 
+  useEffect(() => {
+    if (profileId === null) return
+    const ctl = new AbortController()
+    const q = new URLSearchParams({ as_of: asOf, ...(profileId ? { profile: profileId } : {}) })
+    getJson<TrendsResponse>(`/trends?${q}`, ctl.signal)
+      .then((r) => setTrends(r.alarms))
+      .catch(() => !ctl.signal.aborted && setTrends('error'))
+    return () => ctl.abort()
+  }, [profileId, asOf, retry])
+
+  useEffect(() => {
+    if (view !== 'map' || profileId === null) return
+    const ctl = new AbortController()
+    setGraph((g) => (typeof g === 'object' ? g : 'loading'))
+    const q = new URLSearchParams({ as_of: asOf, ...(profileId ? { profile: profileId } : {}) })
+    getJson<GraphResponse>(`/graph?${q}`, ctl.signal)
+      .then(setGraph)
+      .catch(() => !ctl.signal.aborted && setGraph('error'))
+    return () => ctl.abort()
+  }, [view, profileId, asOf, retry])
+
+  // every edit becomes a throwaway profile, so the ranking re-scores through the same /rank call
+  // shortcut: each edit adds one in-memory profile on the server; fine for a demo, prune once profiles persist
+  useEffect(() => {
+    if (!whatif) return
+    const id = setTimeout(() => {
+      const p: Profile = { id: `${WHATIF}${crypto.randomUUID().slice(0, 8)}`, name: 'What-if', assets: whatif.assets }
+      postJson<Profile>('/profiles', p)
+        .then((made) => {
+          setWhatifFailed(false)
+          setProfiles((ps) => (typeof ps === 'object' ? [...ps, made] : ps))
+          setProfileId(made.id)
+        })
+        .catch(() => setWhatifFailed(true))
+    }, 250)
+    return () => clearTimeout(id)
+  }, [whatif])
+
   // hindsight only: which CVEs CISA confirmed in the label window after this day
   const laterCves = useMemo(() => {
     const end = addDays(asOf, LABEL_DAYS)
@@ -106,7 +178,9 @@ export default function App() {
   }, [events, asOf])
   const laterIn = (list: StorySummary[]) => new Set(list.filter((r) => laterCves.has(cveOf(r.id))).map((r) => r.id))
 
-  const rows = typeof rank === 'object' ? (tab === 'mine' ? rank.mine : rank.watch) : NONE
+  const pick = useCallback((list: StorySummary[]) => (aiOnly ? list.filter(isAi) : list), [aiOnly])
+  const rows = useMemo(() => (typeof rank === 'object' ? pick(tab === 'mine' ? rank.mine : rank.watch) : NONE), [rank, tab, pick])
+  const allRows = typeof rank === 'object' ? [...rank.mine, ...rank.watch] : NONE
   const story = rows.find((r) => r.id === selected) ?? null
 
   // keep a valid selection: the hash one if it is in this list, otherwise the top story
@@ -153,6 +227,13 @@ export default function App() {
     select(id, true)
   }
   const top = rows.slice(0, 20)
+  const presets = typeof profiles === 'object' ? profiles.filter((p) => !p.id.startsWith(WHATIF)) : []
+  const families = [...new Set(presets.flatMap((p) => p.assets.map((a) => a.family)))].sort()
+  const current = typeof profiles === 'object' ? profiles.find((x) => x.id === profileId) : undefined
+  const resetWhatif = () => {
+    if (whatif) setProfileId(whatif.base)
+    setWhatif(null)
+  }
 
   return (
     <>
@@ -162,9 +243,9 @@ export default function App() {
       </div>
 
       <nav className="nav" aria-label={t('nav.aria')}>
-        <a className="brand" href="#" aria-label="RASSAD">
+        <a className="brand" href="#" aria-label={t('app.title')}>
           <Logo size={30} />
-          <span>RASSAD</span>
+          <span>{t('app.title')}</span>
         </a>
         <label className="nav__field">
           <span className="sr-only">{t('profiles.heading')}</span>
@@ -173,12 +254,14 @@ export default function App() {
             disabled={typeof profiles !== 'object'}
             onChange={(e) => {
               setProfileId(e.target.value)
+              setWhatif(null)
               setSelected(null)
               setTab('mine')
             }}
           >
+            {profileId?.startsWith(WHATIF) && <option value={profileId}>{t('whatif.option')}</option>}
             {typeof profiles === 'object' &&
-              profiles.map((p) => (
+              presets.map((p) => (
                 <option key={p.id} value={p.id}>
                   {t(`profile.${p.id}`, p.name)}
                 </option>
@@ -191,10 +274,17 @@ export default function App() {
           {t('asof.label')} <time className="mono" dateTime={asOf}>{day(asOf, lang)}</time>
         </span>
         {synthetic && <span className="nav__chip nav__chip--warn">{t('synthetic.badge')}</span>}
+        <button type="button" className="nav__chip nav__toggle" aria-pressed={watchman} onClick={() => setWatchman(!watchman)}>
+          {t('mascot.toggle')}
+        </button>
         <button type="button" className="nav__lang" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} lang={lang === 'en' ? 'fr' : 'en'}>
           {t('lang.toggle')}
         </button>
       </nav>
+
+      {watchman && typeof rank === 'object' && (
+        <Mascot asOf={asOf} rows={rows} events={events} trends={trends} onHide={() => setWatchman(false)} />
+      )}
 
       <div className="tmwrap">
         <TimeMachine
@@ -229,11 +319,44 @@ export default function App() {
                     }}
                   >
                     {t(`tab.${k}`)}
-                    <span className="mono count">{typeof rank === 'object' ? (k === 'mine' ? rank.mine : rank.watch).length : '–'}</span>
+                    <span className="mono count">{typeof rank === 'object' ? pick(k === 'mine' ? rank.mine : rank.watch).length : '–'}</span>
                   </button>
                 ))}
               </div>
             )}
+            <div className="listcol__tools">
+              {!compare && (
+                <span className="seg" role="group" aria-label={t('view.aria')}>
+                  {(['list', 'map'] as const).map((v) => (
+                    <button key={v} type="button" className={`pill${view === v ? ' is-on' : ''}`} aria-pressed={view === v} onClick={() => setView(v)}>
+                      {t(`view.${v}`)}
+                    </button>
+                  ))}
+                </span>
+              )}
+              {profileId !== GLOBAL && (
+                <button type="button" className={`pill${editing ? ' is-on' : ''}`} aria-pressed={editing} aria-expanded={editing} onClick={() => setEditing(!editing)}>
+                  {whatif ? t('whatif.toggle_edited') : t('whatif.toggle')}
+                </button>
+              )}
+              <button type="button" className={`pill${aiOnly ? ' is-on' : ''}`} aria-pressed={aiOnly} onClick={() => setAiOnly(!aiOnly)}>
+                {t('ai.toggle')}
+              </button>
+              {aiOnly && typeof rank === 'object' && (
+                <span className="muted small">{fill(t('ai.count'), { n: allRows.filter(isAi).length, total: allRows.length })}</span>
+              )}
+            </div>
+            {editing && profileId !== GLOBAL && current && (
+              <WhatIf
+                families={families}
+                assets={whatif?.assets ?? current.assets}
+                edited={whatif !== null}
+                failed={whatifFailed}
+                onChange={(assets) => setWhatif({ base: whatif?.base ?? current.id, assets })}
+                onReset={resetWhatif}
+              />
+            )}
+            <TrendStrip alarms={trends} aiOnly={aiOnly} />
           </header>
           {profiles === 'error' || rank === 'error' ? (
             <div className="state" role="alert">
@@ -248,8 +371,18 @@ export default function App() {
                 <li key={i} className="row row--skeleton"><span className="skeleton" /></li>
               ))}
             </ul>
+          ) : view === 'map' && !compare ? (
+            graph === 'error' ? (
+              <p className="state" role="alert">{t('map.error')}</p>
+            ) : graph === 'loading' ? (
+              <div className="map map--loading"><span className="skeleton skeleton--block" /></div>
+            ) : (
+              <Suspense fallback={<div className="map map--loading"><span className="skeleton skeleton--block" /></div>}>
+                <ThreatMap key={profileId} graph={graph} rows={allRows} selected={selected} onSelect={(id) => select(id, true)} />
+              </Suspense>
+            )
           ) : rows.length === 0 ? (
-            <p className="state muted">{tab === 'mine' ? t('list.empty') : t('list.empty_watch')}</p>
+            <p className="state muted">{aiOnly ? t('ai.empty') : tab === 'mine' ? t('list.empty') : t('list.empty_watch')}</p>
           ) : (
             <>
               {tab === 'watch' && <p className="muted small listcol__note">{t('list.watch_note')}</p>}

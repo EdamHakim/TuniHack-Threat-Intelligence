@@ -225,14 +225,16 @@ def _summary(s: Syn, day: date, w: Weights) -> StorySummary:
                 ),
             )
         )
-    if s.family in AI:
-        cands.append((0.5, ReasonCode(code="ai_stack", value="yes", source="RASSAD", seen_on=None)))
     reasons = [r for _, r in sorted(cands, key=lambda c: -c[0])[:3]]
     if w is not None and not matched:
         reasons = [
             ReasonCode(code="not_in_profile", value=None, source="profile", seen_on=None),
             *reasons[:2],
         ]
+    if s.family in AI:
+        # contract: AI-tooling items always carry ai_stack, the AI-stack view filters on it (F11)
+        tag = ReasonCode(code="ai_stack", value="yes", source="RASSAD", seen_on=None)
+        reasons = [*reasons[:2], tag]
 
     return StorySummary(
         id=s.id,

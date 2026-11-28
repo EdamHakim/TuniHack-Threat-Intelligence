@@ -42,3 +42,24 @@ export type ReplayResponse = { events: ReplayEvent[] }
 // need the CVE taken from the story's members instead
 export const cveOf = (id: string) => (id.startsWith('SYN-CVE-') ? id : id.replace(/^SYN-/, 'SYN-CVE-'))
 export const storyOf = (cve: string) => cve.replace(/^SYN-CVE-/, 'SYN-')
+
+export type TrendAlarm = { key: string; kind: 'family' | 'cwe'; since: string; statistic: number }
+export type TrendsResponse = { as_of: string; alarms: TrendAlarm[] }
+
+// the AI and LLM tooling families named in FEATURES.md F11; rows are filtered on the
+// ai_stack reason instead, so this list only picks which trend alarms belong to the AI view
+export const AI_FAMILIES = new Set(['Langflow', 'Ollama', 'vLLM', 'LangChain', 'ComfyUI', 'MLflow', 'Gradio'])
+export const isAi = (s: StorySummary) => s.reasons.some((r) => r.code === 'ai_stack')
+
+export type GraphNode = { id: string; kind: 'asset' | 'story' | 'item'; label: string; score: number | null }
+export type GraphResponse = { nodes: GraphNode[]; edges: { source: string; target: string }[] }
+
+export async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const r = await fetch(`/api${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  if (!r.ok) throw new Error(`${r.status} ${path}`)
+  return (await r.json()) as T
+}
+
+// what-if edits are saved as throwaway profiles; the picker hides them
+export const WHATIF = 'whatif-'
+export type Asset = Profile['assets'][number]
