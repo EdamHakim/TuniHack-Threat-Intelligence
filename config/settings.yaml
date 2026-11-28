@@ -24,3 +24,11 @@ ingest:
   nvd_url: https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{year}.json.gz  # CVSS baseline only
   certfr_url: https://cert.cyber.gouv.fr  # public JSON API, see /openapi.json
   ancs_url: https://www.ancs.tn  # HTML only
+# ranking (F5): not frozen; config/families.yaml itself is frozen (see its header)
+rank:
+  families_path: config/families.yaml
+  likelihood: epss
+  plugin_weight: 0.5
+  fuzzy_threshold: 85
+  fuzzy_min_len: 6
+  cache_size: 128

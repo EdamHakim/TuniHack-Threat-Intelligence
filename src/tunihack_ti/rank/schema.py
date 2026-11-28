@@ -1,0 +1,37 @@
+"""Types for F5 ranking."""
+
+from dataclasses import dataclass
+from typing import Self
+
+from pydantic import BaseModel, ConfigDict, model_validator
+
+
+class Rule(BaseModel):
+    """Case-insensitive "contains" test on a CVE's CNA vendor and/or product strings."""
+
+    model_config = ConfigDict(frozen=True)
+
+    vendor: str | None = None
+    product: str | None = None
+
+    @model_validator(mode="after")
+    def _needs_a_term(self) -> Self:
+        if self.vendor is None and self.product is None:
+            raise ValueError("a rule needs a vendor or a product")
+        return self
+
+
+class Family(BaseModel):
+    """One product family of `config/families.yaml`."""
+
+    model_config = ConfigDict(frozen=True)
+
+    family: str
+    core: list[Rule]
+    plugin: list[Rule] = []
+
+
+@dataclass(frozen=True, slots=True)
+class Match:
+    family: str
+    plugin: bool  # third-party plugin, counts at plugin_weight
