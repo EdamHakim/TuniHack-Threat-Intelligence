@@ -12,7 +12,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 
 | ID | Feature | Priority | Owner | Track verb | Status |
 |---|---|---|---|---|---|
-| F1 | Company profile (product families + presets) | Must | Backend | Prioritise | ⬜ |
+| F1 | Company profile (product families + presets) | Must | Backend | Prioritise | 🟨 |
 | F2 | Collect public feeds into a point-in-time store | Must | Backend | Collect | ⬜ |
 | F3 | Threat stories (cross-source correlation) | Must | ML 2 | Correlate | ⬜ |
 | F4 | Exploitation-likelihood model with reason codes | Must | ML 1 | Prioritise | ⬜ |
@@ -25,7 +25,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 | R1 | 15-minute interview with a real IT lead | Must | Any member | — | ⬜ |
 | F9 | Live Threat Map | Should | Frontend | Correlate | ⬜ |
 | F10 | Ask the assistant (grounded Q&A) | Should | Backend + Frontend | — | ⬜ |
-| F10b | Bilingual UI (English / French) | Should | Frontend | — | ⬜ |
+| F10b | Bilingual UI (English / French) | Should | Frontend | — | 🟨 |
 | F11 | AI-stack view | Should | Frontend + ML 1 | Prioritise / Trends | ⬜ |
 | F12 | What-if profile edit | Stretch | Frontend | Prioritise | ⬜ |
 | F13 | Tunisian scam-trend panel | Stretch | ML 2 + Backend | Trends | ⬜ |

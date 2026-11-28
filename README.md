@@ -46,43 +46,45 @@ The median lead time is N days, where N is the unknown the evaluation will measu
 
 The prototype stays inside Threat Intelligence. It does **not** decide whether a message, URL or file is malicious (Detection), inspect anyone's code, files or configs (Smart Auditing), block anything (Protection), or triage incidents (Response). It never downloads or shows exploit code: proof-of-concept data is metadata only. It uses public data only and no personal data.
 
-## How to run (*planned*)
+## How to run
 
 Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js 20+.
-
-The commands below are the planned interface and will be verified once the code lands.
 
 ```bash
 # backend
 uv sync
-uv run tunihack-ti ingest --snapshot data/snapshot   # load the frozen public-data snapshot
-uv run tunihack-ti train                              # train the model on the training window
-uv run uvicorn tunihack_ti.api.main:app --reload      # API on http://localhost:8000
+uv run tunihack-ti ingest --snapshot data/snapshot   # planned: load the frozen public-data snapshot
+uv run tunihack-ti train                              # planned: train the model on the training window
+uv run uvicorn tunihack_ti.api.main:app --reload      # API on http://localhost:8000 (docs at /docs)
+
+# checks (same as `make check`)
+uv run ruff check . && uv run ruff format --check . && uv run basedpyright && uv run pytest
 
 # evidence (metrics, misses, external tools list)
-make evidence
+make evidence                                         # planned
 
 # frontend
-cd web && npm install && npm run dev             # UI on http://localhost:5173
+cd web && npm install && npm run dev                  # UI on http://localhost:5173
 ```
 
-The demo runs offline from the snapshot, so no live API calls are needed.
+The API endpoints return empty stubs until the data features land. The demo runs offline from the snapshot, so no live API calls are needed.
 
-## Repository layout (*planned*)
+## Repository layout
 
 ```
-src/tunihack_ti/      ingest, correlate, model, rank, trends, api
-config/          settings.yaml, profiles.yaml (frozen presets)
-data/snapshot/   frozen public data used by the demo and evaluation
-eval/            evaluation scripts and generated evidence
-web/             React frontend (English / French)
-tests/           tests per area
-docs/            features, design, disclosure, report sources
+src/tunihack_ti/  settings, profiles; ingest, correlate, model, rank, trends, api, store
+                  (store is the only module that touches the database)
+config/           settings.yaml, profiles.yaml (frozen presets)
+data/snapshot/    frozen public data used by the demo and evaluation
+eval/             evaluation scripts and generated evidence
+web/              React + Vite frontend (English / French)
+tests/            tests per area
+docs/             design, features, disclosure, plans
 ```
 
 ## External models, APIs and datasets
 
-Kept up to date from hour one, as the rules require. Full list in `docs/DISCLOSURE.md` (*planned*).
+Kept up to date from hour one, as the rules require. Full list, with licences and first-use dates, in [docs/DISCLOSURE.md](docs/DISCLOSURE.md).
 
 | Name | Type | Use |
 |---|---|---|
@@ -94,7 +96,7 @@ Kept up to date from hour one, as the rules require. Full list in `docs/DISCLOSU
 | PoC-in-GitHub index | Public dataset | Proof-of-concept metadata only (no code) |
 | CERT-FR advisories | Public feed | Correlation and trend signals (French) |
 | ANCS / tunCERT alerts | Public feed | Local Tunisian signals (French / Arabic) |
-| LightGBM, scikit-learn, SHAP | Open-source libraries | Model and reason codes |
+| scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models and reason codes |
 | Claude API (swappable) | External LLM API | Grounded Q&A panel only; it never ranks |
 
 ## What we built vs reused
