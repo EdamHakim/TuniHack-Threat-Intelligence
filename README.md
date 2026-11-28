@@ -25,6 +25,170 @@ Full feature list: [docs/FEATURES.md](docs/FEATURES.md). Full design: [docs/DESI
 
 The IT lead of a Tunisian SME (one person, no SOC) who must decide what to patch this week. Secondary: a CERT analyst watching a sector.
 
+## Architecture
+
+> *Planned:* these diagrams show the design in [docs/DESIGN.md](docs/DESIGN.md). Today only the profiles, settings, API stubs and the web shell exist.
+
+```mermaid
+flowchart LR
+  subgraph Sources["Public feeds · frozen offline"]
+    NVD[NVD API 2.0]
+    CVE["CVE.org cvelistV5<br/>cna container only"]
+    KEV[CISA KEV]
+    VR["CISA Vulnrichment<br/>SSVC"]
+    EPSS["FIRST EPSS<br/>daily history"]
+    POC["PoC-in-GitHub<br/>metadata only"]
+    ADV["CERT-FR · ANCS/tunCERT"]
+  end
+
+  ING["ingest<br/>first_seen on every row"]
+
+  subgraph Store["store · sole DB access"]
+    DB[(DuckDB)]
+    SNAP[("Parquet snapshot<br/>data/snapshot")]
+  end
+
+  subgraph Engine["engine · as_of = D"]
+    COR["correlate<br/>threat stories"]
+    MOD["model<br/>P(KEV within 90 days)<br/>+ SHAP reasons"]
+    TR["trends<br/>CUSUM / EWMA bursts"]
+    RK["rank<br/>likelihood × relevance × trend"]
+  end
+
+  subgraph API["api · FastAPI"]
+    EP{{"/rank · /stories · /trends · /graph<br/>/replay/events · /evaluation · /ask"}}
+  end
+
+  subgraph Web["web · React + Vite · EN / FR"]
+    LIST["Ranked list<br/>+ explanation panel"]
+    TM[Time Machine]
+    MAP[Live Threat Map]
+    CHAT[Assistant panel]
+  end
+
+  PROF[/"config/profiles.yaml<br/>frozen presets"/]
+  LLM[["External LLM<br/>never ranks"]]
+  EV[["make evidence<br/>eval/"]]
+  USER([SME IT lead])
+
+  NVD & CVE & KEV & VR & EPSS & POC & ADV --> ING --> DB
+  DB --- SNAP
+  DB --> COR & MOD & TR
+  COR & MOD & TR --> RK
+  PROF --> RK
+  RK --> EP
+  EP --> LIST & TM & MAP & CHAT
+  CHAT -. "ranked-list JSON only" .-> LLM
+  MOD & RK --> EV
+  USER --> LIST & TM
+```
+
+| Layer | Technology |
+|---|---|
+| **Data** | DuckDB (analytics) and a Parquet snapshot, behind one `store` module; Postgres later for user data |
+| **Engine** | Python 3.12, uv, scikit-learn, LightGBM, XGBoost, SHAP, rapidfuzz, httpx |
+| **API** | FastAPI + pydantic, settings from `config/settings.yaml` |
+| **Web** | React + Vite + TypeScript, react-force-graph, Recharts, English / French |
+| **AI** | Exploitation model trained by us; an external LLM only for the grounded Q&A panel |
+| **Checks** | ruff, basedpyright, pytest (leakage tests and acceptance cases) |
+
+<details open>
+<summary><b>Point-in-time rule: what the model may see on day D</b></summary>
+
+```mermaid
+flowchart LR
+  subgraph Known["Known on day D · first_seen ≤ D"]
+    K1[EPSS score as of D]
+    K2["SSVC automatable,<br/>technical impact"]
+    K3["PoC count + created_at"]
+    K4["CNA affected, CWE, CVSS<br/>as published"]
+    K5["Advisories"]
+    K6["Vendor KEV count<br/>before D"]
+  end
+
+  subgraph Later["After D · scoring only"]
+    L1["KEV dateAdded<br/>in (D, D + 90]"]
+  end
+
+  subgraph Never["Never used"]
+    N1["PoC stars · NVD CPE / CVSS enrichment<br/>ADP containers · SSVC exploitation"]
+  end
+
+  Known --> FEAT[Model features] --> SCORE[Score on day D]
+  L1 --> LABEL[Label]
+  NVDC["Current NVD CVSS"] --> BASE[CVSS baseline only]
+  SCORE & LABEL & BASE --> EVAL["Evaluation<br/>precision@20 · recall@20 · lead time"]
+```
+
+Every feature gets a leakage test under `tests/`. The full rule list is in [AGENTS.md](AGENTS.md).
+
+</details>
+
+<details>
+<summary><b>Daily ranking: from 100+ new CVEs to the 20 to watch</b></summary>
+
+```mermaid
+flowchart LR
+  P["Pool<br/>CVEs published in the last 30 days,<br/>not in KEV on D"] --> F[Features as of D]
+  F --> M["Chosen model<br/>P(KEV within 90 days)"]
+  M --> R[Top 3 SHAP reasons]
+  M --> X["× profile relevance<br/>× trend bonus"]
+  X --> T["Top 20 stories"]
+  X --> G[Global watch]
+  R --> T
+```
+
+| Stage | What happens | Why it matters |
+|---|---|---|
+| **Pool** | CVEs published in the last 30 days and not yet in KEV on D | the same pool for us and both baselines (CVSS, EPSS) |
+| **Features** | only rows with `first_seen ≤ D` | one leak destroys the evidence |
+| **Model** | several models compared; the winner is picked on the validation window by precision@20, with monotone constraints where supported | no single bet; more exploit code can only raise a score |
+| **Reasons** | top 3 SHAP factors, returned as codes and values; the UI renders them in English or French | reasons come from the model, never invented |
+| **Relevance** | matches the profile's product families (internet-facing, internal, dev-only) on the CNA `affected` data, with a fuzzy fallback | "threats to products like yours", never an audit |
+| **Trend bonus** | product families and CWEs with a burst alarm | emerging trends move up |
+| **Output** | top 20 stories, a global-watch tab, and a contested flag when CVSS, EPSS and our score disagree | a CVSS 9.8 in software you don't run is visibly ranked low, with its reason |
+
+</details>
+
+<details>
+<summary><b>Time Machine: replaying a past day</b></summary>
+
+```mermaid
+sequenceDiagram
+  actor U as IT lead
+  participant W as Web
+  participant A as FastAPI
+  participant S as store (precomputed rankings)
+
+  U->>W: drag the slider to day D, press play
+  W->>A: GET /rank?as_of=D&k=20
+  A->>S: read the ranking for D
+  S-->>A: top 20 + reasons, built from data up to D
+  A-->>W: ranked list
+  W->>A: GET /replay/events?from=D&to=D+90
+  A-->>W: KEV additions in the window
+  Note over W: a CVE from an earlier top 20 enters KEV
+  W-->>U: banner "We flagged this N days before CISA"
+```
+
+Rankings are precomputed for every day of the test window, so playback is smooth and offline.
+
+</details>
+
+<details>
+<summary><b>Assistant: grounded or silent</b></summary>
+
+```mermaid
+flowchart LR
+  Q[Question, EN or FR] --> L["External LLM<br/>input: current ranked-list JSON only"]
+  L --> C{"Cites story IDs<br/>that exist in the list?"}
+  C -- yes --> A[Answer with citations]
+  C -- no --> FB["Fallback:<br/>I don't know from the available data"]
+  K{LLM key set?} -- no --> H[Panel hidden, rest of the app unchanged]
+```
+
+</details>
+
 ## Our objective (pre-registered)
 
 Fixed and committed before anyone sees test results (the commit timestamp is the proof):
