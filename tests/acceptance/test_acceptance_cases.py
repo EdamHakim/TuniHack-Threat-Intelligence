@@ -32,7 +32,7 @@ def store() -> Store:
 @pytest.fixture(scope="module")
 def ranker(store: Store) -> Ranker:
     s = get_settings()
-    return make_ranker(store, s.rank, s.pool_days)
+    return make_ranker(store, s.rank, s.pool_days, s.trends)
 
 
 @pytest.fixture(scope="module")

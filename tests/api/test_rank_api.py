@@ -45,7 +45,7 @@ def client(tmp_path) -> Iterator[TestClient]:
     store.put_epss(EpssFile(path=str(path), score_date=day, model_version="v", skip_lines=1), 30)
     reset_ranker()  # results are cached per day: start clean
     app.dependency_overrides[get_ranker] = lambda: make_ranker(
-        store, get_settings().rank, get_settings().pool_days
+        store, get_settings().rank, get_settings().pool_days, get_settings().trends
     )
     try:
         yield TestClient(app)
