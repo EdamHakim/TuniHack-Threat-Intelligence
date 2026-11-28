@@ -109,7 +109,7 @@ def test_issue_key_ignores_several_prefixes():
 
 def test_titles_start_with_priority_then_area():
     titles = {issue_key(t.title): t.title for t in all_tickets(MD)}
-    assert titles["F2"] == "[MUST][DATA] F2: Collect public feeds into a point-in-time store"
+    assert titles["F4"] == "[MUST][AI] F4: Exploitation-likelihood model with reason codes"
     assert titles["fix: check product families on POST /profiles"].startswith("[SHOULD][BACKEND] ")
     for t in all_tickets(MD):
         priority = next(lb for lb in t.labels if lb.startswith("priority: "))
