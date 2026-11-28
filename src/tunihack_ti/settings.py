@@ -49,7 +49,9 @@ class Settings(BaseSettings):
         yaml = YamlConfigSettingsSource(
             settings_cls, yaml_file=REPO_ROOT / "config" / "settings.yaml"
         )
-        return (init_settings, env_settings, dotenv_settings, yaml)
+        # YAML before env: a stray K=... must never change a frozen value (#21); env and .env
+        # only fill fields the YAML leaves out, i.e. secrets such as ANTHROPIC_API_KEY
+        return (init_settings, yaml, env_settings, dotenv_settings)
 
 
 @cache
