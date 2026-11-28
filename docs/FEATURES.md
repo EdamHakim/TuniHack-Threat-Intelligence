@@ -1,6 +1,6 @@
-# Nadhir — Features
+# TuniHack Threat Intelligence prototype — Features
 
-What the prototype will offer, grouped by priority. The full reasoning behind each feature is in the [design doc](superpowers/specs/2026-11-28-nadhir-design.md).
+What the prototype will offer, grouped by priority. The full reasoning behind each feature is in the [design doc](superpowers/specs/2026-11-28-ti-prototype-design.md).
 
 - **Must:** needed for the submission (repo, 3-minute video, report).
 - **Should:** makes the demo strong; built once the Musts work.
@@ -22,7 +22,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 | F8 | Time Machine replay | Must | Frontend + Backend | All four | ⬜ |
 | E1 | Evidence pack (`make evidence`) and misses list | Must | ML 2 | — | ⬜ |
 | F9 | Live Threat Map | Should | Frontend | Correlate | ⬜ |
-| F10 | Ask Nadhir (grounded Q&A) | Should | Backend + Frontend | — | ⬜ |
+| F10 | Ask the assistant (grounded Q&A) | Should | Backend + Frontend | — | ⬜ |
 | F10b | Bilingual UI (English / French) | Should | Frontend | — | ⬜ |
 | F11 | AI-stack view | Should | Frontend + ML 1 | Prioritise / Trends | ⬜ |
 | F12 | What-if profile edit | Stretch | Frontend | Prioritise | ⬜ |
@@ -50,7 +50,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 - Uses only what was known that day: EPSS and its trend, SSVC automatable / technical impact, deduplicated proof-of-concept count, advisories, vendor's past KEV count, CWE, AI-stack flag.
 - Monotone constraints: obvious signals (more exploit code, higher EPSS) can only raise the score.
 - **Top 3 reason codes** per CVE, from the model itself.
-- **Contested flag** when CVSS, EPSS and Nadhir strongly disagree.
+- **Contested flag** when CVSS, EPSS and the prototype strongly disagree.
 
 ### F5. Ranking
 - Score = exploitation likelihood × relevance to the profile × trend bonus.
@@ -68,7 +68,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 ### F8. Time Machine
 - Date slider and play button over the held-out test window.
 - Each day is rebuilt from data that existed that day only.
-- Banner when CISA confirms exploitation: **"Nadhir flagged this N days ago"**, plus a days-ahead counter.
+- Banner when CISA confirms exploitation: **"we flagged this N days ago"**, plus a days-ahead counter.
 - **CVSS side-by-side toggle**: the plain CVSS list next to ours for the same day.
 - **Misses toggle**: confirmed-exploited CVEs we never ranked in the top 20, and why.
 - Two modes: Global (the evaluated ranking) and Profile (stories for a preset).
@@ -83,7 +83,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 - Graph of the user's product families and the threat stories around them. Node size shows the score, colour shows the likelihood.
 - Animated by the Time Machine: new items snap into stories, stories drift toward the products they hit, CISA confirmation turns a node red.
 
-### F10. Ask Nadhir
+### F10. Ask the assistant
 - Questions like "What should I patch this week?" or « Pourquoi Langflow est en premier ? ».
 - Answers only from the current ranked list and always cite story IDs; uncited answers are blocked.
 - Optional: the rest of the app works without it.

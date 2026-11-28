@@ -1,4 +1,4 @@
-# Nadhir (نذير) — Threat Intelligence that warns you before CISA does
+# TuniHack Threat Intelligence prototype — warns you before CISA does
 
 **TuniHack 12.0 · Threat Intelligence track** · Theme: *Smart Threats, Smarter Defense*
 
@@ -8,18 +8,18 @@
 
 Every day, 100+ new vulnerabilities (CVEs), advisories and exploit releases are published. Only a few will be exploited in the coming weeks, and more and more of them hit AI tooling (LLM servers, agent frameworks, model hubs). The IT lead of a Tunisian SME has no security team and no budget for commercial tools. Sorting by severity (CVSS) gives them dozens of "critical" items and no way to choose.
 
-## What Nadhir does
+## What the prototype does
 
-Nadhir turns the daily flood into a **short, ranked, explained list of what to address first**:
+The prototype turns the daily flood into a **short, ranked, explained list of what to address first**:
 
 1. **Collect** public feeds: NVD, CVE.org, CISA KEV, CISA Vulnrichment, FIRST EPSS, public proof-of-concept metadata, CERT-FR and ANCS/tunCERT advisories.
 2. **Correlate** related items into *threat stories* (same CVE, same product family).
 3. **Prioritise** with a machine-learning model that predicts which CVEs will be confirmed exploited (added to CISA KEV) within 90 days, weighted by the product families the user cares about. Every rank shows its top 3 reasons.
 4. **Spot emerging trends** with burst detection per product family (CUSUM / EWMA).
 
-**The Time Machine.** Drag a date slider into the past: Nadhir rebuilds the world using only data that existed that day, ranks it, then plays forward to the day CISA confirmed exploitation. The counter shows how many days ahead Nadhir flagged it. The demo is our held-out evaluation, made visible.
+**The Time Machine.** Drag a date slider into the past: the prototype rebuilds the world using only data that existed that day, ranks it, then plays forward to the day CISA confirmed exploitation. The counter shows how many days ahead we flagged it. The demo is our held-out evaluation, made visible.
 
-Full feature list: [docs/FEATURES.md](docs/FEATURES.md). Full design: [docs/superpowers/specs/2026-11-28-nadhir-design.md](docs/superpowers/specs/2026-11-28-nadhir-design.md).
+Full feature list: [docs/FEATURES.md](docs/FEATURES.md). Full design: [docs/superpowers/specs/2026-11-28-ti-prototype-design.md](docs/superpowers/specs/2026-11-28-ti-prototype-design.md).
 
 ## Who it is for
 
@@ -27,11 +27,11 @@ The IT lead of a Tunisian SME (one person, no SOC) who must decide what to patch
 
 ## Our objective (pre-registered)
 
-On CVEs published in a test window the model never saw (**2025-07-01 → 2026-06-30**), Nadhir's daily top 20 contains more CVEs that later enter CISA KEV than sorting by CVSS or by EPSS alone (precision@20, recall@20), with a median lead time of N days before the KEV date. We report the real numbers, including false positives and concrete misses.
+On CVEs published in a test window the model never saw (**2025-07-01 → 2026-06-30**), the prototype's daily top 20 contains more CVEs that later enter CISA KEV than sorting by CVSS or by EPSS alone (precision@20, recall@20), with a median lead time of N days before the KEV date. We report the real numbers, including false positives and concrete misses.
 
 ## Track boundary
 
-Nadhir stays inside Threat Intelligence. It does **not** decide whether a message, URL or file is malicious (Detection), inspect anyone's code, files or configs (Smart Auditing), block anything (Protection), or triage incidents (Response). It never downloads or shows exploit code: proof-of-concept data is metadata only. It uses public data only and no personal data.
+The prototype stays inside Threat Intelligence. It does **not** decide whether a message, URL or file is malicious (Detection), inspect anyone's code, files or configs (Smart Auditing), block anything (Protection), or triage incidents (Response). It never downloads or shows exploit code: proof-of-concept data is metadata only. It uses public data only and no personal data.
 
 ## How to run (*planned*)
 
@@ -42,9 +42,9 @@ The commands below are the planned interface and will be verified once the code 
 ```bash
 # backend
 uv sync
-uv run nadhir ingest --snapshot data/snapshot   # load the frozen public-data snapshot
-uv run nadhir train                              # train the model on the training window
-uv run uvicorn nadhir.api.main:app --reload      # API on http://localhost:8000
+uv run tunihack-ti ingest --snapshot data/snapshot   # load the frozen public-data snapshot
+uv run tunihack-ti train                              # train the model on the training window
+uv run uvicorn tunihack_ti.api.main:app --reload      # API on http://localhost:8000
 
 # evidence (metrics, misses, external tools list)
 make evidence
@@ -58,7 +58,7 @@ The demo runs offline from the snapshot, so no live API calls are needed.
 ## Repository layout (*planned*)
 
 ```
-src/nadhir/      ingest, correlate, model, rank, trends, api
+src/tunihack_ti/      ingest, correlate, model, rank, trends, api
 config/          settings.yaml, profiles.yaml (frozen presets)
 data/snapshot/   frozen public data used by the demo and evaluation
 eval/            evaluation scripts and generated evidence
@@ -91,10 +91,10 @@ Kept up to date from hour one, as the rules require. Full list in `docs/DISCLOSU
 
 ## Limitations (summary)
 
-- A low rank is not "safe": Nadhir supports a human decision and lists its own misses.
+- A low rank is not "safe": the prototype supports a human decision and lists its own misses.
 - CISA KEV is US-centric and incomplete; some real threats never reach it.
 - The newest CVEs are "not yet" exploited rather than "never" (right-censoring).
-- Matching is by product family, so Nadhir says "threats to products like yours", never "you are vulnerable".
+- Matching is by product family, so the prototype says "threats to products like yours", never "you are vulnerable".
 
 ## Team
 

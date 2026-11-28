@@ -1,9 +1,9 @@
-# Nadhir — Threat Intelligence that warns you before CISA does
+# TuniHack Threat Intelligence prototype — warns you before CISA does
 
 Design doc · TuniHack 12.0, Threat Intelligence track · 28 Nov 2026
 Status: draft for team approval
 
-> **Name (our call, change freely):** *Nadhir* (نذير), Arabic for "the one who warns ahead". It fits the track ("anticipate attacks before they occur") and gives a local touch.
+> **Name:** not chosen yet; the team will pick it. Until then this doc says "the prototype".
 
 ---
 
@@ -13,12 +13,12 @@ Status: draft for team approval
 
 **The user.** The IT lead of a Tunisian SME: one person, no security team, no budget for Tenable / Recorded Future. They cannot read the flood, and sorting by severity (CVSS) gives them dozens of "critical" items with no way to choose.
 
-**The promise.** Nadhir collects the daily flood, **correlates** it into threat stories, **ranks** the stories by how likely they are to be exploited *and* how much they touch *this* company's software, **spots emerging trends**, and **explains every rank**. The user gets a short list: "patch these first, here is why".
+**The promise.** The prototype collects the daily flood, **correlates** it into threat stories, **ranks** the stories by how likely they are to be exploited *and* how much they touch *this* company's software, **spots emerging trends**, and **explains every rank**. The user gets a short list: "patch these first, here is why".
 
-**Why it wins (the wow).** The **Time Machine**: drag a date slider into the past, and Nadhir rebuilds the world using only data that existed that day, ranks it, then fast-forwards to show the day CISA confirmed exploitation. The counter reads **"flagged N days before CISA"**. The demo *is* the held-out evaluation, so the wow and the evidence are the same thing.
+**Why it wins (the wow).** The **Time Machine**: drag a date slider into the past, and the prototype rebuilds the world using only data that existed that day, ranks it, then fast-forwards to show the day CISA confirmed exploitation. The counter reads **"flagged N days before CISA"**. The demo *is* the held-out evaluation, so the wow and the evidence are the same thing.
 
 **Verifiable objective (the number we promise).**
-On CVEs published in a test window the model never saw, Nadhir's **global, CVE-level** daily ranking (no profile filter) puts more CVEs that later enter **CISA KEV** into its top 20 than sorting by CVSS or by EPSS alone (precision@20, recall@20), and gives a median lead time of N days before the KEV `dateAdded`. Profile rankings (stories, filtered to a company's software) are shown as illustrations and in the Time Machine, not as the headline number, because each profile only meets a handful of KEV CVEs per year. We report the real numbers, whatever they are, plus concrete misses.
+On CVEs published in a test window the model never saw, the prototype's **global, CVE-level** daily ranking (no profile filter) puts more CVEs that later enter **CISA KEV** into its top 20 than sorting by CVSS or by EPSS alone (precision@20, recall@20), and gives a median lead time of N days before the KEV `dateAdded`. Profile rankings (stories, filtered to a company's software) are shown as illustrations and in the Time Machine, not as the headline number, because each profile only meets a handful of KEV CVEs per year. We report the real numbers, whatever they are, plus concrete misses.
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -98,7 +98,7 @@ On CVEs published in a test window the model never saw, Nadhir's **global, CVE-l
                           │
      ┌──────────┬─────────┴────────┬──────────────┬───────────────┐
      ▼          ▼                  ▼              ▼               ▼
-  Ranked     Explanation      Time Machine    Live Threat     Ask Nadhir
+  Ranked     Explanation      Time Machine    Live Threat     Ask the assistant
   list       panel (SHAP,     slider + days-  Map (graph of   (French, grounded,
              sources, assets) ahead counter   stories↔assets) cites story IDs)
 ```
@@ -177,7 +177,7 @@ Clicking a story shows:
 - Date slider + play button. Play advances `as_of` one day at a time (about 0.5 s per day).
 - At each step: ranking, map and trends update from the point-in-time view.
 - Two modes: **Global** (CVE-level, the evaluated ranking) and **Profile** (stories for a preset). The days-ahead counter in Global mode is the headline number; Profile mode is the story-telling view.
-- When a CVE that is currently in our top 20 receives its KEV `dateAdded`, a banner fires: **"CISA confirms exploitation: Nadhir flagged this N days ago"**.
+- When a CVE that is currently in our top 20 receives its KEV `dateAdded`, a banner fires: **"CISA confirms exploitation: we flagged this N days ago"**.
 - **Days-ahead counter:** for each KEV CVE, lead time = KEV `dateAdded` − first day it entered our top 20 for that profile. Shown per CVE and as the median over the test window.
 - **CVSS side-by-side toggle:** shows the plain CVSS-sorted list next to ours for the same day, with each item's eventual KEV marker, so the jury sees the difference instead of being told.
 - **Honesty mode:** a "Misses" toggle lists KEV CVEs that never entered our top 20, with the reason (no matched asset, no signal before KEV, etc.).
@@ -189,7 +189,7 @@ Clicking a story shows:
 - Click a node → same explanation panel as F6.
 - Purpose: makes correlation visible. It is a view of the same data, not a separate feature.
 
-### F10. Ask Nadhir (French Q&A)
+### F10. Ask the assistant (French Q&A)
 - Questions like « Qu'est-ce que je dois patcher cette semaine ? » or « Pourquoi Langflow est en premier ? ».
 - Grounded: the LLM receives only the current ranked list JSON for the profile and `as_of`. Every answer must cite story IDs; answers without citations are rejected and replaced by a fallback message.
 - Language: answers in the UI's current language (English or French). (Derja understanding is a stretch goal.)
@@ -253,7 +253,7 @@ Clicking a story shows:
 
 **Performance:** precompute rankings for every day of the test window per preset profile, so the Time Machine plays smoothly; live computation only for custom profiles and What-if.
 
-**Repo layout (sketch):** `src/nadhir/{ingest,correlate,model,rank,trends,api}/`, `config/`, `data/snapshot/`, `eval/`, `web/`, `tests/<area>/`, `docs/` (README, DISCLOSURE, report sources).
+**Repo layout (sketch):** `src/tunihack_ti/{ingest,correlate,model,rank,trends,api}/`, `config/`, `data/snapshot/`, `eval/`, `web/`, `tests/<area>/`, `docs/` (README, DISCLOSURE, report sources).
 
 ## 9. Team split and timeline
 
@@ -270,7 +270,7 @@ Clicking a story shows:
 | 17:00 | Snapshot ingested; frontend runs on mocked API JSON |
 | 21:00 | Baselines + first model; stories built; real API serving `/rank` |
 | 01:00 | Evaluation numbers; Time Machine plays on real data |
-| 04:00 | Map, trends, Ask Nadhir wired; misses listed; `make evidence` runs clean. F13 only if all of this is done |
+| 04:00 | Map, trends, Ask the assistant wired; misses listed; `make evidence` runs clean. F13 only if all of this is done |
 | 06:00 | **Feature freeze** |
 | 08:00 | Video recorded (≤ 3:00); README done |
 | 09:30 | Report on the official template submitted; buffer before 10:00 |
@@ -282,12 +282,12 @@ Clicking a story shows:
 2. **0:20–0:50 The response:** pick the *AI startup* profile → ranked list of stories, trend strip.
 3. **0:50–1:10 Legitimate case untouched:** a CVSS 9.8 in software they don't run sits at the bottom, with the reason.
 4. **1:10–2:10 Time Machine:** drag to the replay date, press play, the map animates, the KEV banner fires: "flagged N days before CISA".
-5. **2:10–2:35 Rationale:** explanation panel of the top story; flip the language toggle to French once, then Ask Nadhir answers in French with story IDs (narration stays in English).
+5. **2:10–2:35 Rationale:** explanation panel of the top story; flip the language toggle to French once, then Ask the assistant answers in French with story IDs (narration stays in English).
 6. **2:35–3:00 Evidence:** metrics vs CVSS/EPSS, plus one miss shown and explained.
 
 ## 11. Responsible AI and limitations
 
-- A low rank is not "safe": the UI says so, and the Misses view shows where the model fails. Nadhir supports a human decision, it does not replace patching policy.
+- A low rank is not "safe": the UI says so, and the Misses view shows where the model fails. The prototype supports a human decision, it does not replace patching policy.
 - KEV is a US-centric, incomplete label; some exploited CVEs never enter it, so our "false positives" may include real threats.
 - Right-censoring: the newest CVEs are "not yet" exploited rather than "never". We use a fixed 90-day label and state this instead of building a survival model.
 - Product-family matching cannot say a user *is* vulnerable, only that a threat concerns products like theirs.
