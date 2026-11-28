@@ -114,6 +114,12 @@ WITH a AS (
 SELECT avg(redated::INTEGER) FROM a
 """
 
+KEV_VENDOR_MATCH_QUERY = """
+WITH k AS (SELECT DISTINCT norm(vendor) AS nv FROM kev WHERE norm(vendor) <> ''),
+c AS (SELECT DISTINCT norm(unnest(vendors)) AS nv FROM cve)
+SELECT avg((k.nv IN (SELECT nv FROM c))::INTEGER) FROM k
+"""
+
 SSVC_REDATED_QUERY = """
 SELECT avg((s.first_seen >= k.first_seen)::INTEGER)
 FROM kev k JOIN ssvc s ON s.cve_id = k.cve_id
@@ -205,6 +211,17 @@ class Store:
         before = self.count("epss")
         self._run(EPSS_INSERT, params)
         return self.count("epss") - before
+
+    def last_cve_day(self) -> date | None:
+        """The newest CVE publication date in the store."""
+        return self._read("SELECT max(first_seen) FROM cve", None).column(0)[0].as_py()
+
+    def kev_vendor_match_rate(self) -> float:
+        """Share of distinct KEV vendors that match some CVE vendor after `norm`."""
+        with self._con.cursor() as cur:
+            cur.execute(POOL_MACRO)  # norm() is a temp macro, so it needs its own cursor
+            rate = cur.sql(KEV_VENDOR_MATCH_QUERY).to_arrow_table().column(0)[0].as_py()
+        return float(rate or 0.0)
 
     def epss_days(self) -> set[date]:
         rows = self._run("SELECT DISTINCT first_seen FROM epss")

@@ -12,6 +12,7 @@ __pycache__/
 
 # data: commit only data/snapshot/
 data/raw/
+data/model/
 *.duckdb
 *.duckdb.wal
 
