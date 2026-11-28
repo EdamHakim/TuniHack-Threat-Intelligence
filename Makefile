@@ -1,4 +1,4 @@
-.PHONY: fmt check test
+.PHONY: fmt check test ingest
 
 fmt:
 	uv run ruff format .
@@ -11,3 +11,6 @@ check:
 
 test:
 	uv run pytest
+
+ingest:
+	uv run python -m tunihack_ti.ingest

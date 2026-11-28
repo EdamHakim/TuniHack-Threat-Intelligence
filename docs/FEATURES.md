@@ -13,7 +13,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ❌ dropped
 | ID | Feature | Priority | Owner | Track verb | Status |
 |---|---|---|---|---|---|
 | F1 | Company profile (product families + presets) | Must | Backend | Prioritise | 🟨 |
-| F2 | Collect public feeds into a point-in-time store | Must | Backend | Collect | ⬜ |
+| F2 | Collect public feeds into a point-in-time store | Must | Backend | Collect | 🟨 |
 | F3 | Threat stories (cross-source correlation) | Must | ML 2 | Correlate | ⬜ |
 | F4 | Exploitation-likelihood model with reason codes | Must | ML 1 | Prioritise | ⬜ |
 | F5 | Ranking for a profile | Must | Backend + ML 1 | Prioritise | ⬜ |

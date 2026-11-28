@@ -21,6 +21,21 @@ class Split(BaseModel):
     test_end: date
 
 
+class Ingest(BaseModel):
+    start: date
+    end: date | None = None  # None means today
+    raw_dir: Path
+    workers: int = Field(gt=0)
+    kev_url: str
+    epss_url: str
+    cvelist_release_url: str
+
+    @field_validator("raw_dir")
+    @classmethod
+    def _under_repo(cls, p: Path) -> Path:
+        return p if p.is_absolute() else REPO_ROOT / p
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
 
@@ -30,6 +45,7 @@ class Settings(BaseSettings):
     pool_days: int
     snapshot_dir: Path
     profiles_path: Path
+    ingest: Ingest
     anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
 
     @field_validator("snapshot_dir", "profiles_path")
