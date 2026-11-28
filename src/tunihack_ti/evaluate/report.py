@@ -61,7 +61,7 @@ def _row(s: SourceResult) -> str:
 
 
 def _lists(s: SourceResult, k: int) -> list[str]:
-    lines = [
+    return [
         f"## {s.name}: false negatives ({len(s.misses)}, closest calls first)",
         "",
         "| CVE | KEV added | best rank | on | likelihood then | positive days |",
@@ -82,7 +82,6 @@ def _lists(s: SourceResult, k: int) -> list[str]:
         ),
         "",
     ]
-    return lines
 
 
 def _burst(e: Evidence) -> list[str]:

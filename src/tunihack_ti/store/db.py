@@ -1,5 +1,6 @@
 """DuckDB access. No other module imports duckdb (DESIGN §3, decision 12)."""
 
+import re
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
@@ -49,6 +50,10 @@ DDL: dict[Table, str] = {
         source VARCHAR NOT NULL, title VARCHAR NOT NULL, url VARCHAR NOT NULL,
         cve_ids VARCHAR[] NOT NULL)""",
 }
+
+# Snapshot readers skip key indexes: building them on 6 M EPSS rows took ~26 of the ~30 s load.
+_KEY = re.compile(r",\s*PRIMARY KEY \([^)]*\)| PRIMARY KEY")
+KEYLESS_DDL: dict[Table, str] = {t: _KEY.sub("", ddl) for t, ddl in DDL.items()}
 
 # EPSS rows are kept only while the CVE can be in the daily pool (published ≤ window days ago).
 # shortcut: drops EPSS for older CVEs; widen `window_days` if a feature needs a longer history.
@@ -100,9 +105,9 @@ ORDER BY c.cve_id
 class Store:
     """Point-in-time store: a read on day D sees only rows first seen on or before D."""
 
-    def __init__(self, con: duckdb.DuckDBPyConnection) -> None:
+    def __init__(self, con: duckdb.DuckDBPyConnection, keys: bool = True) -> None:
         self._con = con
-        for ddl in DDL.values():
+        for ddl in (DDL if keys else KEYLESS_DDL).values():
             self._run(ddl)
 
     @classmethod
@@ -113,9 +118,10 @@ class Store:
         return cls(duckdb.connect(str(path) if path else ":memory:"))
 
     @classmethod
-    def from_snapshot(cls, snapshot_dir: Path) -> Self:
-        """In-memory store loaded from the committed Parquet snapshot (offline demo/evaluation)."""
-        store = cls.open()
+    def from_snapshot(cls, snapshot_dir: Path, writable: bool = False) -> Self:
+        """In-memory store loaded from the committed Parquet snapshot (offline demo/evaluation).
+        Read-only by default: without key indexes, so never write to it unless `writable`."""
+        store = cls(duckdb.connect(":memory:"), keys=writable)
         for table in TABLES:
             src = snapshot_dir / f"{table}.parquet"
             if not src.exists():
