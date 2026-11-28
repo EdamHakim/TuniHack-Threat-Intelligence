@@ -1,5 +1,7 @@
 """FastAPI app serving the DESIGN §5 contract. /rank and /stories are live (F5); others stub."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import date
 from functools import lru_cache
 from threading import Lock
@@ -24,7 +26,16 @@ from tunihack_ti.rank import Ranker, make_ranker
 from tunihack_ti.settings import Settings, get_settings
 from tunihack_ti.store import Store
 
-app = FastAPI(title="RASSAD")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # load the snapshot (~30 s) before serving, so no request waits on it
+    get_ranker()
+    yield
+    reset_ranker()
+
+
+app = FastAPI(title="RASSAD", lifespan=lifespan)
 
 # shortcut: in-memory, lost on restart and per worker; Postgres once multi-user (DESIGN §3)
 PROFILES: dict[str, Profile] = load_profiles()
@@ -51,7 +62,7 @@ _ranker_lock = Lock()
 
 
 def get_ranker() -> Ranker:
-    """The one Ranker, over the committed snapshot; loaded on first use (a few seconds)."""
+    """The one Ranker, over the committed snapshot; loaded at startup, or on first use in tests."""
     global _ranker
     with _ranker_lock:
         if _ranker is None:

@@ -7,6 +7,7 @@ from datetime import date, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from tunihack_ti.api import main
 from tunihack_ti.api.main import app, get_ranker, reset_ranker
 from tunihack_ti.rank import make_ranker
 from tunihack_ti.settings import get_settings
@@ -83,3 +84,12 @@ def test_unknown_story_404(client):
     r = client.get("/stories/CVE-1999-0001", params={"as_of": D.isoformat()})
     assert r.status_code == 404
     assert r.json()["detail"] == "unknown story: CVE-1999-0001"
+
+
+def test_ranker_loads_at_startup_not_on_first_request(monkeypatch):
+    # the snapshot takes ~30 s to load: a lazy first /rank would time out in the browser
+    reset_ranker()
+    monkeypatch.setattr(Store, "from_snapshot", lambda _: Store.open())
+    with TestClient(app):
+        assert main._ranker is not None  # pyright: ignore[reportPrivateUsage]
+    assert main._ranker is None  # pyright: ignore[reportPrivateUsage]

@@ -210,7 +210,7 @@ git checkout origin/data/daily-snapshot -- data/snapshot
 git restore --source=HEAD --staged --worktree data/snapshot   # back to the committed snapshot
 ```
 
-`/rank` and `/stories/{id}` now rank real CVEs from the snapshot (EPSS as of the day until the F4 model lands); the first request loads the snapshot and takes about 25 seconds. The other endpoints still return empty stubs. The demo runs offline from the snapshot, so no live API calls are needed.
+`/rank` and `/stories/{id}` now rank real CVEs from the snapshot (EPSS as of the day until the F4 model lands); the server loads the snapshot at startup, which takes about 30 seconds before it answers. The other endpoints still return empty stubs. The demo runs offline from the snapshot, so no live API calls are needed.
 
 ## Repository layout
 
