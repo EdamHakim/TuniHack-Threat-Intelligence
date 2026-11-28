@@ -263,8 +263,9 @@ Kept up to date from hour one, as the rules require. Full list, with licences an
 | PoC-in-GitHub index | Public dataset | Proof-of-concept metadata only (no code) |
 | CERT-FR advisories and alerts | Public API | Correlation and trend signals (French) |
 | ANCS / tunCERT vulnerability bulletins | Public web pages | Local Tunisian signals (French / Arabic) |
-| scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models and reason codes |
-| Claude API (swappable) | External LLM API | Grounded Q&A panel only; it never ranks |
+| scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models and reason codes (F4 branch; not on `main` yet) |
+| Claude API (swappable) | External LLM API | Grounded Q&A panel only; it never ranks (not built yet) |
+| Claude Code (Anthropic) | Development tool (AI coding assistant) | Helped write code, tests and docs, all reviewed by the team |
 
 ## What we built vs reused
 
