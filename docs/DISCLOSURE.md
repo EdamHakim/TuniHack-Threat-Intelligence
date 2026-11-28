@@ -9,10 +9,10 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | Name | Type | Use | Licence / terms | First used |
 |---|---|---|---|---|
 | NVD CVE API 2.0 | Public API / dataset | CVE descriptions, references, CVSS (baseline only) | US government work; NVD terms of use | Not yet |
-| CVE.org `cvelistV5` (`cna` container only) | Public dataset | CNA-provided affected products, CWE, CVSS as published | CVE Program terms of use | Not yet |
-| CISA KEV catalog | Public dataset | Label: CVEs confirmed exploited and the date added | US government work; to confirm | Not yet |
+| CVE.org `cvelistV5` (`cna` container only) | Public dataset | CNA-provided affected products, CWE, CVSS as published | CVE Program Terms of Use (cve.org/Legal/TermsOfUse, checked 28 Nov 2026): free licence from MITRE; copies must reproduce MITRE's copyright designation and the licence (see `data/snapshot/NOTICE.md`) | 28 Nov 2026 |
+| CISA KEV catalog | Public dataset | Label: CVEs confirmed exploited and the date added | CC0 1.0 (cisa.gov/sites/default/files/licenses/kev/license.txt, checked 28 Nov 2026); no CISA logo or DHS seal | 28 Nov 2026 |
 | CISA Vulnrichment (SSVC) | Public dataset | `automatable` and `technical impact` features | to confirm | Not yet |
-| FIRST EPSS (daily history) | Public API / dataset | Feature and baseline | FIRST EPSS usage terms; to confirm | Not yet |
+| FIRST EPSS (daily history) | Public API / dataset | Feature and baseline | Free to use, no named licence; attribution requested (first.org/epss/faq, checked 28 Nov 2026) | 28 Nov 2026 |
 | PoC-in-GitHub index | Public dataset | Proof-of-concept metadata only (URL, `created_at`, fork flag); no code | to confirm | Not yet |
 | CERT-FR advisories | Public feed | Correlation and trend signals (French) | to confirm | Not yet |
 | ANCS / tunCERT alerts | Public feed | Local Tunisian signals (French / Arabic) | to confirm | Not yet |
@@ -29,6 +29,7 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | Name | Use | Licence | First used |
 |---|---|---|---|
 | FastAPI, pydantic, pydantic-settings, uvicorn, PyYAML, httpx | Backend API, settings, HTTP | MIT / MIT / MIT / BSD-3 / MIT / BSD-3 | 28 Nov 2026 |
+| DuckDB, PyArrow | Point-in-time store and Parquet snapshot | MIT / Apache-2.0 | 28 Nov 2026 |
 | React, Vite | Frontend | MIT / MIT | 28 Nov 2026 |
 
 ## Development tools

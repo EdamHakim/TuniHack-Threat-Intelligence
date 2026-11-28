@@ -15,7 +15,7 @@ Area (the `[PREFIX]` in each GitHub issue title): AI · DATA · BACKEND · FRONT
 | ID | Feature | Area | Priority | Track verb | Status |
 |---|---|---|---|---|---|
 | F1 | Company profile (product families + presets) | BACKEND | Must | Prioritise | 🟨 |
-| F2 | Collect public feeds into a point-in-time store | DATA | Must | Collect | ⬜ |
+| F2 | Collect public feeds into a point-in-time store | DATA | Must | Collect | 🟨 |
 | F3 | Threat stories (cross-source correlation) | DATA | Must | Correlate | ⬜ |
 | F4 | Exploitation-likelihood model with reason codes | AI | Must | Prioritise | ⬜ |
 | F5 | Ranking for a profile | BACKEND | Must | Prioritise | ⬜ |

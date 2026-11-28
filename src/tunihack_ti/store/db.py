@@ -1,0 +1,140 @@
+"""DuckDB access. No other module imports duckdb (DESIGN §3, decision 12)."""
+
+from collections.abc import Sequence
+from datetime import date
+from pathlib import Path
+from typing import Self
+
+import duckdb
+import pyarrow as pa
+from pydantic import BaseModel
+
+from tunihack_ti.store.schema import TABLES, CveRecord, EpssFile, KevRecord, Table
+
+DDL: dict[Table, str] = {
+    "cve": """CREATE TABLE IF NOT EXISTS cve (
+        cve_id VARCHAR PRIMARY KEY, first_seen DATE NOT NULL, date_updated DATE,
+        assigner VARCHAR, vendors VARCHAR[], products VARCHAR[], cwes VARCHAR[],
+        cvss_score DOUBLE, cvss_version VARCHAR, description VARCHAR)""",
+    "kev": """CREATE TABLE IF NOT EXISTS kev (
+        cve_id VARCHAR PRIMARY KEY, first_seen DATE NOT NULL,
+        vendor VARCHAR, product VARCHAR, ransomware VARCHAR)""",
+    "epss": """CREATE TABLE IF NOT EXISTS epss (
+        cve_id VARCHAR NOT NULL, first_seen DATE NOT NULL, epss DOUBLE, percentile DOUBLE,
+        model_version VARCHAR, PRIMARY KEY (cve_id, first_seen))""",
+}
+
+# EPSS rows are kept only while the CVE can be in the daily pool (published ≤ window days ago).
+# shortcut: drops EPSS for older CVEs; widen `window_days` if a feature needs a longer history.
+EPSS_INSERT = """
+INSERT OR REPLACE INTO epss
+SELECT e.cve, $day, e.epss, e.percentile, $model
+FROM read_csv($path, skip = $skip, header = true,
+              columns = {'cve': 'VARCHAR', 'epss': 'DOUBLE', 'percentile': 'DOUBLE'}) e
+JOIN cve c ON c.cve_id = e.cve
+WHERE isfinite(e.epss) AND isfinite(e.percentile)
+  AND $day BETWEEN c.first_seen AND c.first_seen + to_days($window)
+"""
+
+
+class Store:
+    """Point-in-time store: a read on day D sees only rows first seen on or before D."""
+
+    def __init__(self, con: duckdb.DuckDBPyConnection) -> None:
+        self._con = con
+        for ddl in DDL.values():
+            self._run(ddl)
+
+    @classmethod
+    def open(cls, path: Path | None = None) -> Self:
+        """A database file (built by ingest), or in memory when `path` is None."""
+        if path is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+        return cls(duckdb.connect(str(path) if path else ":memory:"))
+
+    @classmethod
+    def from_snapshot(cls, snapshot_dir: Path) -> Self:
+        """In-memory store loaded from the committed Parquet snapshot (offline demo/evaluation)."""
+        store = cls.open()
+        for table in TABLES:
+            src = snapshot_dir / f"{table}.parquet"
+            if not src.exists():
+                raise FileNotFoundError(f"snapshot table missing: {src}")
+            store._run(f"INSERT INTO {table} SELECT * FROM read_parquet(?)", [str(src)])
+        return store
+
+    def close(self) -> None:
+        self._con.close()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+    def replace_cves(self, rows: Sequence[CveRecord]) -> int:
+        return self._replace("cve", rows)
+
+    def replace_kev(self, rows: Sequence[KevRecord]) -> int:
+        return self._replace("kev", rows)
+
+    def put_epss(self, file: EpssFile, window_days: int) -> int:
+        """Load one daily EPSS file. Needs the cve table loaded first (it filters on it)."""
+        params = {
+            "path": file.path,
+            "day": file.score_date,
+            "model": file.model_version,
+            "skip": file.skip_lines,
+            "window": window_days,
+        }
+        before = self.count("epss")
+        self._run(EPSS_INSERT, params)
+        return self.count("epss") - before
+
+    def epss_days(self) -> set[date]:
+        rows = self._run("SELECT DISTINCT first_seen FROM epss")
+        return {r[0] for r in rows}  # pyright: ignore[reportReturnType]
+
+    def count(self, table: Table) -> int:
+        (row,) = self._run(f"SELECT count(*) FROM {_checked(table)}")
+        return int(row[0])  # pyright: ignore[reportArgumentType]
+
+    def as_of(self, table: Table, day: date) -> pa.Table:
+        """Rows public on `day`: first_seen ≤ day. The one point-in-time gate for every reader."""
+        query = f"SELECT * FROM {_checked(table)} WHERE first_seen <= ? ORDER BY ALL"
+        return self._con.sql(query, params=[day]).to_arrow_table()
+
+    def export_snapshot(self, snapshot_dir: Path) -> None:
+        snapshot_dir.mkdir(parents=True, exist_ok=True)
+        for table in TABLES:
+            dest = snapshot_dir / f"{table}.parquet"
+            self._run(
+                f"COPY (SELECT * FROM {table} ORDER BY ALL) TO '{dest.as_posix()}' "
+                "(FORMAT parquet, COMPRESSION zstd)"
+            )
+
+    def _run(self, sql: str, params: object = None) -> list[tuple[object, ...]]:
+        # DuckDB 2.0 refuses the next statement until the previous result is fetched
+        return self._con.execute(sql, params).fetchall()
+
+    def _replace(self, table: Table, rows: Sequence[BaseModel]) -> int:
+        self._run("BEGIN")
+        try:
+            self._run(f"DELETE FROM {table}")
+            if rows:
+                src = pa.Table.from_pylist([r.model_dump() for r in rows])
+                self._con.register("src", src)
+                self._run(f"INSERT INTO {table} BY NAME SELECT * FROM src")
+                self._con.unregister("src")
+            self._run("COMMIT")
+        except duckdb.Error:
+            self._run("ROLLBACK")
+            raise
+        return len(rows)
+
+
+def _checked(table: Table) -> Table:
+    # table names go into SQL text, so only the known ones pass
+    if table not in TABLES:
+        raise ValueError(f"unknown table: {table}")
+    return table
