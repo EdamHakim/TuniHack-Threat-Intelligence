@@ -39,13 +39,18 @@ class EpssLikelihood(LikelihoodSource):
 
 
 class ModelLikelihood(LikelihoodSource):
-    """F4's precomputed daily scores (`python -m tunihack_ti.model`); no row means unknown."""
+    """F4's precomputed daily scores (`python -m tunihack_ti.model`); no row means unknown.
+
+    A day with no scores at all (before validation, or not yet scored) falls back to EPSS."""
 
     def __init__(self, store: Store, path: Path | None = None) -> None:
         self._path = path or get_settings().model.dir / "scores.parquet"
+        self._epss = EpssLikelihood(store)
 
     def score(self, cve_ids: Sequence[str], as_of: date) -> dict[str, Likelihood]:
         rows = {r["cve_id"]: r for r in read_scores(self._path, [as_of]).to_pylist()}
+        if not rows:
+            return self._epss.score(cve_ids, as_of)
         out: dict[str, Likelihood] = {}
         for cve_id in cve_ids:
             row = rows.get(cve_id)
@@ -53,7 +58,7 @@ class ModelLikelihood(LikelihoodSource):
                 out[cve_id] = Likelihood(value=None, reasons=[])
                 continue
             reasons = [ReasonCode(**r) for r in json.loads(row["reasons"])]
-            out[cve_id] = Likelihood(value=row["likelihood"], reasons=reasons)
+            out[cve_id] = Likelihood(row["likelihood"], reasons, contested=bool(row["contested"]))
         return out
 
 

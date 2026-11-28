@@ -39,6 +39,7 @@ class Likelihood:
 
     value: float | None
     reasons: list[ReasonCode]
+    contested: bool = False  # F4: CVSS, EPSS and the model disagree on this CVE
 
 
 @dataclass(frozen=True, slots=True)
