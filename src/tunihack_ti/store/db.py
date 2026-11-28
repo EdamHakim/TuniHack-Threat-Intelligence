@@ -11,6 +11,7 @@ import pyarrow as pa
 from pydantic import BaseModel
 
 from tunihack_ti.store.exceptions import StoreError
+from tunihack_ti.store.pool import POOL_SQL
 from tunihack_ti.store.schema import (
     KEYS,
     TABLES,
@@ -213,6 +214,11 @@ class Store:
         """CVEs that can be ranked on `day`: published in the `days` up to it, not in KEV on it.
         A CVE added to KEV after `day` stays: it is a future positive, not a known one."""
         return self._read(POOL_QUERY, {"day": day, "days": days})
+
+    def model_pool(self, days: Sequence[date], pool_days: int, label_days: int) -> pa.Table:
+        """One row per (day, cve_id) in each day's pool, with its `label_days` KEV label."""
+        params = {"days": list(days), "pool_days": pool_days, "label_days": label_days}
+        return self._read(POOL_SQL, params)
 
     def epss_as_of(self, cve_ids: Sequence[str], day: date) -> pa.Table:
         """Each CVE's latest EPSS row first seen on or before `day`; CVEs with none are absent."""
