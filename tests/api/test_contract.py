@@ -19,6 +19,15 @@ def test_post_duplicate_profile_409():
     assert r.status_code == 409
 
 
+def test_rank_default_k_follows_settings():
+    app.dependency_overrides[get_settings] = lambda: get_settings().model_copy(update={"k": 7})
+    try:
+        r = c.get("/rank", params={"as_of": D})
+    finally:
+        app.dependency_overrides.clear()
+    assert r.json()["k"] == 7
+
+
 def test_rank_shape_default_k():
     r = c.get("/rank", params={"profile": "ai-startup", "as_of": D}).json()
     assert r == {"profile": "ai-startup", "as_of": D, "k": 20, "stories": [], "global_watch": []}

@@ -56,8 +56,13 @@ def create_profile(profile: Profile) -> Profile:
 
 @app.get("/rank", response_model=RankResponse | GlobalRankResponse)
 def rank(
-    as_of: AsOf, profile: ProfileId, k: Annotated[int, Query(ge=1, le=100)] = 20
+    as_of: AsOf,
+    profile: ProfileId,
+    settings: Annotated[Settings, Depends(get_settings)],
+    k: Annotated[int | None, Query(ge=1, le=100)] = None,
 ) -> RankResponse | GlobalRankResponse:
+    # default K comes from settings.yaml so the API and the evaluation never diverge (#23)
+    k = settings.k if k is None else k
     # shortcut: empty stub, replaced by F5
     if profile is None:
         return GlobalRankResponse(as_of=as_of, k=k, cves=[])
