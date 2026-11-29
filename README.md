@@ -23,7 +23,7 @@ The prototype turns the daily flood into a **short, ranked, explained list of wh
 
 **The Time Machine.** Drag a date slider into the past: the prototype rebuilds the world using only data that existed that day, ranks it, then plays forward to the day CISA confirmed exploitation. The counter shows how many days ahead we flagged it. The demo is our held-out evaluation, made visible.
 
-New to the project? Start with [docs/EXPLAINED.md](docs/EXPLAINED.md), a plain-language walkthrough of everything. Full feature list: [docs/FEATURES.md](docs/FEATURES.md). Full design: [docs/DESIGN.md](docs/DESIGN.md).
+New to the project? Start with [docs/EXPLAINED.md](docs/EXPLAINED.md), a plain-language walkthrough of everything. Full design: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Who it is for
 
@@ -182,7 +182,7 @@ Fixed and committed before anyone sees test results (the commit timestamp is the
 - **Model selection:** on validation only, by precision@20.
 - **Success bar:** beat both baselines on precision@20, confirmed by the team on 28 Nov. We report the real numbers, whatever they are.
 - **Evidence:** `make evidence` regenerates every number from code. Nothing is typed by hand.
-- **Acceptance cases:** four fixed real-CVE cases run as tests (listed in `docs/FEATURES.md` E2). They add to the held-out evaluation, never replace it.
+- **Acceptance cases:** four fixed real-CVE cases run as tests (`tests/acceptance/test_acceptance_cases.py`). They add to the held-out evaluation, never replace it.
 
 The median lead time is N days, where N is the unknown the evaluation will measure. The preset profiles are frozen in `config/profiles.yaml` in the same commit.
 
@@ -255,7 +255,7 @@ Every endpoint in the DESIGN §5 contract serves real data from the snapshot: `/
 
 ## What works and what does not
 
-Status as of 29 Nov 2026, from [docs/FEATURES.md](docs/FEATURES.md).
+Status as of 29 Nov 2026.
 
 **Works:** company profiles and presets, with a first-visit setup kept in the browser (F1); the point-in-time data store and 3-hourly refresh (F2); emerging-trend alarms with a backtest (F7); the four acceptance cases as tests (E2); the Live Threat Map (F9); English / French UI (F10b); the AI-stack view (F11); What-if profile edits (F12); the mascot (F14).
 

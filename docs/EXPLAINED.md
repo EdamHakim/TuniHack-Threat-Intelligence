@@ -1,6 +1,6 @@
 # RASSAD explained
 
-A plain-language walkthrough of the whole project for a reader new to it. For how to run it, see the [README](../README.md). For the decisions and why we made them, see [DESIGN.md](DESIGN.md). For the feature list and status, see [FEATURES.md](FEATURES.md). The terms are explained in the [glossary](#glossary) at the end.
+A plain-language walkthrough of the whole project for a reader new to it. For how to run it, see the [README](../README.md). For the decisions and why we made them, see [DESIGN.md](DESIGN.md). The terms are explained in the [glossary](#glossary) at the end.
 
 ## In one paragraph
 

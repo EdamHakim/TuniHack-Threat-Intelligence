@@ -39,7 +39,7 @@ export type ReplayResponse = { events: ReplayEvent[] }
 export type TrendAlarm = { key: string; kind: 'family' | 'cwe'; since: string; statistic: number }
 export type TrendsResponse = { as_of: string; alarms: TrendAlarm[] }
 
-// the AI and LLM tooling families named in FEATURES.md F11; rows are filtered on the
+// the AI and LLM tooling families of F11; rows are filtered on the
 // ai_stack reason instead, so this list only picks which trend alarms belong to the AI view
 export const AI_FAMILIES = new Set(['Langflow', 'Ollama', 'vLLM', 'LangChain', 'ComfyUI', 'MLflow', 'Gradio'])
 export const isAi = (s: StorySummary) => s.reasons.some((r) => r.code === 'ai_stack')

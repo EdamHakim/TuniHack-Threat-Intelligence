@@ -20,7 +20,6 @@ Closes #
 - [ ] Frozen decisions untouched (profiles, split, K = 20, label, metrics)
 - [ ] New model, API, dataset or library added to `docs/DISCLOSURE.md` and the README table
 - [ ] UI text in `en.json` and `fr.json`; facts show source and date
-- [ ] `docs/FEATURES.md` status updated if a feature moved
 - [ ] No secrets, exploit code, personal data, raw API pulls or DuckDB files committed
 
 ## Notes for the reviewer
