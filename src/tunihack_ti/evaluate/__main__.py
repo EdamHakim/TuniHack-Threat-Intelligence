@@ -8,6 +8,7 @@ import argparse
 from dataclasses import replace
 
 from tunihack_ti.evaluate.baselines import BASELINES
+from tunihack_ti.evaluate.guard import EVIDENCE_FILE, refuse_test_run
 from tunihack_ti.evaluate.harness import PROTOTYPE, Evaluator, windows
 from tunihack_ti.evaluate.report import write
 from tunihack_ti.evaluate.schema import EvalConfig
@@ -31,6 +32,13 @@ def main(argv: list[str] | None = None) -> None:
         bootstrap_reps=s.evaluate.bootstrap_reps,
         seed=s.evaluate.seed,
     )
+    if "test" in names:
+        refuse_test_run(
+            s.rank.likelihood,
+            s.model.dir / "scores.parquet",
+            known["test"],
+            s.evaluate.out_dir / EVIDENCE_FILE,
+        )
     with Store.from_snapshot(s.snapshot_dir) as store:
         sources: dict[str, LikelihoodSource] = {
             PROTOTYPE: make_likelihood(s.rank.likelihood, store),
