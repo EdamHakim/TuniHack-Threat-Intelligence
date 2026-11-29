@@ -349,6 +349,9 @@ The prototype already runs like a small service: a GitHub Actions job refreshes 
 - **Arabic and Tunisian-dialect UI,** a Tunisian scam-trend panel (F13) and a daily briefing (F17).
 - **Meaning-based links between stories** (S1) and MITRE ATT&CK techniques per story (S2).
 
-## Team
+## Team Overclock
 
-TuniHack 12.0 team, four members (2 ML, 1 backend, 1 frontend).
+-   **Edam Hakim**
+-   **Yessine Hakim**
+-   **Moez Touil**
+-   **Hamza Zighni**
