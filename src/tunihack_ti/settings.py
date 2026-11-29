@@ -1,7 +1,6 @@
 from datetime import date
 from functools import cache
 from pathlib import Path
-from typing import Literal
 
 from pydantic import BaseModel, Field, FiniteFloat, SecretStr, field_validator
 from pydantic_settings import (
@@ -88,7 +87,6 @@ class Assistant(BaseModel):
     """F10 grounded Q&A. Not frozen; it never touches the ranking."""
 
     model: str
-    effort: Literal["low", "medium", "high", "xhigh", "max"]
     max_tokens: int = Field(ge=256)
     timeout_s: FiniteFloat = Field(gt=0)
     max_retries: int = Field(ge=0)
@@ -108,7 +106,7 @@ class Settings(BaseSettings):
     evaluate: Evaluate
     trends: Trends
     assistant: Assistant
-    anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
+    llm_api_key: SecretStr | None = Field(default=None, validation_alias="LLM_API_KEY")
 
     @field_validator("snapshot_dir", "profiles_path")
     @classmethod
@@ -128,7 +126,7 @@ class Settings(BaseSettings):
             settings_cls, yaml_file=REPO_ROOT / "config" / "settings.yaml"
         )
         # YAML before env: a stray K=... must never change a frozen value (#21); env and .env
-        # only fill fields the YAML leaves out, i.e. secrets such as ANTHROPIC_API_KEY
+        # only fill fields the YAML leaves out, i.e. secrets such as LLM_API_KEY
         return (init_settings, yaml, env_settings, dotenv_settings)
 
 

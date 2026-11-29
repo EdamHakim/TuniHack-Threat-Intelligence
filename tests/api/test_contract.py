@@ -108,7 +108,7 @@ def test_k_bounds():
 
 def test_ask_without_key_503():
     app.dependency_overrides[get_settings] = lambda: get_settings().model_copy(
-        update={"anthropic_api_key": None}
+        update={"llm_api_key": None}
     )
     try:
         r = c.post("/ask", json={"question": "q", "profile": None, "as_of": D})

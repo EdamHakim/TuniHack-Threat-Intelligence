@@ -27,7 +27,7 @@ from tunihack_ti.api.schemas import (
     TrendsResponse,
 )
 from tunihack_ti.assistant import AssistantError, LlmClient, answer_question
-from tunihack_ti.assistant.client import make_claude_client
+from tunihack_ti.assistant.client import LiteLlmClient
 from tunihack_ti.correlate import StoryNotFoundError
 from tunihack_ti.evaluate.baselines import CvssBaseline
 from tunihack_ti.evaluate.replay import FILE_NAME, GLOBAL, ReplayFile
@@ -92,13 +92,11 @@ _llm_lock = Lock()
 def get_llm(settings: Annotated[Settings, Depends(get_settings)]) -> LlmClient | None:
     """The one LLM client, or None when no key is set (the UI then hides the assistant)."""
     global _llm
-    if settings.anthropic_api_key is None:
+    if settings.llm_api_key is None:
         return None
     with _llm_lock:
         if _llm is None:
-            _llm = make_claude_client(
-                settings.anthropic_api_key.get_secret_value(), settings.assistant
-            )
+            _llm = LiteLlmClient(settings.llm_api_key.get_secret_value(), settings.assistant)
         return _llm
 
 
@@ -262,7 +260,7 @@ def evaluation(settings: Annotated[Settings, Depends(get_settings)]) -> Evaluati
 @app.get("/ask/status")
 def ask_status(settings: Annotated[Settings, Depends(get_settings)]) -> AskStatus:
     """Lets the UI hide the assistant without spending an LLM call."""
-    return AskStatus(enabled=settings.anthropic_api_key is not None)
+    return AskStatus(enabled=settings.llm_api_key is not None)
 
 
 @app.post("/ask")

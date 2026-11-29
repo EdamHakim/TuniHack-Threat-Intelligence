@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from tunihack_ti.api.main import app, get_llm, reset_llm
-from tunihack_ti.assistant import AssistantError, ClaudeClient, LlmClient
+from tunihack_ti.assistant import AssistantError, LiteLlmClient, LlmClient
 from tunihack_ti.settings import get_settings
 
 D = "2025-03-10"
@@ -62,17 +62,17 @@ def test_question_length_is_bounded(client):
 
 
 def test_key_builds_a_claude_client():
-    s = get_settings().model_copy(update={"anthropic_api_key": SecretStr("test-key")})
+    s = get_settings().model_copy(update={"llm_api_key": SecretStr("test-key")})
     reset_llm()
     try:
-        assert isinstance(get_llm(s), ClaudeClient)
+        assert isinstance(get_llm(s), LiteLlmClient)
     finally:
         reset_llm()
 
 
 def test_status_follows_the_key(client):
     for key, enabled in ((None, False), (SecretStr("k"), True)):
-        s = get_settings().model_copy(update={"anthropic_api_key": key})
+        s = get_settings().model_copy(update={"llm_api_key": key})
         app.dependency_overrides[get_settings] = lambda s=s: s
         try:
             assert client.get("/ask/status").json() == {"enabled": enabled}

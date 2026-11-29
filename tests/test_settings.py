@@ -25,9 +25,9 @@ def test_settings_load_from_other_cwd(tmp_path, monkeypatch):
 
 
 def test_no_llm_key_is_fine(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
     # _env_file=None ignores a developer's real .env; pyright cannot see BaseSettings kwargs
-    assert Settings(_env_file=None).anthropic_api_key is None  # pyright: ignore[reportCallIssue]
+    assert Settings(_env_file=None).llm_api_key is None  # pyright: ignore[reportCallIssue]
 
 
 def test_env_cannot_override_frozen_values(monkeypatch):
@@ -47,7 +47,7 @@ def test_dotenv_cannot_override_frozen_values(tmp_path):
 
 
 def test_env_still_supplies_the_llm_key(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
     s = Settings(_env_file=None)  # pyright: ignore[reportCallIssue]
-    assert s.anthropic_api_key is not None
-    assert s.anthropic_api_key.get_secret_value() == "test-key"
+    assert s.llm_api_key is not None
+    assert s.llm_api_key.get_secret_value() == "test-key"

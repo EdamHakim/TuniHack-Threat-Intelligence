@@ -1,15 +1,20 @@
-"""LLM access for the assistant. One interface so the provider stays swappable (DISCLOSURE)."""
+"""LLM access for the assistant, through LiteLLM so the provider is one line in settings.yaml."""
 
+import os
 from abc import ABC, abstractmethod
 
-import anthropic
+# LiteLLM downloads its model price list at import unless told not to; the demo runs offline
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
-from tunihack_ti.assistant.exceptions import AssistantError
-from tunihack_ti.settings import Assistant
+import litellm  # noqa: E402  # must follow the env var above
+import litellm.exceptions  # noqa: E402
+import openai  # noqa: E402  # LiteLLM's exceptions subclass openai.APIError
 
-# server-side fallback: a safety decline (CVE questions can trip the cyber classifier) is
-# re-run on another model inside the same call instead of failing
-FALLBACK_BETA = "server-side-fallback-2026-07-01"
+from tunihack_ti.assistant.exceptions import AssistantError  # noqa: E402
+from tunihack_ti.settings import Assistant  # noqa: E402
+
+# finish reasons with no usable answer: cut off mid-sentence, or blocked by the provider
+NO_ANSWER = frozenset({"length", "content_filter"})
 
 
 class LlmClient(ABC):
@@ -18,34 +23,26 @@ class LlmClient(ABC):
         """The model's text, or None when it declined or was cut off."""
 
 
-class ClaudeClient(LlmClient):
-    def __init__(self, sdk: anthropic.Anthropic, settings: Assistant) -> None:
-        self._sdk = sdk
+class LiteLlmClient(LlmClient):
+    def __init__(self, api_key: str, settings: Assistant) -> None:
+        self._api_key = api_key
         self._settings = settings
 
     def complete(self, system: str, user: str) -> str | None:
         try:
-            msg = self._sdk.beta.messages.create(
+            resp = litellm.completion(
                 model=self._settings.model,
+                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
                 max_tokens=self._settings.max_tokens,
-                output_config={"effort": self._settings.effort},
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
-                system=system,
-                messages=[{"role": "user", "content": user}],
+                timeout=self._settings.timeout_s,
+                num_retries=self._settings.max_retries,
+                api_key=self._api_key,
             )
-        except anthropic.APIConnectionError as e:
-            raise AssistantError(f"LLM unreachable: {e}") from e
-        except anthropic.APIStatusError as e:
-            raise AssistantError(f"LLM error {e.status_code}") from e
-        # a refusal has nothing to show; a cut-off answer may have lost its last claim's citation
-        if msg.stop_reason in ("refusal", "max_tokens"):
+        except litellm.exceptions.ContentPolicyViolationError:
             return None
-        return "".join(b.text for b in msg.content if b.type == "text") or None
-
-
-def make_claude_client(api_key: str, settings: Assistant) -> ClaudeClient:
-    sdk = anthropic.Anthropic(
-        api_key=api_key, timeout=settings.timeout_s, max_retries=settings.max_retries
-    )
-    return ClaudeClient(sdk, settings)
+        except openai.APIError as e:
+            raise AssistantError(f"LLM error: {type(e).__name__}") from e
+        choice = resp.choices[0]  # pyright: ignore[reportAttributeAccessIssue]  # non-streaming
+        if choice.finish_reason in NO_ANSWER:
+            return None
+        return choice.message.content or None
