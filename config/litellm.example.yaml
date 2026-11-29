@@ -4,7 +4,10 @@
 model_list:
   - model_name: assistant            # the app always asks for this name
     litellm_params:
-      model: openai/gpt-5-mini       # any LiteLLM model string, e.g. anthropic/..., gemini/...
-      api_key: sk-REPLACE-ME         # the provider's key
+      # Azure OpenAI model deployed in Azure AI Foundry: azure/<your deployment name>
+      model: azure/gpt-5-mini
+      api_base: https://REPLACE-ME.openai.azure.com/  # Foundry > deployment > Endpoint (target URI host)
+      api_version: "2025-04-01-preview"               # gpt-5 models need a recent API version
+      api_key: REPLACE-ME                             # Foundry > deployment > Key
 general_settings:
   master_key: sk-proxy-REPLACE-ME    # put the same value in .env as LLM_API_KEY

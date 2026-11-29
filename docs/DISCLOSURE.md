@@ -25,7 +25,7 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | LightGBM | Open-source library | Gradient-boosting candidate (monotone constraints) | MIT (checked 28 Nov 2026) | 28 Nov 2026 |
 | XGBoost | Open-source library | Gradient-boosting candidate (monotone constraints) | Apache-2.0 (checked 28 Nov 2026) | 28 Nov 2026 |
 | SHAP | Open-source library | Top-3 reason codes for each ranked CVE | MIT (checked 28 Nov 2026) | 28 Nov 2026 |
-| OpenAI API, model `gpt-5-mini` (any LiteLLM model, set in the git-ignored `config/litellm.yaml` and reached through the local LiteLLM proxy) | External LLM API | Grounded Q&A panel (F10): sees only the ranked list on screen and the evaluation evidence (F18, misses cut at the day). Story briefs (F15), written only when the reader clicks: sees only that story's CVE description and advisory titles dated on or before the day; saved to `data/briefs/`. It never ranks | OpenAI terms of use | 29 Nov 2026 |
+| Azure OpenAI in Azure AI Foundry, model `gpt-5-mini` (any LiteLLM model, set in the git-ignored `config/litellm.yaml` and reached through the local LiteLLM proxy) | External LLM API | Grounded Q&A panel (F10): sees only the ranked list on screen and the evaluation evidence (F18, misses cut at the day). Story briefs (F15), written only when the reader clicks: sees only that story's CVE description and advisory titles dated on or before the day; saved to `data/briefs/`. It never ranks | Microsoft Azure / Azure OpenAI terms of use | 29 Nov 2026 |
 
 ## Application libraries
 
