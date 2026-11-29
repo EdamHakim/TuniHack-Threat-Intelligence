@@ -1,0 +1,13 @@
+# LiteLLM proxy for the assistant (F10, F15). Copy to config/litellm.yaml (git-ignored) and fill in.
+# Switch provider by editing litellm_params only; the app always asks for "assistant".
+# Run it with `make llm-proxy` (or `uv run --group proxy litellm --config config/litellm.yaml --host 127.0.0.1 --port 4000`).
+model_list:
+  - model_name: assistant            # the app always asks for this name
+    litellm_params:
+      # Azure OpenAI model deployed in Azure AI Foundry: azure/<your deployment name>
+      model: azure/gpt-5-mini
+      api_base: https://REPLACE-ME.openai.azure.com/  # Foundry > deployment > Endpoint (target URI host)
+      api_version: "2025-04-01-preview"               # gpt-5 models need a recent API version
+      api_key: REPLACE-ME                             # Foundry > deployment > Key
+general_settings:
+  master_key: sk-proxy-REPLACE-ME    # put the same value in .env as LLM_API_KEY

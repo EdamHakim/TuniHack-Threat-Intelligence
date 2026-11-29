@@ -58,7 +58,9 @@ model:
   selection_out: eval/model_selection.json
 # assistant (F10): not frozen; the LLM only answers from the ranked list, it never ranks
 assistant:
-  model: openai/gpt-5-mini  # any LiteLLM model string; the key goes in .env as LLM_API_KEY
+  # the local LiteLLM proxy picks the real provider in config/litellm.yaml; .env LLM_API_KEY = its master key
+  model: litellm_proxy/assistant
+  api_base: http://127.0.0.1:4000  # remove to call a provider directly (then model is e.g. openai/gpt-5-mini)
   reasoning_effort: low  # gpt-5 reasons before answering; low keeps the panel fast. Dropped for models without it
   max_tokens: 4000
   timeout_s: 30

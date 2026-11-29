@@ -6,9 +6,10 @@ from typing import Any
 import litellm
 import litellm.exceptions
 import pytest
+from pydantic import HttpUrl
 
 from tunihack_ti.assistant import AssistantError, LiteLlmClient
-from tunihack_ti.settings import get_settings
+from tunihack_ti.settings import Assistant, get_settings
 
 
 def client() -> LiteLlmClient:
@@ -78,6 +79,33 @@ def test_real_call_to_a_dead_host_is_wrapped(monkeypatch):
     """No stub: retries and timeouts run through litellm for real, against a closed local port."""
     monkeypatch.setenv("OPENAI_BASE_URL", "http://127.0.0.1:9")
     monkeypatch.setenv("OPENAI_API_BASE", "http://127.0.0.1:9")
-    s = get_settings().assistant.model_copy(update={"timeout_s": 1.0, "max_retries": 1})
+    # an explicit dead api_base, so the suite never reaches a proxy running on this machine
+    dead = HttpUrl("http://127.0.0.1:9")
+    s = get_settings().assistant.model_copy(
+        update={"timeout_s": 1.0, "max_retries": 1, "api_base": dead}
+    )
     with pytest.raises(AssistantError):
         LiteLlmClient("test-key", s).complete("s", "u")
+
+
+def test_api_base_reaches_the_call(monkeypatch):
+    calls = stub(monkeypatch, "stop", "ok [CVE-1]")
+    s = get_settings().assistant.model_copy(update={"api_base": HttpUrl("http://127.0.0.1:4000")})
+    LiteLlmClient("k", s).complete("s", "u")
+    assert calls[0]["api_base"].startswith("http://127.0.0.1:4000")
+
+
+def test_api_base_defaults_to_none():
+    s = Assistant.model_validate({**get_settings().assistant.model_dump(), "api_base": None})
+    assert s.api_base is None
+
+
+def test_rejected_proxy_key_is_wrapped(monkeypatch):
+    def denied(**_: Any) -> Any:
+        raise litellm.exceptions.AuthenticationError(
+            "bad key", llm_provider="litellm_proxy", model="m"
+        )
+
+    monkeypatch.setattr(litellm, "completion", denied)
+    with pytest.raises(AssistantError):
+        client().complete("s", "u")

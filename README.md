@@ -239,7 +239,13 @@ uv run python -m tunihack_ti.ingest                  # rebuild data/snapshot/ fr
 uv run python -m tunihack_ti.ingest --update         # add new rows on top of the snapshot (same as `make update`)
 ```
 
-The assistant (F10) needs `LLM_API_KEY` in `.env` (an OpenAI key for the default `openai/gpt-5-mini`; any [LiteLLM](https://docs.litellm.ai/) model string works in `config/settings.yaml`). Without it, `GET /ask/status` reports it disabled, the panel is hidden and `POST /ask` answers 503; nothing else depends on it. Answers that cite no story, or a story outside the list on screen, come back with `grounded: false` and the panel shows "I don't know from the available data".
+The assistant (F10) talks to a local [LiteLLM](https://docs.litellm.ai/) proxy, so you pick the provider and type its key in one git-ignored file:
+
+1. `cp config/litellm.example.yaml config/litellm.yaml`, then set `model` (default `azure/gpt-5-mini`, an Azure AI Foundry deployment; or `openai/...`, `anthropic/...`, `gemini/...`), the provider's `api_key` (plus `api_base` and `api_version` for Azure), and a `master_key` of your choice.
+2. Put that same master key in `.env` as `LLM_API_KEY`.
+3. Start the proxy with `make llm-proxy` (or `uv run --group proxy litellm --config config/litellm.yaml --host 127.0.0.1 --port 4000`; on Windows set `PYTHONUTF8=1` first), then restart the API. `GET /ask/status` should report it enabled.
+
+To call a provider directly instead, delete `api_base` in `config/settings.yaml` and set `model` to the provider's model string, with the provider key as `LLM_API_KEY`. Without a key, `GET /ask/status` reports it disabled, the panel is hidden and `POST /ask` answers 503; nothing else depends on it. Answers that cite no story, or a story outside the list on screen, come back with `grounded: false` and the panel shows "I don't know from the available data".
 
 ### Fresh data
 
@@ -299,7 +305,7 @@ Kept up to date from hour one, as the rules require. Full list, with licences an
 | CERT-FR advisories and alerts | Public API | Correlation and trend signals (French) |
 | ANCS / tunCERT vulnerability bulletins | Public web pages | Local Tunisian signals (French / Arabic) |
 | scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models and reason codes (F4) |
-| OpenAI API via LiteLLM (swappable) | External LLM API | Grounded assistant and story briefs only; it never ranks |
+| Azure OpenAI (Azure AI Foundry) via a local LiteLLM proxy (swappable) | External LLM API | Grounded assistant and story briefs only; it never ranks |
 | Claude Code (Anthropic) | Development tool (AI coding assistant) | Helped write code, tests and docs, all reviewed by the team |
 
 ## What we built vs reused

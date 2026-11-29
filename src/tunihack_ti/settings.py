@@ -3,7 +3,7 @@ from functools import cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, FiniteFloat, SecretStr, field_validator
+from pydantic import BaseModel, Field, FiniteFloat, HttpUrl, SecretStr, field_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -111,6 +111,7 @@ class Assistant(BaseModel):
     max_retries: int = Field(ge=0)
     reasoning_effort: Literal["minimal", "low", "medium", "high"]
     briefs_dir: Path  # F15 saved story briefs, committed so the demo runs offline
+    api_base: HttpUrl | None = None  # LiteLLM proxy URL; None calls the provider directly
 
     @field_validator("briefs_dir")
     @classmethod
