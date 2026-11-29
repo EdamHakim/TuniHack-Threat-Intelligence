@@ -1,6 +1,7 @@
 import type { Criticality, ReasonCode, StoryDetail, StoryItem, StorySummary } from './api'
 import { day, daysBetween, fill, num, score } from './format'
 import { useT } from './i18n'
+import Brief from './Brief'
 
 type Detail = StoryDetail | 'loading' | 'error' | 'none'
 
@@ -24,9 +25,10 @@ type Props = {
   criticality: Record<string, Criticality>
   onClose: () => void
   onRetry: () => void
+  asOf: string
 }
 
-export default function StoryPanel({ story, detail, criticality, onClose, onRetry }: Props) {
+export default function StoryPanel({ story, detail, criticality, onClose, onRetry, asOf }: Props) {
   const { t, lang } = useT()
   const s = story.score
   const factors = [
@@ -117,9 +119,16 @@ export default function StoryPanel({ story, detail, criticality, onClose, onRetr
         <Timeline detail={detail} onRetry={onRetry} />
       </section>
 
+      <Brief
+        storyId={story.id}
+        asOf={asOf}
+        className={SEC}
+        heading={<h3 className={H3}><span className={N}>05</span>{t('brief.title')}</h3>}
+      />
+
       {typeof detail === 'object' && (
         <section className={SEC}>
-          <h3 className={H3}><span className={N}>05</span>{t('panel.links')}</h3>
+          <h3 className={H3}><span className={N}>06</span>{t('panel.links')}</h3>
           <ul className={`${LIST} grid gap-1.5 text-[13.5px]`}>
             {detail.members.map((m) => (
               <li key={m.id}>

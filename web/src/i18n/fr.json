@@ -148,5 +148,12 @@
   "setup.cancel": "Annuler",
   "setup.reset": "Réinitialiser mon profil",
   "profile.mine": "Mon profil",
-  "mine.edit": "Mon profil"
+  "mine.edit": "Mon profil",
+  "brief.title": "Résumé IA",
+  "brief.button": "Rédiger un résumé IA",
+  "brief.loading": "Rédaction…",
+  "brief.label": "Résumé rédigé par IA",
+  "brief.note": "Rédigé uniquement à partir des textes datés de ce jour ou avant. Il ne modifie jamais le classement.",
+  "brief.fallback": "Aucun résumé n'a pu être rédigé à partir des textes disponibles.",
+  "brief.error": "Le résumé n'est pas disponible pour le moment."
 }
