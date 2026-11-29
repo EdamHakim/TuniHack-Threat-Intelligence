@@ -244,7 +244,7 @@ Status as of 28 Nov 2026, from [docs/FEATURES.md](docs/FEATURES.md).
 - **Ranking (F5)** and **explanation panel (F6):** real CVEs, relevance and trend bonus, with source and date on every fact. With the model's scores present, the reasons are the model's SHAP factors and the contested flag is set; on the EPSS fallback they are EPSS as of the day, the matched product families (or "not in your products") and the AI-stack tag.
 - **Time Machine (F8):** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet). Before `evaluate.replay` has run, the misses list reads "No misses so far". It replays the model's ranking. Its events need `evaluate.replay` to have run.
 - **Assistant (F10):** grounded Q&A over the ranked list on screen, in English or French, with citation checks; tested with a stubbed LLM, not yet against the live API.
-- **Evidence (E1):** the validation-window evidence and burst backtest regenerate from code; the test window was scored once, on 29 Nov 2026, with the F4 model (`eval/evidence-test.md`; a rerun is refused while `eval/evidence-test.json` exists).
+- **Evidence (E1):** the validation-window evidence and burst backtest regenerate from code; the test window was scored once, on 29 Nov 2026, with the F4 model (`eval/evidence-test.md`; a rerun is refused while `eval/evidence-test.json` exists, so `make evidence` now refuses by design and validation numbers regenerate with `make evidence-validate`).
 
 **Exploitation model (F4):** random forest, validation precision@20 0.052 against EPSS 0.039 (`eval/model_selection.json`). It needs `data/model/scores.parquet` from `make model`; without it the ranking falls back to EPSS.
 

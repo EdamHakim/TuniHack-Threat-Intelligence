@@ -10,6 +10,7 @@ import tunihack_ti.evaluate.__main__ as evaluate_main
 import tunihack_ti.evaluate.guard as guard
 from tunihack_ti.evaluate.guard import EVIDENCE_FILE, refusals
 from tunihack_ti.evaluate.schema import Window
+from tunihack_ti.settings import get_settings
 from tunihack_ti.store import SCORES_SCHEMA, write_scores
 
 WINDOW = Window("test", date(2025, 7, 1), date(2025, 7, 3))
@@ -58,7 +59,7 @@ def test_missing_last_day_is_refused(tmp_path):
 
 def test_missing_scores_file_is_refused(tmp_path):
     (msg,) = check(tmp_path, days=0)
-    assert "3" in msg
+    assert msg.startswith("3 test-window days")
 
 
 def test_existing_evidence_is_refused(tmp_path):
@@ -77,13 +78,38 @@ def test_problems_add_up(tmp_path):
     assert len(check(tmp_path, likelihood="epss", days=0)) == 3
 
 
-def test_validate_only_skips_the_check(monkeypatch):
-    def boom(*_: object) -> None:
-        raise AssertionError("the check ran on a validation-only run")
+def test_missing_validation_day_is_refused(tmp_path):
+    """The validation report says "source: model" too, so a missing day must not slip to EPSS."""
+    window = Window("validate", WINDOW.start, WINDOW.end)
+    (msg,) = refusals("model", scores(tmp_path, 2), window, None)
+    assert msg.startswith("1 validate-window days")
 
-    monkeypatch.setattr(evaluate_main, "refuse_test_run", boom)
+
+def test_validation_ignores_existing_test_evidence(tmp_path):
+    (tmp_path / EVIDENCE_FILE).write_text("{}")
+    window = Window("validate", WINDOW.start, WINDOW.end)
+    assert refusals("model", scores(tmp_path, 3), window, None) == []
+
+
+def test_epss_validation_run_skips_the_check(monkeypatch):
+    """While choosing the model, validation runs on EPSS and has no scores to check."""
+    s = get_settings()
+    epss = s.model_copy(update={"rank": s.rank.model_copy(update={"likelihood": "epss"})})
+
+    def boom(*_: object) -> None:
+        raise AssertionError("the check ran on an EPSS validation run")
+
+    monkeypatch.setattr(evaluate_main, "get_settings", lambda: epss)
+    monkeypatch.setattr(evaluate_main, "refuse_run", boom)
     monkeypatch.setattr(evaluate_main, "Store", None)  # stop before any real work
     with pytest.raises(AttributeError):  # reached the store: the check was skipped
+        evaluate_main.main(["--window", "validate"])
+
+
+def test_model_validation_run_is_checked(monkeypatch):
+    monkeypatch.setattr(guard, "refusals", lambda *_: ["no"])  # pyright: ignore[reportUnknownLambdaType]
+    monkeypatch.setattr(evaluate_main, "Store", None)
+    with pytest.raises(SystemExit):
         evaluate_main.main(["--window", "validate"])
 
 

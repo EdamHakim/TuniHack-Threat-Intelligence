@@ -1,4 +1,4 @@
-"""Why a test-window run must not happen. The test window is scored once, by the chosen model
+"""Why an evaluation run must not happen. The test window is scored once, by the chosen model
 (AGENTS.md); ModelLikelihood silently falls back to EPSS on a day with no scores, so a missing
 day would make the "model" evidence partly EPSS."""
 
@@ -13,8 +13,11 @@ EVIDENCE_FILE = "evidence-test.json"
 SHOWN_DAYS = 5
 
 
-def refusals(likelihood: str, scores_path: Path, window: Window, evidence_path: Path) -> list[str]:
-    """One message per reason to refuse; empty means the run may go ahead."""
+def refusals(
+    likelihood: str, scores_path: Path, window: Window, evidence_path: Path | None
+) -> list[str]:
+    """One message per reason to refuse; empty means the run may go ahead. `evidence_path` is
+    the scored-once marker, given for the test window only."""
     out: list[str] = []
     if likelihood != "model":
         out.append(f"rank.likelihood is {likelihood!r}; the test window is scored by the model")
@@ -23,9 +26,10 @@ def refusals(likelihood: str, scores_path: Path, window: Window, evidence_path: 
     if missing:
         shown = ", ".join(d.isoformat() for d in missing[:SHOWN_DAYS])
         out.append(
-            f"{len(missing)} test-window days have no model scores in {scores_path}: {shown}"
+            f"{len(missing)} {window.name}-window days have no model scores"
+            f" in {scores_path}: {shown}"
         )
-    if evidence_path.exists():
+    if evidence_path is not None and evidence_path.exists():
         out.append(
             f"{evidence_path} exists: the test window was already scored. "
             "Delete it only to rerun on purpose; the deletion shows in git"
@@ -33,8 +37,8 @@ def refusals(likelihood: str, scores_path: Path, window: Window, evidence_path: 
     return out
 
 
-def refuse_test_run(
-    likelihood: str, scores_path: Path, window: Window, evidence_path: Path
+def refuse_run(
+    likelihood: str, scores_path: Path, window: Window, evidence_path: Path | None
 ) -> None:
     """Exit 1 with the reasons, before anything is computed or written."""
     problems = refusals(likelihood, scores_path, window, evidence_path)

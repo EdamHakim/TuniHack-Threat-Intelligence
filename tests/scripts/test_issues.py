@@ -27,7 +27,7 @@ def by_id(tickets):
 
 
 def test_parses_every_open_feature():
-    assert {"F8", "F10", "E1"} <= set(IDS)  # guards against an empty or broken table
+    assert {"F8", "F10", "F13"} <= set(IDS)  # still open; guards against an empty or broken table
     assert [issue_key(t.title) for t in parse_features(MD)] == IDS
     assert by_id(parse_features(MD))["F10"].title == "[AI] F10: Ask the assistant (grounded Q&A)"
 

@@ -150,8 +150,8 @@ score = likelihood × relevance × momentum
 
 **Likelihood** comes from a pluggable *likelihood source*, chosen by `rank.likelihood` in `config/settings.yaml`:
 
-- **On `main` today:** EPSS as of D (`likelihood: epss`).
-- **The F4 model**, on branch `feature/5-exploit-model`, plugs in at the same place (see step 7).
+- **The F4 model** (`likelihood: model`, the default; see step 7), read from `data/model/scores.parquet`.
+- **EPSS as of D**, on any day with no model scores, for example on a machine without that file.
 
 For a profile, the ranker:
 
