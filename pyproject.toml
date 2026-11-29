@@ -5,6 +5,7 @@ description = "Ranks new CVEs by likelihood of CISA KEV confirmation, explained,
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.14.0",
     "duckdb>=2.0.1",
     "fastapi>=0.165.0",
     "httpx>=0.29.0",

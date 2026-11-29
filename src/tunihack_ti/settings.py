@@ -1,6 +1,7 @@
 from datetime import date
 from functools import cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, Field, FiniteFloat, SecretStr, field_validator
 from pydantic_settings import (
@@ -83,6 +84,16 @@ class Trends(BaseModel):
     momentum_bonus: FiniteFloat = Field(ge=1)
 
 
+class Assistant(BaseModel):
+    """F10 grounded Q&A. Not frozen; it never touches the ranking."""
+
+    model: str
+    effort: Literal["low", "medium", "high", "xhigh", "max"]
+    max_tokens: int = Field(ge=256)
+    timeout_s: FiniteFloat = Field(gt=0)
+    max_retries: int = Field(ge=0)
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
 
@@ -96,6 +107,7 @@ class Settings(BaseSettings):
     rank: Rank
     evaluate: Evaluate
     trends: Trends
+    assistant: Assistant
     anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
 
     @field_validator("snapshot_dir", "profiles_path")
