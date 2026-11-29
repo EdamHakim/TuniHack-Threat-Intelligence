@@ -42,6 +42,26 @@ class StoryDetail(StorySummary):
     members: list[StoryItem]  # sorted by first_seen: this is the timeline
 
 
+class BriefSentence(BaseModel):
+    text: str
+    source_id: str  # the cited text: the CVE id or an advisory id from the story
+    source: str
+    date: date
+
+
+class StoryBrief(BaseModel):
+    """F15: an AI-written summary of one story; empty sentences when grounded is False."""
+
+    sentences: list[BriefSentence]
+    grounded: bool
+    cached: bool = False
+
+
+class BriefRequest(BaseModel):
+    as_of: date
+    lang: Literal["en", "fr"]
+
+
 class RankResponse(BaseModel):
     profile: str
     as_of: date
