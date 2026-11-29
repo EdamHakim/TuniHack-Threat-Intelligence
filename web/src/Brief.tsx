@@ -9,7 +9,7 @@ type State = StoryBrief | 'idle' | 'loading' | 'error'
 // F15: written only when the reader asks, from the story's texts as of the day; never ranks
 export default function Brief({ storyId, asOf, className, heading }: Props) {
   const { t, lang } = useT()
-  const [enabled, setEnabled] = useState(false)
+  const [enabled, setEnabled] = useState<boolean | null>(null)
   const [state, setState] = useState<State>('idle')
   const asked = useRef(0) // bumps on every request and every story/day/language change
 
@@ -17,11 +17,16 @@ export default function Brief({ storyId, asOf, className, heading }: Props) {
     getJson<{ enabled: boolean }>('/ask/status').then((r) => setEnabled(r.enabled)).catch(() => setEnabled(false))
   }, [])
   useEffect(() => {
-    asked.current += 1
+    const id = ++asked.current
     setState('idle')
-  }, [storyId, asOf, lang])
+    // no LLM key: a brief saved earlier is still served (no LLM call), so the demo works offline
+    if (enabled === false)
+      postJson<StoryBrief>(`/stories/${encodeURIComponent(storyId)}/brief`, { as_of: asOf, lang })
+        .then((r) => id === asked.current && r.grounded && setState(r))
+        .catch(() => {})
+  }, [storyId, asOf, lang, enabled])
 
-  if (!enabled) return null
+  if (!enabled && typeof state !== 'object') return null
 
   const write = () => {
     if (state === 'loading') return

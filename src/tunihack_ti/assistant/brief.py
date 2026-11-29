@@ -19,7 +19,7 @@ BRIEF_SYSTEM = f"""You write a short plain-language brief about one vulnerabilit
 
 Rules:
 - Use only the texts you are given. No outside knowledge, no guesses.
-- Write two or three sentences: what the threat is and which product families it touches.
+- Write two or three sentences: what the threat is and which products it touches.
 - End every sentence with exactly one source id in square brackets, taken from the texts,
   e.g. [CVE-2025-3248]. Never mention any other CVE id.
 - Say "products like yours", never "you are vulnerable" or "threat detected".
@@ -74,15 +74,18 @@ def ground_brief(answer: str | None, texts: list[BriefText]) -> StoryBrief:
 
 
 def write_story_brief(
-    llm: LlmClient, store: Store, cve_id: str, as_of: date, lang: str, families: list[str]
+    llm: LlmClient, store: Store, cve_id: str, as_of: date, lang: str
 ) -> StoryBrief:
     texts = brief_texts(store, cve_id, as_of)
     if not texts:
         return StoryBrief(sentences=[], grounded=False)
+    # the CNA's own product list from the record as of D, never NVD's later CPEs
+    records = store.as_of_for_cve("cve", cve_id, as_of).to_pylist()
+    products = sorted({f"{v} {p}" for r in records for v in r["vendors"] for p in r["products"]})
     listed = "\n".join(f"{t.id} · {t.source} · {t.date.isoformat()}: {t.text}" for t in texts)
     user = (
         f"Language: {LANGUAGES[lang]}\n"
-        f"Product families: {', '.join(families) or 'unknown'}\n"
+        f"Products: {', '.join(products) or 'unknown'}\n"
         f"<texts>\n{listed}\n</texts>"
     )
     return ground_brief(llm.complete(BRIEF_SYSTEM, user), texts)

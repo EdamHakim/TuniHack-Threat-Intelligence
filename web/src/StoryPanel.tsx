@@ -120,6 +120,7 @@ export default function StoryPanel({ story, detail, criticality, onClose, onRetr
       </section>
 
       <Brief
+        key={story.id}
         storyId={story.id}
         asOf={asOf}
         className={SEC}

@@ -220,7 +220,7 @@ def story_brief(
     saved, so a brief written once is served offline and without an LLM key."""
     as_of_date(req.as_of)  # body field: same future-date check as the query dependency
     try:
-        detail = ranker.story(story_id, req.as_of)
+        ranker.story(story_id, req.as_of)
     except StoryNotFoundError as e:
         raise HTTPException(404, f"unknown story: {story_id}") from e
     folder = settings.assistant.briefs_dir
@@ -230,9 +230,7 @@ def story_brief(
     if llm is None:
         raise HTTPException(503, "assistant disabled: no LLM key set")
     try:
-        brief = write_story_brief(
-            llm, ranker.store, story_id, req.as_of, req.lang, detail.matched_families
-        )
+        brief = write_story_brief(llm, ranker.store, story_id, req.as_of, req.lang)
     except AssistantError as e:
         raise HTTPException(502, "assistant unavailable") from e
     if brief.grounded:

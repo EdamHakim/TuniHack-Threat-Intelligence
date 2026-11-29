@@ -61,7 +61,7 @@ def store() -> Store:
 
 def brief(store: Store, reply: str | None, lang: str = "en"):
     llm = FakeLlm(reply)
-    return write_story_brief(llm, store, CVE, D, lang, ["Acme Gateway"]), llm
+    return write_story_brief(llm, store, CVE, D, lang), llm
 
 
 def test_texts_after_as_of_never_reach_the_prompt(store):
@@ -107,4 +107,9 @@ def test_no_texts_skips_the_llm():
 def test_prompt_rules(store):
     assert "Never give remediation" in BRIEF_SYSTEM and "UNKNOWN" in BRIEF_SYSTEM
     _, llm = brief(store, "UNKNOWN", "fr")
-    assert "French" in llm.prompts[0][1] and "Acme Gateway" in llm.prompts[0][1]
+    assert "French" in llm.prompts[0][1]
+
+
+def test_products_come_from_the_dated_cve_record(store):
+    _, llm = brief(store, "UNKNOWN")
+    assert "Products: Acme Gateway" in llm.prompts[0][1]
