@@ -5,8 +5,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import shap
 
-from tunihack_ti.model.explain import NO_ADVISORY_SOURCE, contested, explain
+from tunihack_ti.model.explain import NO_ADVISORY_SOURCE, _shap, contested, explain
+from tunihack_ti.model.features import build_matrix
 from tunihack_ti.model.train import fit
 
 _EN = json.loads((Path(__file__).parents[2] / "web/src/i18n/en.json").read_text("utf-8"))
@@ -48,9 +50,17 @@ def _pool(n: int, seed: int) -> pd.DataFrame:
 
 
 POOL = _pool(400, 1)
+# pool rows always carry day and cve_id; the rankers group on them
+POOL = POOL.assign(
+    day=[date(2024, 5, 1) - timedelta(days=i % 4) for i in range(len(POOL))],
+    cve_id=[f"CVE-1-{i}" for i in range(len(POOL))],
+)
 
 
-@pytest.fixture(scope="module", params=["lightgbm", "random_forest", "xgboost", "logreg"])
+@pytest.fixture(
+    scope="module",
+    params=["lightgbm", "random_forest", "xgboost", "logreg", "lightgbm_rank", "xgboost_plain"],
+)
 def fitted(request):
     return fit(request.param, POOL, ["CWE-79", "CWE-89"])
 
@@ -109,3 +119,13 @@ def test_contested_is_per_day():
         }
     )
     assert contested(f, 0.6).tolist() == [True, False, True, False, False]
+
+
+@pytest.mark.parametrize("name", ["lightgbm", "xgboost"])
+def test_native_contributions_match_shap(name):
+    f = fit(name, POOL, [])
+    X = build_matrix(POOL.head(50), f.cwes, impute=f.impute)
+    X = X.reindex(columns=f.columns, fill_value=0.0)
+    ref = np.asarray(shap.TreeExplainer(f.model)(X).values)
+    ref = ref[:, :, -1] if ref.ndim == 3 else ref
+    assert np.allclose(_shap(f, X), ref, atol=1e-4)

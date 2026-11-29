@@ -5,6 +5,7 @@ import os
 import numpy as np
 import pandas as pd
 import shap
+import xgboost
 from joblib import Parallel, delayed
 
 from tunihack_ti.model.features import NUMERIC, build_matrix
@@ -45,6 +46,11 @@ def _shap(f: Fitted, X: pd.DataFrame) -> np.ndarray:
         scaler, lr = f.model.steps[0][1], f.model.steps[1][1]  # pyright: ignore[reportAttributeAccessIssue]
         Z = scaler.transform(X)
         return lr.coef_[0] * (Z - Z.mean(axis=0))
+    if f.name.startswith("lightgbm"):  # native TreeSHAP: multithreaded, minutes not hours
+        return np.asarray(f.model.predict(X, pred_contrib=True))[:, :-1]  # pyright: ignore[reportAttributeAccessIssue]
+    if f.name.startswith("xgboost"):
+        booster = f.model.get_booster()  # pyright: ignore[reportAttributeAccessIssue]
+        return np.asarray(booster.predict(xgboost.DMatrix(X), pred_contribs=True))[:, :-1]
     # tree SHAP is single-threaded: split the rows across all cores
     chunks = np.array_split(np.arange(len(X)), min(_CORES, max(1, len(X) // 2000)))
     parts = Parallel(n_jobs=len(chunks))(delayed(_tree_shap)(f.model, X.iloc[i]) for i in chunks)
