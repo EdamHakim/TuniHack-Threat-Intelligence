@@ -217,7 +217,7 @@ uv run python -m tunihack_ti.ingest                  # rebuild data/snapshot/ fr
 uv run python -m tunihack_ti.ingest --update         # add new rows on top of the snapshot (same as `make update`)
 ```
 
-The assistant (F10) needs `ANTHROPIC_API_KEY` in `.env`. Without it, `GET /ask/status` reports it disabled, the panel is hidden and `POST /ask` answers 503; nothing else depends on it. Answers that cite no story, or a story outside the list on screen, come back with `grounded: false` and the panel shows "I don't know from the available data".
+The assistant (F10) needs `LLM_API_KEY` in `.env` (an OpenAI key for the default `openai/gpt-4.1-mini`; any [LiteLLM](https://docs.litellm.ai/) model string works in `config/settings.yaml`). Without it, `GET /ask/status` reports it disabled, the panel is hidden and `POST /ask` answers 503; nothing else depends on it. Answers that cite no story, or a story outside the list on screen, come back with `grounded: false` and the panel shows "I don't know from the available data".
 
 ### Fresh data
 
@@ -274,7 +274,7 @@ Kept up to date from hour one, as the rules require. Full list, with licences an
 | CERT-FR advisories and alerts | Public API | Correlation and trend signals (French) |
 | ANCS / tunCERT vulnerability bulletins | Public web pages | Local Tunisian signals (French / Arabic) |
 | scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models and reason codes (F4 branch; not on `main` yet) |
-| Claude API (swappable) | External LLM API | Grounded Q&A panel only; it never ranks |
+| OpenAI API via LiteLLM (swappable) | External LLM API | Grounded Q&A panel only; it never ranks |
 | Claude Code (Anthropic) | Development tool (AI coding assistant) | Helped write code, tests and docs, all reviewed by the team |
 
 ## What we built vs reused
