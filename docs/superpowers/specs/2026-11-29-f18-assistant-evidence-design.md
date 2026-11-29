@@ -37,3 +37,4 @@ In the existing "Ask the assistant" panel, "How often are you right?" / « Quell
 
 - The window metrics cover the whole window even during a replay. They describe the system, not a day, and the UI's evaluation panel already shows them. Only the misses list is cut at `as_of`.
 - The number check only applies to answers that cite the evidence, so F10's existing answers aren't affected.
+- Known limit: the number check reads digits only. A number written as a word ("ten percent", "dix pour cent") is not checked; the prompt tells the model to quote numbers exactly as written.

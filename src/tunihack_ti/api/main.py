@@ -285,7 +285,11 @@ def evidence_file(settings: Settings) -> dict[str, Any] | None:
     for window in ("test", "validate"):
         path = settings.evaluate.out_dir / f"evidence-{window}.json"
         if path.exists():
-            return json.loads(path.read_text("utf-8"))
+            try:
+                evidence = json.loads(path.read_text("utf-8"))
+            except ValueError:
+                return None  # a half-written file must not take /ask down with it
+            return evidence if isinstance(evidence, dict) else None
     return None
 
 
@@ -322,7 +326,10 @@ def ask(
     else:
         ranked = cached_profile_rank(ranker, req.profile, req.as_of, settings.k)
     try:
-        evidence = evidence_block(evidence_file(settings), req.as_of)
+        try:
+            evidence = evidence_block(evidence_file(settings), req.as_of)
+        except (KeyError, TypeError, ValueError):
+            evidence = evidence_block(None, req.as_of)  # a partial file: answer from the list
         return answer_question(llm, req.question, ranked, evidence)
     except AssistantError as e:
         raise HTTPException(502, "assistant unavailable") from e

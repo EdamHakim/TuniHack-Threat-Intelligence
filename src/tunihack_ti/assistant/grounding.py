@@ -11,7 +11,9 @@ from tunihack_ti.assistant.evidence import EVIDENCE_ID, NO_EVIDENCE, EvidenceBlo
 UNKNOWN = "UNKNOWN"
 BRACKET = re.compile(r"\[([^\[\]]+)\]")
 CVE_ID = re.compile(r"\bCVE-\d{4}-\d{4,}\b", re.IGNORECASE)  # chat users type cve-…
-NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+# whole dates and numbers with their % sign: a KEV date's "07" never vouches for "7",
+# and "1.6%" never for "1.6"
+NUMBER = re.compile(r"\d{4}-\d{2}-\d{2}|\d+(?:[.,]\d+)?(?:\s*%)?")
 
 SYSTEM = f"""You answer questions about a ranked list of vulnerability threat stories.
 The list is computed by a separate model; you never rank, re-order or re-score anything.
@@ -61,8 +63,9 @@ def ground(answer: str | None, allowed: set[str]) -> AskResponse:
 
 
 def numbers(text: str) -> set[str]:
-    """Number tokens, with a decimal comma read as a point; CVE ids are not numbers."""
-    return {n.replace(",", ".") for n in NUMBER.findall(CVE_ID.sub(" ", text))}
+    """Number, percentage and date tokens; a decimal comma reads as a point ("3,9 %" = "3.9%").
+    CVE ids are not numbers. shortcut: "1,234" reads as 1.234, so such an answer falls back."""
+    return {re.sub(r"\s", "", n).replace(",", ".") for n in NUMBER.findall(CVE_ID.sub(" ", text))}
 
 
 def answer_question(

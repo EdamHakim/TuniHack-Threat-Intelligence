@@ -193,3 +193,21 @@ def test_no_evidence_block_still_says_so():
     llm = FakeLlm("Langflow first [CVE-2025-3248].")
     assert answer_question(llm, "Which first?", ranked()).grounded
     assert "No evaluation evidence is available." in llm.prompts[0][1]
+
+
+def test_dates_do_not_vouch_for_made_up_numbers(evidence):
+    # real evidence lists many KEV dates; their day/month parts must not count as shown numbers
+    evidence["sources"][0]["misses"].append({"cve_id": "CVE-2025-3333", "kev_added": "2025-07-10"})
+    _, r = ask_evidence("Precision is about 10% [EVIDENCE].", evidence)
+    assert not r.grounded
+
+
+def test_bare_number_cannot_borrow_a_percentage(evidence):
+    # burst.base_rate is "1.6%": a derived "1.6 times" ratio is not a quoted number
+    _, r = ask_evidence("Precision@20 is 3.9%, about 1.6 times EPSS [EVIDENCE].", evidence)
+    assert not r.grounded
+
+
+def test_made_up_date_falls_back(evidence):
+    _, r = ask_evidence("We missed [CVE-2025-1111], added to KEV on 2025-07-21.", evidence)
+    assert not r.grounded

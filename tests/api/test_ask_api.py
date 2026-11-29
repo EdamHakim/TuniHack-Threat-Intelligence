@@ -106,3 +106,9 @@ def test_prompt_includes_evidence_cut_at_as_of(client, tmp_path, evidence):
 def test_no_evidence_file_still_answers(client, tmp_path):
     llm = ask_with_evidence_dir(client, tmp_path)
     assert "No evaluation evidence is available." in llm.user
+
+
+def test_broken_evidence_file_still_answers(client, tmp_path):
+    (tmp_path / "evidence-test.json").write_text('{"window": ', "utf-8")
+    llm = ask_with_evidence_dir(client, tmp_path)
+    assert "No evaluation evidence is available." in llm.user
