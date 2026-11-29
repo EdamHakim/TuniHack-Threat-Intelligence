@@ -2,7 +2,7 @@
 
 **TuniHack 12.0 · Threat Intelligence track** · Theme: *Smart Threats, Smarter Defense*
 
-> **Status (29 Nov 2026): working prototype.** On the held-out test window (Jul 2025 → Jun 2026) it beats sorting by CVSS and by EPSS on precision@20 and catches 60 of 134 later-exploited CVEs; see [Results](#results-on-unseen-data). The data store, ranking, threat stories, trend alarms, Time Machine, Threat Map and bilingual UI run offline from the committed snapshot. The ranking uses the exploitation model (F4) as its likelihood (`rank.likelihood: model`). On a machine without `data/model/scores.parquet` (it is not committed: ~4 h to compute with `make model`), it falls back to EPSS as of each day. The assistant (F10) runs when `LLM_API_KEY` is set in `.env`. See [What works and what does not](#what-works-and-what-does-not).
+> **Status (29 Nov 2026): working prototype.** On the held-out test window (Jul 2025 → Jun 2026) it beats sorting by CVSS and by EPSS on precision@20 and catches 60 of 134 later-exploited CVEs; see [Results](#results-on-unseen-data). The data store, ranking, threat stories, trend alarms, Time Machine, Threat Map and bilingual UI run offline from the committed snapshot. The ranking uses the exploitation model (F4) as its likelihood (`rank.likelihood: model`). On a machine without `data/model/scores.parquet` (it is not committed: ~4 h to compute with `make model`), it falls back to EPSS as of each day. The assistant (F10) runs once the local LiteLLM proxy and `LLM_API_KEY` are set up (see [How to run](#how-to-run)). See [What works and what does not](#what-works-and-what-does-not).
 
 ## The problem
 
@@ -23,7 +23,7 @@ The prototype turns the daily flood into a **short, ranked, explained list of wh
 
 **The Time Machine.** Drag a date slider into the past: the prototype rebuilds the world using only data that existed that day, ranks it, then plays forward to the day CISA confirmed exploitation. The counter shows how many days ahead we flagged it. The demo is our held-out evaluation, made visible.
 
-New to the project? Start with [docs/EXPLAINED.md](docs/EXPLAINED.md), a plain-language walkthrough of everything. Full design: [docs/DESIGN.md](docs/DESIGN.md).
+New to the project? Start with [docs/EXPLAINED.md](docs/EXPLAINED.md), a plain-language walkthrough of everything. Full design: [docs/DESIGN.md](docs/DESIGN.md). Written report: [docs/report/report.pdf](docs/report/report.pdf) (LaTeX source alongside).
 
 ## Who it is for
 
@@ -269,8 +269,8 @@ Status as of 29 Nov 2026.
 - **Threat stories (F3):** one story per CVE, with its CERT-FR, ANCS, PoC and KEV timeline. Stories are not grouped by product family.
 - **Ranking (F5)** and **explanation panel (F6):** real CVEs, relevance and trend bonus, with source and date on every fact. With the model's scores present, the reasons are the model's SHAP factors and the contested flag is set; on the EPSS fallback they are EPSS as of the day, the matched product families (or "not in your products") and the AI-stack tag.
 - **Time Machine (F8):** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet). Before `evaluate.replay` has run, the misses list reads "No misses so far". It replays the model's ranking. Its events need `evaluate.replay` to have run.
-- **Assistant (F10):** grounded Q&A over the ranked list on screen, in English or French, with citation checks; it also answers accuracy/misses questions from the evaluation evidence (F18), quoting only numbers it was shown; tested with a stubbed LLM, not yet against the live API.
-- **Story brief (F15):** a "Write AI summary" button in the story panel; 2–3 sentences from that story's CVE description and advisory titles dated on or before the day, each citing its source and date, saved to `data/briefs/` so a written brief is served offline. Tested with a stubbed LLM, not yet against the live API.
+- **Assistant (F10):** grounded Q&A over the ranked list on screen, in English or French, with citation checks; it also answers accuracy/misses questions from the evaluation evidence (F18), quoting only numbers it was shown; run against the live Azure OpenAI API, and covered by tests with a stubbed LLM.
+- **Story brief (F15):** a "Write AI summary" button in the story panel; 2–3 sentences from that story's CVE description and advisory titles dated on or before the day, each citing its source and date, saved to `data/briefs/` so a written brief is served offline. Run against the live Azure OpenAI API, and covered by tests with a stubbed LLM.
 - **Evidence (E1):** the validation-window evidence and burst backtest regenerate from code; the test window was scored once, on 29 Nov 2026, with the F4 model (`eval/evidence-test.md`; a rerun is refused while `eval/evidence-test.json` exists, so `make evidence` now refuses by design and validation numbers regenerate with `make evidence-validate`).
 
 **Exploitation model (F4):** random forest, validation precision@20 0.052 against EPSS 0.039 (`eval/model_selection.json`). It needs `data/model/scores.parquet` from `make model`; without it the ranking falls back to EPSS.
@@ -299,7 +299,7 @@ Kept up to date from hour one, as the rules require. Full list, with licences an
 | NVD CVE JSON 2.0 yearly feeds | Public dataset | CVSS for the CVSS baseline only |
 | CVE.org `cvelistV5` | Public dataset | CNA-provided affected products, CWE, CVSS as published |
 | CISA KEV catalog | Public dataset | Label: CVEs confirmed exploited and the date added |
-| CISA Vulnrichment (SSVC) | Public dataset | `automatable` and `technical impact` features |
+| CISA Vulnrichment (SSVC) | Public dataset | Missing-data check only; not a model feature (its dates leak the label) |
 | FIRST EPSS (daily history) | Public API / dataset | Model feature and baseline; also the default likelihood |
 | PoC-in-GitHub index | Public dataset | Proof-of-concept metadata only (no code) |
 | CERT-FR advisories and alerts | Public API | Correlation and trend signals (French) |
