@@ -127,3 +127,13 @@ def test_question_naming_an_unlisted_id_does_not_force_fallback():
 
 def test_prompt_has_comparison_rule():
     assert "ranks above another" in SYSTEM and "cite both" in SYSTEM
+
+
+def test_lowercase_ids_in_the_question_are_enforced():
+    q = "why is cve-2025-3248 above cve-2025-29927?"
+    r = answer_question(FakeLlm("It ranks first [CVE-2025-3248]."), q, ranked())
+    assert not r.grounded
+
+
+def test_lowercase_unlisted_cve_in_the_answer_is_blocked():
+    assert not ground("Like cve-2020-0001 [CVE-2025-3248].", ALLOWED).grounded

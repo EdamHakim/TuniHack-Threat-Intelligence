@@ -9,7 +9,7 @@ from tunihack_ti.assistant.client import LlmClient
 
 UNKNOWN = "UNKNOWN"
 BRACKET = re.compile(r"\[([^\[\]]+)\]")
-CVE_ID = re.compile(r"\bCVE-\d{4}-\d{4,}\b")
+CVE_ID = re.compile(r"\bCVE-\d{4}-\d{4,}\b", re.IGNORECASE)  # chat users type cve-…
 
 SYSTEM = f"""You answer questions about a ranked list of vulnerability threat stories.
 The list is computed by a separate model; you never rank, re-order or re-score anything.
@@ -47,7 +47,7 @@ def ground(answer: str | None, allowed: set[str]) -> AskResponse:
         return AskResponse(answer="", story_ids=[], grounded=False)
     cited = cited_ids(answer)
     # unbracketed CVE ids count too, so outside knowledge cannot ride along with one good citation
-    named = set(cited) | set(CVE_ID.findall(answer))
+    named = set(cited) | {i.upper() for i in CVE_ID.findall(answer)}
     if not cited or not named <= allowed:
         return AskResponse(answer="", story_ids=[], grounded=False)
     return AskResponse(answer=answer.strip(), story_ids=cited, grounded=True)
@@ -60,6 +60,7 @@ def answer_question(
     allowed = set(ranked_ids(ranked))
     r = ground(llm.complete(SYSTEM, user), allowed)
     # a comparison must cite every listed story the question names, not just one side
-    if r.grounded and not (set(CVE_ID.findall(question)) & allowed) <= set(r.story_ids):
+    asked = {i.upper() for i in CVE_ID.findall(question)} & allowed
+    if r.grounded and not asked <= set(r.story_ids):
         return AskResponse(answer="", story_ids=[], grounded=False)
     return r
