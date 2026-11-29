@@ -2,7 +2,7 @@
 
 **TuniHack 12.0 · Threat Intelligence track** · Theme: *Smart Threats, Smarter Defense*
 
-> **Status (28 Nov 2026): working prototype.** The data store, ranking, threat stories, trend alarms, Time Machine, Threat Map and bilingual UI run offline from the committed snapshot. The trained exploitation model (F4) and the assistant (F10) are not on `main` yet, so the ranking uses EPSS as of each day as its likelihood. See [What works and what does not](#what-works-and-what-does-not). Commands marked *planned* have not been run yet.
+> **Status (28 Nov 2026): working prototype.** The data store, ranking, threat stories, trend alarms, Time Machine, Threat Map and bilingual UI run offline from the committed snapshot. The exploitation model (F4) is built, but its scores are not committed (they take ~4 h to compute), so the ranking uses EPSS as of each day as its likelihood by default; after `make model` has written `data/model/scores.parquet`, set `rank.likelihood: model` in `config/settings.yaml` to rank with the model. The assistant (F10) is not built. See [What works and what does not](#what-works-and-what-does-not). Commands marked *planned* have not been run yet.
 
 ## The problem
 
@@ -14,7 +14,7 @@ The prototype turns the daily flood into a **short, ranked, explained list of wh
 
 1. **Collect** public feeds: NVD, CVE.org, CISA KEV, CISA Vulnrichment, FIRST EPSS, public proof-of-concept metadata, CERT-FR and ANCS/tunCERT advisories.
 2. **Correlate** related items into *threat stories* (one story per CVE, linking its advisories, proofs of concept and KEV entry).
-3. **Prioritise** with a machine-learning model (F4, on its own branch; EPSS as of the day stands in on `main`) that predicts which CVEs will be confirmed exploited (added to CISA KEV) within 90 days, weighted by the product families the user cares about. Every rank shows its top 3 reasons.
+3. **Prioritise** with a machine-learning model (F4; EPSS as of the day stands in until the model's scores are computed) that predicts which CVEs will be confirmed exploited (added to CISA KEV) within 90 days, weighted by the product families the user cares about. Every rank shows its top 3 reasons.
 4. **Spot emerging trends** with burst detection per product family (CUSUM / EWMA).
 
 **The Time Machine.** Drag a date slider into the past: the prototype rebuilds the world using only data that existed that day, ranks it, then plays forward to the day CISA confirmed exploitation. The counter shows how many days ahead we flagged it. The demo is our held-out evaluation, made visible.
@@ -27,7 +27,7 @@ The IT lead of a Tunisian SME (one person, no SOC) who must decide what to patch
 
 ## Architecture
 
-> Read it top to bottom: public feeds become rows stamped with the day they became public, every part of the engine answers *as of day D*, and the API serves the result to the web app. **Red** = the label we predict, never an input. **Dashed** = not built yet. The **likelihood** box uses EPSS as of D until the F4 model (on its own branch) replaces it. Details: [docs/EXPLAINED.md](docs/EXPLAINED.md#how-it-works-in-detail).
+> Read it top to bottom: public feeds become rows stamped with the day they became public, every part of the engine answers *as of day D*, and the API serves the result to the web app. **Red** = the label we predict, never an input. **Dashed** = not built yet. The **likelihood** box uses EPSS as of D by default; the F4 model replaces it once its scores are computed. Details: [docs/EXPLAINED.md](docs/EXPLAINED.md#how-it-works-in-detail).
 
 ```mermaid
 flowchart TB
@@ -46,7 +46,7 @@ flowchart TB
 
   subgraph ENG["④ engine · everything as of day D"]
     COR["<b>correlate</b><br/>threat stories"]
-    LIK["<b>likelihood</b><br/>EPSS as of D<br/><i>F4 model next</i>"]
+    LIK["<b>likelihood</b><br/>EPSS as of D<br/><i>or the F4 model</i>"]
     TR["<b>trends</b><br/>EWMA + CUSUM bursts"]
     RK["<b>rank → top 20</b><br/>likelihood × relevance<br/>× momentum<br/>+ reason codes"]
     PROF[/"profile<br/>product families"/]
@@ -94,10 +94,10 @@ flowchart TB
 | Layer | Technology |
 |---|---|
 | **Data** | DuckDB (analytics) and a Parquet snapshot, behind one `store` module; Postgres later for user data |
-| **Engine** | Python 3.12, uv, rapidfuzz, httpx; scikit-learn, LightGBM, XGBoost, SHAP on the F4 branch |
+| **Engine** | Python 3.12, uv, rapidfuzz, httpx; scikit-learn, LightGBM, XGBoost, SHAP for F4 |
 | **API** | FastAPI + pydantic, settings from `config/settings.yaml` |
 | **Web** | React + Vite + TypeScript, Tailwind CSS v4, react-force-graph, English / French |
-| **AI** | Exploitation model trained by us (F4 branch); an external LLM only for the grounded Q&A panel (F10, not built) |
+| **AI** | Exploitation model trained by us (F4); an external LLM only for the grounded Q&A panel (F10, not built) |
 | **Checks** | ruff, basedpyright, pytest (leakage tests and acceptance cases) |
 
 <details>
@@ -122,7 +122,7 @@ flowchart LR
 | **Reasons** | top 3 SHAP factors, returned as codes and values; the UI renders them in English or French | reasons come from the model, never invented |
 | **Relevance** | matches the profile's product families (internet-facing, internal, dev-only) on the CNA `affected` data, with a fuzzy fallback | "threats to products like yours", never an audit |
 | **Trend bonus** | product families and CWEs with a burst alarm | emerging trends move up |
-| **Output** | top 20 stories, a global-watch tab, and a contested flag when CVSS, EPSS and our score disagree (waits on F4) | a CVSS 9.8 in software you don't run is visibly ranked low, with its reason |
+| **Output** | top 20 stories, a global-watch tab, and a contested flag when CVSS, EPSS and our score disagree (F4 model only) | a CVSS 9.8 in software you don't run is visibly ranked low, with its reason |
 
 </details>
 
@@ -206,7 +206,7 @@ uv run ruff check . && uv run ruff format --check . && uv run basedpyright && uv
 # evidence: precision@20, recall@20, lead time, AUC-PR vs CVSS/EPSS, misses → eval/
 uv run python -m tunihack_ti.evaluate --window validate   # validation window, ~1.5 min (same as `make evidence-validate`); fills /evaluation
 uv run python -m tunihack_ti.evaluate.replay          # Time Machine events → eval/replay-test.json, ~20 min (same as `make replay`); fills /replay/events
-make evidence                                         # planned: final run, scores the test window once, after the F4 model lands
+make evidence                                         # planned: final run, scores the test window once, with the F4 model
                                                       # = uv run python -m tunihack_ti.evaluate.replay && uv run python -m tunihack_ti.evaluate --window validate --window test
 
 # exploitation model (F4)
@@ -241,11 +241,13 @@ Status as of 28 Nov 2026, from [docs/FEATURES.md](docs/FEATURES.md).
 
 **Partly works:**
 - **Threat stories (F3):** one story per CVE, with its CERT-FR, ANCS, PoC and KEV timeline. Stories are not grouped by product family.
-- **Ranking (F5)** and **explanation panel (F6):** real CVEs, relevance and trend bonus, with source and date on every fact. Likelihood is EPSS as of the day, so the reasons are EPSS as of the day, the matched product families (or "not in your products") and the AI-stack tag, not the model's SHAP factors. The contested flag waits on F4.
-- **Time Machine (F8):** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet). Before `evaluate.replay` has run, the misses list reads "No misses so far". It replays the EPSS-based ranking until F4 lands, Its events need `evaluate.replay` to have run.
+- **Ranking (F5)** and **explanation panel (F6):** real CVEs, relevance and trend bonus, with source and date on every fact. Likelihood is EPSS as of the day, so the reasons are EPSS as of the day, the matched product families (or "not in your products") and the AI-stack tag, not the model's SHAP factors. With `rank.likelihood: model`, the reasons are the model's SHAP factors and the contested flag is set.
+- **Time Machine (F8):** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet). Before `evaluate.replay` has run, the misses list reads "No misses so far". It replays the EPSS-based ranking unless `rank.likelihood: model` is set. Its events need `evaluate.replay` to have run.
 - **Evidence (E1):** the validation-window evidence and burst backtest regenerate from code. The test window has not been scored: that happens once, with the chosen model.
 
-**Does not work yet:** the trained exploitation model (F4, on its own branch); the grounded assistant (F10) and the other LLM features (F15–F19); the Tunisian scam-trend panel (F13); meaning-based links (S1); ATT&CK mapping (S2); reading advisories without a CVE ID (F20).
+**Works, off by default:** the exploitation model (F4): random forest, validation precision@20 0.052 against EPSS 0.039 (`eval/model_selection.json`); after `make model` has written `data/model/scores.parquet`, set `rank.likelihood: model` in `config/settings.yaml`.
+
+**Does not work yet:** the grounded assistant (F10) and the other LLM features (F15–F19); the Tunisian scam-trend panel (F13); meaning-based links (S1); ATT&CK mapping (S2); reading advisories without a CVE ID (F20).
 
 ## Repository layout
 
@@ -270,18 +272,18 @@ Kept up to date from hour one, as the rules require. Full list, with licences an
 | CVE.org `cvelistV5` | Public dataset | CNA-provided affected products, CWE, CVSS as published |
 | CISA KEV catalog | Public dataset | Label: CVEs confirmed exploited and the date added |
 | CISA Vulnrichment (SSVC) | Public dataset | `automatable` and `technical impact` features |
-| FIRST EPSS (daily history) | Public API / dataset | Likelihood until F4 lands, then a model feature; and a baseline |
+| FIRST EPSS (daily history) | Public API / dataset | Model feature and baseline; also the default likelihood |
 | PoC-in-GitHub index | Public dataset | Proof-of-concept metadata only (no code) |
 | CERT-FR advisories and alerts | Public API | Correlation and trend signals (French) |
 | ANCS / tunCERT vulnerability bulletins | Public web pages | Local Tunisian signals (French / Arabic) |
-| scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models and reason codes (F4 branch; not on `main` yet) |
+| scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models and reason codes (F4) |
 | Claude API (swappable) | External LLM API | Grounded Q&A panel only; it never ranks (not built yet) |
 | Claude Code (Anthropic) | Development tool (AI coding assistant) | Helped write code, tests and docs, all reviewed by the team |
 
 ## What we built vs reused
 
 - **Reused:** public datasets above, open-source ML libraries, an external LLM for the Q&A panel.
-- **Built by us:** the point-in-time data store, the exploitation model and its features (F4 branch), correlation into threat stories, burst detection, the ranking and reason codes, the Time Machine, the Live Threat Map, the bilingual UI, and the evaluation pipeline.
+- **Built by us:** the point-in-time data store, the exploitation model and its features (F4), correlation into threat stories, burst detection, the ranking and reason codes, the Time Machine, the Live Threat Map, the bilingual UI, and the evaluation pipeline.
 
 ## Limitations (summary)
 
