@@ -2,7 +2,7 @@
 
 **TuniHack 12.0 · Threat Intelligence track** · Theme: *Smart Threats, Smarter Defense*
 
-> **Status (28 Nov 2026): working prototype.** The data store, ranking, threat stories, trend alarms, Time Machine, Threat Map and bilingual UI run offline from the committed snapshot. The exploitation model (F4) is built, but its scores are not committed (they take ~4 h to compute), so the ranking uses EPSS as of each day as its likelihood by default; after `make model` has written `data/model/scores.parquet`, set `rank.likelihood: model` in `config/settings.yaml` to rank with the model. The assistant (F10) runs when `LLM_API_KEY` is set in `.env`. See [What works and what does not](#what-works-and-what-does-not). Commands marked *planned* have not been run yet.
+> **Status (28 Nov 2026): working prototype.** The data store, ranking, threat stories, trend alarms, Time Machine, Threat Map and bilingual UI run offline from the committed snapshot. The ranking uses the exploitation model (F4) as its likelihood (`rank.likelihood: model`). On a machine without `data/model/scores.parquet` (it is not committed: ~4 h to compute with `make model`), it falls back to EPSS as of each day. The assistant (F10) runs when `LLM_API_KEY` is set in `.env`. See [What works and what does not](#what-works-and-what-does-not). Commands marked *planned* have not been run yet.
 
 ## The problem
 
@@ -27,7 +27,7 @@ The IT lead of a Tunisian SME (one person, no SOC) who must decide what to patch
 
 ## Architecture
 
-> Read it top to bottom: public feeds become rows stamped with the day they became public, every part of the engine answers *as of day D*, and the API serves the result to the web app. **Red** = the label we predict, never an input. **Dashed** = not built yet. The **likelihood** box uses EPSS as of D by default; the F4 model replaces it once its scores are computed. Details: [docs/EXPLAINED.md](docs/EXPLAINED.md#how-it-works-in-detail).
+> Read it top to bottom: public feeds become rows stamped with the day they became public, every part of the engine answers *as of day D*, and the API serves the result to the web app. **Red** = the label we predict, never an input. **Dashed** = not built yet. The **likelihood** box is the F4 model, or EPSS as of D where its scores are not on the machine. Details: [docs/EXPLAINED.md](docs/EXPLAINED.md#how-it-works-in-detail).
 
 ```mermaid
 flowchart TB
@@ -241,12 +241,12 @@ Status as of 28 Nov 2026, from [docs/FEATURES.md](docs/FEATURES.md).
 
 **Partly works:**
 - **Threat stories (F3):** one story per CVE, with its CERT-FR, ANCS, PoC and KEV timeline. Stories are not grouped by product family.
-- **Ranking (F5)** and **explanation panel (F6):** real CVEs, relevance and trend bonus, with source and date on every fact. Likelihood is EPSS as of the day, so the reasons are EPSS as of the day, the matched product families (or "not in your products") and the AI-stack tag, not the model's SHAP factors. With `rank.likelihood: model`, the reasons are the model's SHAP factors and the contested flag is set.
-- **Time Machine (F8):** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet). Before `evaluate.replay` has run, the misses list reads "No misses so far". It replays the EPSS-based ranking unless `rank.likelihood: model` is set. Its events need `evaluate.replay` to have run.
+- **Ranking (F5)** and **explanation panel (F6):** real CVEs, relevance and trend bonus, with source and date on every fact. With the model's scores present, the reasons are the model's SHAP factors and the contested flag is set; on the EPSS fallback they are EPSS as of the day, the matched product families (or "not in your products") and the AI-stack tag.
+- **Time Machine (F8):** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet). Before `evaluate.replay` has run, the misses list reads "No misses so far". It replays the model's ranking. Its events need `evaluate.replay` to have run.
 - **Assistant (F10):** grounded Q&A over the ranked list on screen, in English or French, with citation checks; tested with a stubbed LLM, not yet against the live API.
 - **Evidence (E1):** the validation-window evidence and burst backtest regenerate from code. The test window has not been scored: that happens once, with the chosen model.
 
-**Works, off by default:** the exploitation model (F4): random forest, validation precision@20 0.052 against EPSS 0.039 (`eval/model_selection.json`); after `make model` has written `data/model/scores.parquet`, set `rank.likelihood: model` in `config/settings.yaml`.
+**Exploitation model (F4):** random forest, validation precision@20 0.052 against EPSS 0.039 (`eval/model_selection.json`). It needs `data/model/scores.parquet` from `make model`; without it the ranking falls back to EPSS.
 
 **Does not work yet:** the other LLM features (F15–F19); the Tunisian scam-trend panel (F13); meaning-based links (S1); ATT&CK mapping (S2); reading advisories without a CVE ID (F20).
 

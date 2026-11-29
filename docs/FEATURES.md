@@ -71,12 +71,12 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 - Score = exploitation likelihood × relevance to the profile × trend bonus.
 - Top 20 stories in the main list; non-matching threats go to a "global watch" tab.
 - A critical CVE in software the user doesn't run is visibly ranked low, with the reason.
-- **Status:** live on `GET /rank` with relevance and trend bonus. The likelihood is EPSS as of D by default, or the F4 model with `rank.likelihood: model`.
+- **Status:** live on `GET /rank` with relevance and trend bonus. The likelihood is the F4 model (`rank.likelihood: model`), or EPSS as of D on a machine without `data/model/scores.parquet`.
 
 ### F6. Explanation panel
 - Score breakdown, top 3 reasons, matched product families, contested flag, source timeline and links to the public pages.
 - **Every fact shows its source and date** ("EPSS 0.42 · FIRST · 12 Mar 2025"). Missing data shows as "unknown", never filled in.
-- **Status:** live, with source and date on every fact. With the default EPSS likelihood, the reasons are EPSS as of the day, the matched product families (or "not in your products") and the AI-stack tag; with `rank.likelihood: model` they are the model's SHAP factors and the contested flag is set.
+- **Status:** live, with source and date on every fact. With the model's scores, the reasons are the model's SHAP factors and the contested flag is set; on the EPSS fallback they are EPSS as of the day, the matched product families (or "not in your products") and the AI-stack tag.
 
 ### F7. Emerging-trend alarms ✅
 - Daily counts per product family and per CWE, watched with CUSUM / EWMA burst detection.
@@ -91,7 +91,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 - **CVSS side-by-side toggle**: the plain CVSS list next to ours for the same day.
 - **Misses toggle**: confirmed-exploited CVEs we never ranked in the top 20, and why.
 - Two modes: Global (the evaluated ranking) and Profile (stories for a preset).
-- **Status:** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet) work; it replays the EPSS-based ranking unless `rank.likelihood: model` is set, and its events need `uv run python -m tunihack_ti.evaluate.replay`.
+- **Status:** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet) work; it replays the model's ranking, and its events need `uv run python -m tunihack_ti.evaluate.replay`.
 
 ### E1. Evidence pack
 - `make evidence` regenerates all metrics from code: precision@20, recall@20, lead times, false positives, false negatives, burst-alarm backtest, and the list of external tools.

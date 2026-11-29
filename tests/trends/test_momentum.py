@@ -47,7 +47,7 @@ def test_emerging_story_gets_momentum_bonus(tmp_path):
     store.replace_cves(rows)
 
     settings = get_settings().rank.model_copy(
-        update={"families_path": get_settings().rank.families_path}
+        update={"families_path": get_settings().rank.families_path, "likelihood": "epss"}
     )
     ranker = make_ranker(store, settings, pool_days=30, trends=CFG)
     profile = Profile(
@@ -65,7 +65,12 @@ def test_emerging_story_gets_momentum_bonus(tmp_path):
 def test_quiet_day_keeps_momentum_one():
     store = Store.open()
     store.replace_cves([cve("CVE-1", D - timedelta(days=5))])
-    ranker = make_ranker(store, get_settings().rank, pool_days=30, trends=CFG)
+    ranker = make_ranker(
+        store,
+        get_settings().rank.model_copy(update={"likelihood": "epss"}),
+        pool_days=30,
+        trends=CFG,
+    )
     profile = Profile(
         id="ai",
         name="ai",

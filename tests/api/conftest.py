@@ -12,7 +12,9 @@ from tunihack_ti.store import Store
 def empty_ranker() -> Iterator[None]:
     """An empty in-memory store, never the ~30 s snapshot load; tests needing data override it."""
     s = get_settings()
-    ranker = make_ranker(Store.open(), s.rank, s.pool_days, s.trends)
+    ranker = make_ranker(
+        Store.open(), s.rank.model_copy(update={"likelihood": "epss"}), s.pool_days, s.trends
+    )  # empty store
     reset_ranker()
     app.dependency_overrides[get_ranker] = lambda: ranker
     yield

@@ -187,7 +187,7 @@ curl "http://localhost:8000/rank?profile=ai-startup&as_of=2025-04-11"
 
 ### 7. The exploitation model (F4)
 
-The model replaces EPSS as the likelihood source once its scores are computed (`make model`, ~4 h) and `rank.likelihood: model` is set. Its design is in `docs/superpowers/specs/2026-11-28-f4-exploit-model-design.md`, with the boosted-model rerun in `docs/superpowers/specs/2026-11-29-f4-fair-gbm-rerun-design.md`. In short:
+The model is the likelihood source (`rank.likelihood: model`); where its scores (`make model`, ~4 h) are not on the machine, the ranking falls back to EPSS. Its design is in `docs/superpowers/specs/2026-11-28-f4-exploit-model-design.md`, with the boosted-model rerun in `docs/superpowers/specs/2026-11-29-f4-fair-gbm-rerun-design.md`. In short:
 
 - **Inputs, all as of D:**
   - the EPSS percentile, its 7-day change and its maximum so far, plus the EPSS model version;
