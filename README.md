@@ -23,7 +23,7 @@ The prototype turns the daily flood into a **short, ranked, explained list of wh
 
 **The Time Machine.** Drag a date slider into the past: the prototype rebuilds the world using only data that existed that day, ranks it, then plays forward to the day CISA confirmed exploitation. The counter shows how many days ahead we flagged it. The demo is our held-out evaluation, made visible.
 
-New to the project? Start with [docs/EXPLAINED.md](docs/EXPLAINED.md), a plain-language walkthrough of everything. Full design: [docs/DESIGN.md](docs/DESIGN.md). Written report: [docs/report/report.pdf](docs/report/report.pdf) (LaTeX source alongside).
+New to the project? Start with [docs/EXPLAINED.md](docs/EXPLAINED.md), a plain-language walkthrough of everything. Full design: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Who it is for
 
