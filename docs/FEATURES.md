@@ -92,7 +92,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 - **CVSS side-by-side toggle**: the plain CVSS list next to ours for the same day.
 - **Misses toggle**: confirmed-exploited CVEs we never ranked in the top 20, and why.
 - Two modes: Global (the evaluated ranking) and Profile (stories for a preset).
-- **Status:** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet) work; it replays the model's ranking, and its events need `uv run python -m tunihack_ti.evaluate.replay`.
+- **Status:** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet) work; it replays the model's ranking, and its events need `uv run python -m tunihack_ti.evaluate.replay`. A "Replay a real case" button plays CVE-2025-68613 (n8n) in global mode with the CVSS comparison, from its first day in the top 20 to its KEV date, 82 days later; playback waits for each day's lists to load.
 
 ### E1. Evidence pack
 - `make evidence` regenerates all metrics from code: precision@20, recall@20, lead times, false positives, false negatives, burst-alarm backtest, and the list of external tools.

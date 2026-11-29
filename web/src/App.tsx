@@ -35,6 +35,9 @@ const ThreatMap = lazy(() => import('./ThreatMap')) // the graph library only lo
 
 const LABEL_DAYS = 90 // frozen label window (AGENTS.md), used only for the hindsight marks
 const GLOBAL = ''
+// n8n: 24 days in our top 20 from 19 Dec 2025, 82 days before CISA KEV; the CVSS baseline never had it
+// (eval/replay-test.json, eval/evidence-test.json). Picked over one-day hits so it stays on screen.
+const SCENARIO_CVE = 'CVE-2025-68613'
 const NONE: StorySummary[] = []
 const STATE = 'grid justify-items-start gap-3.5 px-6 py-9' // empty, error and loading messages
 
@@ -63,6 +66,10 @@ export default function App() {
   const [events, setEvents] = useState<Load<ReplayEvent[]>>('loading')
   const [compare, setCompare] = useState(false)
   const [showMisses, setShowMisses] = useState(false)
+  const [stopAt, setStopAt] = useState<string | null>(null)
+  const [rankDay, setRankDay] = useState<string | null>(null) // the day the shown lists belong to
+  const [baselineDay, setBaselineDay] = useState<string | null>(null)
+  const [scenario, setScenario] = useState<'idle' | 'loading' | 'error'>('idle')
   const [baseline, setBaseline] = useState<Load<StorySummary[]>>('loading')
   const [aiOnly, setAiOnly] = useState(false)
   const [trends, setTrends] = useState<Load<TrendAlarm[]>>('loading')
@@ -109,9 +116,10 @@ export default function App() {
     setRank((r) => (typeof r === 'object' ? r : 'loading'))
     const q = new URLSearchParams({ as_of: asOf, ...(profileId ? { profile: profileId } : {}) })
     getJson<RankResponse | GlobalRankResponse>(`/rank?${q}`, ctl.signal)
-      .then((r) =>
-        setRank('cves' in r ? { mine: r.cves.map(cveAsStory), watch: [] } : { mine: r.stories, watch: r.global_watch }),
-      )
+      .then((r) => {
+        setRank('cves' in r ? { mine: r.cves.map(cveAsStory), watch: [] } : { mine: r.stories, watch: r.global_watch })
+        setRankDay(asOf)
+      })
       .catch(() => {
         if (!ctl.signal.aborted) setRank('error')
       })
@@ -135,7 +143,10 @@ export default function App() {
     setBaseline((b) => (typeof b === 'object' ? b : 'loading'))
     const q = new URLSearchParams({ as_of: asOf, baseline: 'cvss', ...(profileId ? { profile: profileId } : {}) })
     getJson<GlobalRankResponse>(`/rank?${q}`, ctl.signal)
-      .then((r) => setBaseline(r.cves.map(cveAsStory)))
+      .then((r) => {
+        setBaseline(r.cves.map(cveAsStory))
+        setBaselineDay(asOf)
+      })
       .catch(() => !ctl.signal.aborted && setBaseline('error'))
     return () => ctl.abort()
   }, [compare, profileId, asOf, retry])
@@ -160,6 +171,37 @@ export default function App() {
       .catch(() => !ctl.signal.aborted && setGraph('error'))
     return () => ctl.abort()
   }, [view, profileId, asOf, retry])
+
+  // any pause ends the real-case replay; Play then runs at the normal pace to the end of the window
+  useEffect(() => {
+    if (!playing) setStopAt(null)
+  }, [playing])
+
+  // the dates come from the global replay events, so the demo shows what the replay computed
+  const playScenario = () => {
+    setScenario('loading')
+    getJson<ReplayResponse>(`/replay/events?${new URLSearchParams({ from: TEST_FROM, to: TEST_TO })}`)
+      .then((r) => {
+        const e = r.events.find((x) => x.cve_id === SCENARIO_CVE)
+        if (!e?.first_top20) return setScenario('error')
+        setScenario('idle')
+        setProfileId(GLOBAL)
+        setWhatif(null)
+        setSetup(false)
+        setTab('mine')
+        setAiOnly(false)
+        // a stale list would reset the selection before the global one loads; retry refetches even if nothing else changed
+        setRank('loading')
+        setRankDay(null)
+        setRetry((n) => n + 1)
+        setSelected(SCENARIO_CVE)
+        setCompare(true)
+        setAsOf(e.first_top20 < TEST_FROM ? TEST_FROM : e.first_top20)
+        setStopAt(e.kev_date)
+        setPlaying(true)
+      })
+      .catch(() => setScenario('error'))
+  }
 
   useEffect(() => {
     // the family vocabulary POST /profiles accepts; until it loads the editor shows the current profile's families
@@ -347,6 +389,11 @@ export default function App() {
           setCompare={setCompare}
           showMisses={showMisses}
           setShowMisses={setShowMisses}
+          stopAt={stopAt}
+          ready={rankDay === asOf && (!compare || baselineDay === asOf)}
+          scenario={scenario}
+          scenarioCve={SCENARIO_CVE}
+          onScenario={playScenario}
         />
       </div>
 
