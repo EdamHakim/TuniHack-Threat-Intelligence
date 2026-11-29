@@ -2,6 +2,8 @@
 
 from datetime import date
 
+import pytest
+
 from tunihack_ti.api.schemas import (
     GlobalRankResponse,
     RankedCve,
@@ -98,3 +100,30 @@ def test_model_sees_only_the_ranked_list_and_the_question():
 
 def test_prompt_forbids_scenarios_and_ranking():
     assert "never rank" in SYSTEM and "Never describe what would happen" in SYSTEM
+
+
+Q_EN = "Why is CVE-2025-3248 above CVE-2025-29927?"
+Q_FR = "Pourquoi CVE-2025-3248 avant CVE-2025-29927 ?"
+
+
+@pytest.mark.parametrize("q", [Q_EN, Q_FR])
+def test_comparison_citing_both_passes(q):
+    llm = FakeLlm("Higher likelihood [CVE-2025-3248] than [CVE-2025-29927].")
+    r = answer_question(llm, q, ranked())
+    assert r.grounded and r.story_ids == ["CVE-2025-3248", "CVE-2025-29927"]
+
+
+@pytest.mark.parametrize("q", [Q_EN, Q_FR])
+def test_comparison_citing_one_falls_back(q):
+    r = answer_question(FakeLlm("It ranks first [CVE-2025-3248]."), q, ranked())
+    assert not r.grounded and r.answer == ""
+
+
+def test_question_naming_an_unlisted_id_does_not_force_fallback():
+    q = "Is CVE-2020-0001 above CVE-2025-3248?"
+    r = answer_question(FakeLlm("Top item [CVE-2025-3248]."), q, ranked())
+    assert r.grounded
+
+
+def test_prompt_has_comparison_rule():
+    assert "ranks above another" in SYSTEM and "cite both" in SYSTEM
