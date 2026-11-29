@@ -70,6 +70,7 @@
   "kind.kev": "Confirmed exploited by CISA",
   "action.retry": "Try again",
   "reason.cvss": "CVSS {value}",
+  "reason.age_days": "Published {value} days ago",
   "badge.later": "Confirmed later",
   "tm.aria": "Time Machine",
   "tm.kicker": "Time Machine · test window",

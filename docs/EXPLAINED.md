@@ -185,9 +185,9 @@ With EPSS standing in, the example shows the **pipeline**, not the model's skill
 curl "http://localhost:8000/rank?profile=ai-startup&as_of=2025-04-11"
 ```
 
-### 7. The exploitation model (F4, on its own branch)
+### 7. The exploitation model (F4)
 
-The model replaces EPSS as the likelihood source. Its design is in `docs/superpowers/specs/2026-11-28-f4-exploit-model-design.md` on branch `feature/5-exploit-model`; it is not on `main` yet. In short:
+The model replaces EPSS as the likelihood source once its scores are computed (`make model`, ~4 h) and `rank.likelihood: model` is set. Its design is in `docs/superpowers/specs/2026-11-28-f4-exploit-model-design.md`, with the boosted-model rerun in `docs/superpowers/specs/2026-11-29-f4-fair-gbm-rerun-design.md`. In short:
 
 - **Inputs, all as of D:**
   - the EPSS percentile, its 7-day change and its maximum so far, plus the EPSS model version;
@@ -198,10 +198,11 @@ The model replaces EPSS as the likelihood source. Its design is in `docs/superpo
   - the CVE's age in days.
 - **Never used as inputs:** KEV, SSVC (the example's SSVC row shows why), NVD enrichment, PoC stars and the description text, because publishers edit descriptions after exploitation.
 - **Missing values stay missing:** an explicit "missing" marker, never a filled-in number.
-- **Four models are compared:** logistic regression, random forest, LightGBM and XGBoost. Each is trained on every 5th pool day up to 2 Oct 2024, so that no training label reaches into 2025. The step of 5 days cycles through the weekdays.
-- **Rare positives are weighted up.** In LightGBM and XGBoost, monotone constraints make sure that more proofs of concept, more advisories, a higher EPSS or more past vendor KEV entries can only raise the score.
+- **Eight models are compared:** logistic regression, random forest, and LightGBM and XGBoost each three ways (rare positives weighted up, unweighted, and ranking within each day). Each is trained on every 5th pool day up to 2 Oct 2024, so that no training label reaches into 2025. The step of 5 days cycles through the weekdays.
+- **Monotone constraints:** in LightGBM and XGBoost, monotone constraints make sure that more proofs of concept, more advisories, a higher EPSS or more past vendor KEV entries can only raise the score.
 - **The winner** is the model with the best mean daily precision@20 on the validation window. It is refit on data up to 1 Apr 2025, so its 90-day labels are known before the test year starts.
 - **Scores are precomputed** for every day. Each day's top-3 **SHAP** factors become the reasons.
+- **Result (validation window):** the random forest wins with precision@20 0.052 (95% week-block interval 0.034–0.070), against EPSS 0.039 and CVSS 0.014; the full table is in `eval/model_selection.json`. The random forest has no monotone constraint, so an extra advisory can occasionally lower a score.
 
 ### 8. Replaying the past (`evaluate.replay` and the Time Machine)
 

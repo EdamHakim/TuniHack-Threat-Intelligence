@@ -1,6 +1,6 @@
 """F5 ranking: score = likelihood × relevance to the profile × momentum, as of day D.
 
-Momentum and emerging come from F7 trend alarms; contested waits on F4.
+Momentum and emerging come from F7 trend alarms; contested comes from F4.
 """
 
 from collections import OrderedDict
@@ -113,7 +113,7 @@ class Ranker:
                 cve_id=r.cve_id,
                 score=breakdown(r),
                 reasons=[*r.likelihood.reasons, *ai_reason(r)],
-                contested=False,
+                contested=r.likelihood.contested,
             )
             for r in rows
         ]
@@ -152,7 +152,7 @@ class Ranker:
                 cve_id=r.cve_id,
                 score=breakdown(r),
                 reasons=values[r.cve_id].reasons,
-                contested=False,
+                contested=values[r.cve_id].contested,
             )
             for r in top
         ]
@@ -392,6 +392,6 @@ def summary(r: Scored) -> StorySummary:
         score=breakdown(r),
         reasons=reasons(r),
         matched_families=[m.family for m in r.matches],
-        contested=False,
+        contested=r.likelihood.contested,
         emerging=r.emerging,
     )

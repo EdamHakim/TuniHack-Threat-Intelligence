@@ -51,3 +51,15 @@ def test_env_still_supplies_the_llm_key(monkeypatch):
     s = Settings(_env_file=None)  # pyright: ignore[reportCallIssue]
     assert s.anthropic_api_key is not None
     assert s.anthropic_api_key.get_secret_value() == "test-key"
+
+
+def test_model_section():
+    m = get_settings().model
+    assert m.dir == REPO_ROOT / "data" / "model"
+    assert m.selection_out == REPO_ROOT / "eval" / "model_selection.json"
+    assert (m.train_start, m.select_train_end, m.final_train_end) == (
+        date(2023, 4, 5),
+        date(2024, 10, 2),
+        date(2025, 4, 1),
+    )
+    assert (m.stride_days, m.top_cwes, m.contested_spread) == (5, 12, 0.6)
