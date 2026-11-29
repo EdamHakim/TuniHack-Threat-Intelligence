@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getJson, postJson, type AskResponse } from './api'
 import { useT } from './i18n'
 
@@ -11,13 +11,17 @@ export default function Assistant({ profileId, asOf, onSelect }: Props) {
   const [enabled, setEnabled] = useState(false)
   const [question, setQuestion] = useState('')
   const [state, setState] = useState<State>('idle')
+  const asked = useRef(0) // bumps on every question and every day/profile change; older replies are dropped
 
   useEffect(() => {
     // no LLM key, or the API is down: the panel stays hidden and nothing else changes
     getJson<{ enabled: boolean }>('/ask/status').then((r) => setEnabled(r.enabled)).catch(() => setEnabled(false))
   }, [])
   // an answer is about one day's list; a new day or profile makes it stale
-  useEffect(() => setState('idle'), [profileId, asOf])
+  useEffect(() => {
+    asked.current += 1
+    setState('idle')
+  }, [profileId, asOf])
 
   if (!enabled) return null
 
@@ -26,9 +30,10 @@ export default function Assistant({ profileId, asOf, onSelect }: Props) {
     const q = question.trim()
     if (!q || state === 'loading') return
     setState('loading')
+    const id = ++asked.current
     postJson<AskResponse>('/ask', { question: q, profile: profileId || null, as_of: asOf })
-      .then(setState)
-      .catch(() => setState('error'))
+      .then((r) => id === asked.current && setState(r))
+      .catch(() => id === asked.current && setState('error'))
   }
 
   return (

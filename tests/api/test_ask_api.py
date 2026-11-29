@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from tunihack_ti.api.main import app, get_llm, reset_llm
-from tunihack_ti.assistant import AssistantError, LlmClient
+from tunihack_ti.assistant import AssistantError, ClaudeClient, LlmClient
 from tunihack_ti.settings import get_settings
 
 D = "2025-03-10"
@@ -44,7 +44,8 @@ def test_profile_question_gets_that_profiles_list(client):
     app.dependency_overrides[get_llm] = lambda: llm
     body = {"question": "q", "profile": "ai-startup", "as_of": D}
     assert client.post("/ask", json=body).status_code == 200
-    assert '"profile":"ai-startup"' in llm.user
+    # point in time: the model sees the list for exactly this profile and day
+    assert '"profile":"ai-startup"' in llm.user and f'"as_of":"{D}"' in llm.user
 
 
 def test_llm_failure_is_502(client):
@@ -64,7 +65,7 @@ def test_key_builds_a_claude_client():
     s = get_settings().model_copy(update={"anthropic_api_key": SecretStr("test-key")})
     reset_llm()
     try:
-        assert type(get_llm(s)).__name__ == "ClaudeClient"
+        assert isinstance(get_llm(s), ClaudeClient)
     finally:
         reset_llm()
 

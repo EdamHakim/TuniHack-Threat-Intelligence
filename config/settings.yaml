@@ -51,5 +51,5 @@ assistant:
   model: claude-opus-5-5
   effort: low  # short grounded answers; raise only if answers are measurably worse
   max_tokens: 4000
-  timeout_s: 60
-  max_retries: 3  # the SDK retries connection errors, 429 and 5xx only
+  timeout_s: 30
+  max_retries: 1  # the SDK retries connection errors, 408, 409, 429 and 5xx; kept low so the UI never waits minutes

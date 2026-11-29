@@ -30,9 +30,10 @@ def test_text_blocks_are_joined():
     assert c.complete("s", "u") == "a [CVE-1]"
 
 
-def test_refusal_is_none():
-    c = ClaudeClient(fake_sdk(reply("refusal", "no")), get_settings().assistant)
-    assert c.complete("s", "u") is None
+def test_refusal_and_cut_off_are_none():
+    for stop in ("refusal", "max_tokens"):
+        c = ClaudeClient(fake_sdk(reply(stop, "partial [CVE-1]")), get_settings().assistant)
+        assert c.complete("s", "u") is None
 
 
 def test_connection_error_is_wrapped():

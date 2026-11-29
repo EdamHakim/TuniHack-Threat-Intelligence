@@ -453,7 +453,7 @@ export default function App() {
       </main>
 
       <div className="px-[clamp(16px,3vw,40px)] pb-10">
-        <Assistant profileId={profileId} asOf={asOf} onSelect={showCited} />
+        {profileId !== null && <Assistant profileId={profileId} asOf={asOf} onSelect={showCited} />}
       </div>
     </>
   )

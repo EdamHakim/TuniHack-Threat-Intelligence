@@ -15,7 +15,7 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 class LlmClient(ABC):
     @abstractmethod
     def complete(self, system: str, user: str) -> str | None:
-        """The model's text, or None when it declined to answer."""
+        """The model's text, or None when it declined or was cut off."""
 
 
 class ClaudeClient(LlmClient):
@@ -38,7 +38,8 @@ class ClaudeClient(LlmClient):
             raise AssistantError(f"LLM unreachable: {e}") from e
         except anthropic.APIStatusError as e:
             raise AssistantError(f"LLM error {e.status_code}") from e
-        if msg.stop_reason == "refusal":
+        # a refusal has nothing to show; a cut-off answer may have lost its last claim's citation
+        if msg.stop_reason in ("refusal", "max_tokens"):
             return None
         return "".join(b.text for b in msg.content if b.type == "text") or None
 

@@ -2,9 +2,15 @@
 
 from datetime import date
 
-from tunihack_ti.api.schemas import GlobalRankResponse, RankedCve, ScoreBreakdown
+from tunihack_ti.api.schemas import (
+    GlobalRankResponse,
+    RankedCve,
+    RankResponse,
+    ScoreBreakdown,
+    StorySummary,
+)
 from tunihack_ti.assistant import LlmClient, answer_question
-from tunihack_ti.assistant.grounding import SYSTEM, cited_ids, ground
+from tunihack_ti.assistant.grounding import SYSTEM, cited_ids, ground, ranked_ids
 
 ALLOWED = {"CVE-2025-3248", "CVE-2025-29927"}
 
@@ -44,8 +50,41 @@ def test_unknown_and_refusal_are_blocked():
     assert not ground(None, ALLOWED).grounded
 
 
-def test_cited_ids_ignores_markdown_links_text():
-    assert cited_ids("[CVE-2025-3248](x) and [CVE-2025-3248]") == ["CVE-2025-3248"]
+def test_cited_ids_dedupes_and_splits_lists():
+    assert cited_ids("[CVE-2025-3248](x), [CVE-2025-29927; CVE-2025-3248]") == [
+        "CVE-2025-3248",
+        "CVE-2025-29927",
+    ]
+
+
+def test_comma_separated_citations_pass():
+    assert ground("Both matter [CVE-2025-3248, CVE-2025-29927].", ALLOWED).grounded
+
+
+def test_unbracketed_cve_outside_the_list_is_blocked():
+    assert not ground("CVE-2021-44228 is worse than [CVE-2025-3248].", ALLOWED).grounded
+    assert ground("CVE-2025-29927 follows [CVE-2025-3248].", ALLOWED).grounded
+
+
+def test_profile_ids_include_global_watch():
+    score = ScoreBreakdown(likelihood=0.5, relevance=1, momentum=1, score=0.5)
+    s = StorySummary(
+        id="A",
+        title="a",
+        score=score,
+        reasons=[],
+        matched_families=[],
+        contested=False,
+        emerging=False,
+    )
+    r = RankResponse(
+        profile="p",
+        as_of=date(2025, 4, 15),
+        k=20,
+        stories=[s],
+        global_watch=[s.model_copy(update={"id": "B"})],
+    )
+    assert ranked_ids(r) == ["A", "B"]
 
 
 def test_model_sees_only_the_ranked_list_and_the_question():

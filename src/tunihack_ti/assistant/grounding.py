@@ -1,5 +1,6 @@
 """Prompt, context and the citation check. An answer that cites nothing, or cites a story
-that is not in the list the model was shown, is replaced by the fallback (grounded=False)."""
+that is not in the list the model was shown, is replaced by the fallback (grounded=False).
+Any CVE id named anywhere in the text, bracketed or not, must also be in that list."""
 
 import re
 
@@ -7,15 +8,16 @@ from tunihack_ti.api.schemas import AskResponse, GlobalRankResponse, RankRespons
 from tunihack_ti.assistant.client import LlmClient
 
 UNKNOWN = "UNKNOWN"
-CITATION = re.compile(r"\[([A-Za-z0-9][A-Za-z0-9._:/-]*)\]")
+BRACKET = re.compile(r"\[([^\[\]]+)\]")
+CVE_ID = re.compile(r"\bCVE-\d{4}-\d{4,}\b")
 
 SYSTEM = f"""You answer questions about a ranked list of vulnerability threat stories.
 The list is computed by a separate model; you never rank, re-order or re-score anything.
 
 Rules:
 - Use only the JSON list you are given. No outside knowledge, no guesses.
-- Cite the story id in square brackets after every claim, e.g. [CVE-2025-3248].
-  Only cite ids that appear in the list.
+- Cite the story id in square brackets after every claim, one id per bracket,
+  e.g. [CVE-2025-3248]. Only cite or mention ids that appear in the list.
 - Give the source and date for any number you quote, as they appear in the reasons.
 - Say "threat to products like yours" or "priority", never "you are vulnerable" or
   "threat detected".
@@ -33,15 +35,18 @@ def ranked_ids(ranked: RankResponse | GlobalRankResponse) -> list[str]:
 
 
 def cited_ids(answer: str) -> list[str]:
-    """Bracketed ids in order of first appearance, without repeats."""
-    return list(dict.fromkeys(CITATION.findall(answer)))
+    """Bracketed ids in order of first appearance, without repeats; "[A, B]" counts as two."""
+    ids = (i.strip() for group in BRACKET.findall(answer) for i in re.split(r"[,;]", group))
+    return list(dict.fromkeys(i for i in ids if i))
 
 
 def ground(answer: str | None, allowed: set[str]) -> AskResponse:
     if answer is None or answer.strip() == UNKNOWN:
         return AskResponse(answer="", story_ids=[], grounded=False)
     cited = cited_ids(answer)
-    if not cited or not set(cited) <= allowed:
+    # unbracketed CVE ids count too, so outside knowledge cannot ride along with one good citation
+    named = set(cited) | set(CVE_ID.findall(answer))
+    if not cited or not named <= allowed:
         return AskResponse(answer="", story_ids=[], grounded=False)
     return AskResponse(answer=answer.strip(), story_ids=cited, grounded=True)
 
