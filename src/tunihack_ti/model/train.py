@@ -5,19 +5,24 @@ from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMClassifier
+from lightgbm import LGBMClassifier, LGBMRanker
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from xgboost import XGBClassifier
+from xgboost import XGBClassifier, XGBRanker
 
 from tunihack_ti.model.features import MONOTONE, build_matrix
 from tunihack_ti.model.metrics import auc_pr, precision_at_k, recall_at_k
 from tunihack_ti.settings import Split
 
-MODEL_NAMES = ("logreg", "random_forest", "lightgbm", "xgboost")
-NAN_NATIVE = {"lightgbm", "xgboost"}
+# the first four as in the first run; the rest added 29 Nov, fixed before any of their results
+MODEL_NAMES = (
+    "logreg", "random_forest", "lightgbm", "xgboost",
+    "lightgbm_plain", "xgboost_plain", "lightgbm_rank", "xgboost_rank",
+)  # fmt: skip
+RANKERS = frozenset({"lightgbm_rank", "xgboost_rank"})
+NAN_NATIVE = {n for n in MODEL_NAMES if n.startswith(("lightgbm", "xgboost"))}
 _SEED = 0
 
 
@@ -46,7 +51,26 @@ def make_model(name: str, columns: list[str], pos_weight: float):
                 scale_pos_weight=pos_weight, monotone_constraints=tuple(mono),
                 verbosity=0, n_jobs=-1, random_state=_SEED,
             )  # fmt: skip
+        case "lightgbm_plain":
+            return LGBMClassifier(**_LGBM, monotone_constraints=mono)
+        case "xgboost_plain":
+            return XGBClassifier(**_XGB, monotone_constraints=tuple(mono))
+        case "lightgbm_rank":
+            return LGBMRanker(objective="lambdarank", **_LGBM, monotone_constraints=mono)
+        case "xgboost_rank":
+            return XGBRanker(objective="rank:ndcg", **_XGB, monotone_constraints=tuple(mono))
     raise ValueError(f"unknown model {name!r}")
+
+
+# the lightgbm / xgboost settings above, without class weighting
+_LGBM: dict = dict(
+    n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=50,
+    verbose=-1, n_jobs=-1, random_state=_SEED,
+)  # fmt: skip
+_XGB: dict = dict(
+    n_estimators=400, learning_rate=0.05, max_depth=5, tree_method="hist",
+    verbosity=0, n_jobs=-1, random_state=_SEED,
+)  # fmt: skip
 
 
 @dataclass
@@ -56,21 +80,41 @@ class Fitted:
     columns: list[str]
     cwes: list[str]
     impute: bool
+    calib: object | None = None  # rankers: logistic map from raw score to probability
 
-    def predict(self, pool: pd.DataFrame) -> np.ndarray:
+    def raw(self, pool: pd.DataFrame) -> np.ndarray:
+        """The model's own output: a probability, or a ranker's margin."""
         X = build_matrix(pool, self.cwes, impute=self.impute)
         X = X.reindex(columns=self.columns, fill_value=0.0)
+        if self.name in RANKERS:
+            return np.asarray(self.model.predict(X))  # pyright: ignore[reportAttributeAccessIssue]
         return self.model.predict_proba(X)[:, 1]  # pyright: ignore[reportAttributeAccessIssue]
+
+    def predict(self, pool: pd.DataFrame) -> np.ndarray:
+        raw = self.raw(pool)
+        calib = getattr(self, "calib", None)  # absent on models saved before 29 Nov
+        return raw if calib is None else calib.predict_proba(raw[:, None])[:, 1]  # pyright: ignore[reportAttributeAccessIssue]
 
 
 def fit(name: str, train: pd.DataFrame, cwes: list[str]) -> Fitted:
     impute = name not in NAN_NATIVE
+    if name in RANKERS:  # one query group per pool day, rows contiguous and in a fixed order
+        train = train.sort_values(["day", "cve_id"], ignore_index=True)
     X = build_matrix(train, cwes, impute=impute)
     y = train["label"].astype(int)
     pos = int(y.to_numpy().sum())
     model = make_model(name, list(X.columns), (len(y) - pos) / max(pos, 1))
-    model.fit(X, y)
-    return Fitted(name, model, list(X.columns), list(cwes), impute)
+    if name not in RANKERS:
+        model.fit(X, y)
+        return Fitted(name, model, list(X.columns), list(cwes), impute)
+    day = pd.factorize(train["day"])[0]
+    if isinstance(model, LGBMRanker):
+        model.fit(X, y, group=np.bincount(day))
+    elif isinstance(model, XGBRanker):
+        model.fit(X, y, qid=day)
+    f = Fitted(name, model, list(X.columns), list(cwes), impute)
+    f.calib = LogisticRegression(random_state=_SEED).fit(f.raw(train)[:, None], y)
+    return f
 
 
 def stride_days(start: date, end: date, stride: int) -> list[date]:

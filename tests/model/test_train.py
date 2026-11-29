@@ -70,7 +70,10 @@ def test_select_reports_all_models_and_baselines():
     assert s.scores[s.winner]["precision_at_20"] == s.scores[best]["precision_at_20"]
 
 
-@pytest.mark.parametrize("name", ["lightgbm", "xgboost"])
+NEW = ["lightgbm_plain", "xgboost_plain", "lightgbm_rank", "xgboost_rank"]
+
+
+@pytest.mark.parametrize("name", ["lightgbm", "xgboost", *NEW])
 @pytest.mark.parametrize("col", ["epss_percentile", "poc_count"])
 def test_more_signal_never_lowers_the_score(name, col):
     f = fit(name, TRAIN, [])
@@ -82,3 +85,28 @@ def test_more_signal_never_lowers_the_score(name, col):
 
 def test_stride_days_cycles_weekdays():
     assert len({d.weekday() for d in stride_days(date(2024, 1, 1), date(2024, 3, 1), 5)}) == 7
+
+
+@pytest.mark.parametrize("name", NEW)
+def test_new_candidates_predict_probabilities(name):
+    p = fit(name, TRAIN, []).predict(VAL)
+    assert p.shape == (len(VAL),) and ((p >= 0) & (p <= 1)).all() and len(np.unique(p)) > 10
+
+
+@pytest.mark.parametrize("name", ["lightgbm_rank", "xgboost_rank"])
+def test_ranker_calibration_keeps_order(name):
+    f = fit(name, TRAIN, [])
+    raw, p = f.raw(VAL), f.predict(VAL)
+    assert (np.argsort(raw, kind="stable") == np.argsort(p, kind="stable")).all()
+
+
+def test_ranker_groups_do_not_depend_on_row_order():
+    a = fit("lightgbm_rank", TRAIN, []).predict(VAL)
+    b = fit("lightgbm_rank", TRAIN.sample(frac=1, random_state=3), []).predict(VAL)
+    assert np.allclose(a, b, atol=1e-6)
+
+
+def test_fitted_saved_before_calib_still_predicts():
+    f = fit("random_forest", TRAIN, [])
+    del f.__dict__["calib"]  # as unpickled from an old model.joblib
+    assert f.predict(VAL).shape == (len(VAL),)
