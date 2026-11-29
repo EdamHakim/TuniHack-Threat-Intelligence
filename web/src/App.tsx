@@ -332,7 +332,7 @@ export default function App() {
         </button>
       </nav>
 
-      {watchman && typeof rank === 'object' && (
+      {watchman && !setup && typeof rank === 'object' && (
         <Mascot asOf={asOf} rows={rows} events={events} trends={trends} onHide={() => setWatchman(false)} />
       )}
 
@@ -355,7 +355,7 @@ export default function App() {
           key={mine ? 'edit' : 'new'}
           presets={presets}
           families={families.length ? families : [...new Set(presets.flatMap((p) => p.assets.map((a) => a.family)))]}
-          initial={mine}
+          initial={mine && families.length ? mine.filter((a) => families.includes(a.family)) : mine}
           onSave={saveSetup}
           onCancel={mine ? () => setSetup(false) : undefined}
           onReset={mine ? resetSetup : undefined}
