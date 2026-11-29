@@ -1,0 +1,2953 @@
+{
+  "window": {
+    "name": "test",
+    "start": "2025-07-01",
+    "end": "2026-06-30"
+  },
+  "k": 20,
+  "label_days": 90,
+  "pool_days": 30,
+  "prototype_source": "model",
+  "days": 365,
+  "days_with_positive": 360,
+  "oracle_precision": 0.2452054794520548,
+  "oracle_recall": 1.0,
+  "edited_after": 45228,
+  "success": true,
+  "sources": [
+    {
+      "name": "prototype",
+      "precision": 0.03931506849315068,
+      "precision_ci": {
+        "low": 0.030578512396694214,
+        "high": 0.04929577464788732
+      },
+      "recall": 0.1825490558823892,
+      "recall_ci": {
+        "low": 0.140693994960462,
+        "high": 0.23321258280274673
+      },
+      "auc_pr": 0.014514156006140418,
+      "median_lead_days": 8.0,
+      "flagged": 60,
+      "positive_cves": 134,
+      "misses": [
+        {
+          "cve_id": "CVE-2026-49869",
+          "kev_added": "2026-09-02",
+          "best_rank": 21,
+          "best_day": "2026-06-26",
+          "likelihood_on_best_day": 0.6026772187274914,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2026-20230",
+          "kev_added": "2026-06-25",
+          "best_rank": 22,
+          "best_day": "2026-06-23",
+          "likelihood_on_best_day": 0.5485487399093177,
+          "days_positive": 22
+        },
+        {
+          "cve_id": "CVE-2025-64328",
+          "kev_added": "2026-02-03",
+          "best_rank": 23,
+          "best_day": "2025-12-06",
+          "likelihood_on_best_day": 0.4112561335027237,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-46817",
+          "kev_added": "2026-07-15",
+          "best_rank": 23,
+          "best_day": "2026-05-30",
+          "likelihood_on_best_day": 0.538209684130694,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-8398",
+          "kev_added": "2026-05-27",
+          "best_rank": 24,
+          "best_day": "2026-05-16",
+          "likelihood_on_best_day": 0.5194710717936009,
+          "days_positive": 12
+        },
+        {
+          "cve_id": "CVE-2025-20352",
+          "kev_added": "2025-09-29",
+          "best_rank": 25,
+          "best_day": "2025-09-28",
+          "likelihood_on_best_day": 0.4466562658587466,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-11953",
+          "kev_added": "2026-02-05",
+          "best_rank": 27,
+          "best_day": "2025-11-09",
+          "likelihood_on_best_day": 0.4191969801076897,
+          "days_positive": 26
+        },
+        {
+          "cve_id": "CVE-2026-33825",
+          "kev_added": "2026-04-22",
+          "best_rank": 36,
+          "best_day": "2026-04-19",
+          "likelihood_on_best_day": 0.4462485469315584,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2026-21643",
+          "kev_added": "2026-04-13",
+          "best_rank": 37,
+          "best_day": "2026-02-12",
+          "likelihood_on_best_day": 0.5066011143401584,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-33634",
+          "kev_added": "2026-03-26",
+          "best_rank": 39,
+          "best_day": "2026-03-25",
+          "likelihood_on_best_day": 0.575676646721779,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2025-8088",
+          "kev_added": "2025-08-12",
+          "best_rank": 41,
+          "best_day": "2025-08-09",
+          "likelihood_on_best_day": 0.39585420924507564,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2026-56290",
+          "kev_added": "2026-07-07",
+          "best_rank": 43,
+          "best_day": "2026-06-29",
+          "likelihood_on_best_day": 0.6770010791753752,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2025-61932",
+          "kev_added": "2025-10-22",
+          "best_rank": 44,
+          "best_day": "2025-10-21",
+          "likelihood_on_best_day": 0.4458846532226128,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2025-41244",
+          "kev_added": "2025-10-30",
+          "best_rank": 51,
+          "best_day": "2025-10-05",
+          "likelihood_on_best_day": 0.36057376341471087,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-34908",
+          "kev_added": "2026-06-23",
+          "best_rank": 56,
+          "best_day": "2026-06-15",
+          "likelihood_on_best_day": 0.4964378859913635,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-20122",
+          "kev_added": "2026-04-20",
+          "best_rank": 59,
+          "best_day": "2026-02-26",
+          "likelihood_on_best_day": 0.4365477924965005,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-33017",
+          "kev_added": "2026-03-25",
+          "best_rank": 64,
+          "best_day": "2026-03-22",
+          "likelihood_on_best_day": 0.3907037478703485,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-21042",
+          "kev_added": "2025-11-10",
+          "best_rank": 71,
+          "best_day": "2025-09-21",
+          "likelihood_on_best_day": 0.33987235736938604,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-57819",
+          "kev_added": "2025-08-29",
+          "best_rank": 72,
+          "best_day": "2025-08-28",
+          "likelihood_on_best_day": 0.4210606391745139,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-66644",
+          "kev_added": "2025-12-08",
+          "best_rank": 73,
+          "best_day": "2025-12-07",
+          "likelihood_on_best_day": 0.32335904687386846,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2026-20128",
+          "kev_added": "2026-04-20",
+          "best_rank": 73,
+          "best_day": "2026-02-26",
+          "likelihood_on_best_day": 0.421871957582343,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-20700",
+          "kev_added": "2026-02-12",
+          "best_rank": 76,
+          "best_day": "2026-02-11",
+          "likelihood_on_best_day": 0.7486049101107602,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-12480",
+          "kev_added": "2025-11-12",
+          "best_rank": 78,
+          "best_day": "2025-11-10",
+          "likelihood_on_best_day": 0.41901766898006415,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2025-21043",
+          "kev_added": "2025-10-02",
+          "best_rank": 78,
+          "best_day": "2025-09-14",
+          "likelihood_on_best_day": 0.34140032152271466,
+          "days_positive": 20
+        },
+        {
+          "cve_id": "CVE-2025-40536",
+          "kev_added": "2026-02-12",
+          "best_rank": 79,
+          "best_day": "2026-01-29",
+          "likelihood_on_best_day": 0.4103320335847129,
+          "days_positive": 15
+        },
+        {
+          "cve_id": "CVE-2025-15556",
+          "kev_added": "2026-02-12",
+          "best_rank": 83,
+          "best_day": "2026-02-09",
+          "likelihood_on_best_day": 0.39922959127908025,
+          "days_positive": 9
+        },
+        {
+          "cve_id": "CVE-2025-61884",
+          "kev_added": "2025-10-20",
+          "best_rank": 91,
+          "best_day": "2025-10-13",
+          "likelihood_on_best_day": 0.31316216041026956,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2025-9377",
+          "kev_added": "2025-09-03",
+          "best_rank": 91,
+          "best_day": "2025-08-31",
+          "likelihood_on_best_day": 0.3392890077345482,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-48384",
+          "kev_added": "2025-08-25",
+          "best_rank": 101,
+          "best_day": "2025-07-08",
+          "likelihood_on_best_day": 0.412042258727411,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-54236",
+          "kev_added": "2025-10-24",
+          "best_rank": 105,
+          "best_day": "2025-09-14",
+          "likelihood_on_best_day": 0.32242234626965,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-45659",
+          "kev_added": "2026-07-01",
+          "best_rank": 106,
+          "best_day": "2026-05-22",
+          "likelihood_on_best_day": 0.39991297690435457,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-20245",
+          "kev_added": "2026-06-09",
+          "best_rank": 109,
+          "best_day": "2026-06-07",
+          "likelihood_on_best_day": 0.4178867530487583,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-49706",
+          "kev_added": "2025-07-22",
+          "best_rank": 111,
+          "best_day": "2025-07-12",
+          "likelihood_on_best_day": 0.3728824285240902,
+          "days_positive": 14
+        },
+        {
+          "cve_id": "CVE-2025-55177",
+          "kev_added": "2025-09-02",
+          "best_rank": 113,
+          "best_day": "2025-08-29",
+          "likelihood_on_best_day": 0.35788643888680327,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2025-43510",
+          "kev_added": "2026-03-20",
+          "best_rank": 115,
+          "best_day": "2025-12-28",
+          "likelihood_on_best_day": 0.3179305231764375,
+          "days_positive": 22
+        },
+        {
+          "cve_id": "CVE-2025-54309",
+          "kev_added": "2025-07-22",
+          "best_rank": 117,
+          "best_day": "2025-07-18",
+          "likelihood_on_best_day": 0.33309515592075734,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2025-43520",
+          "kev_added": "2026-03-20",
+          "best_rank": 132,
+          "best_day": "2025-12-27",
+          "likelihood_on_best_day": 0.30549012082863697,
+          "days_positive": 22
+        },
+        {
+          "cve_id": "CVE-2026-8037",
+          "kev_added": "2026-08-07",
+          "best_rank": 150,
+          "best_day": "2026-06-04",
+          "likelihood_on_best_day": 0.6275357808121641,
+          "days_positive": 27
+        },
+        {
+          "cve_id": "CVE-2025-62215",
+          "kev_added": "2025-11-12",
+          "best_rank": 152,
+          "best_day": "2025-11-11",
+          "likelihood_on_best_day": 0.36284838953749726,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-48710",
+          "kev_added": "2026-09-02",
+          "best_rank": 152,
+          "best_day": "2026-06-21",
+          "likelihood_on_best_day": 0.3829775113158885,
+          "days_positive": 21
+        },
+        {
+          "cve_id": "CVE-2026-3055",
+          "kev_added": "2026-03-30",
+          "best_rank": 153,
+          "best_day": "2026-03-23",
+          "likelihood_on_best_day": 0.35172475170509526,
+          "days_positive": 7
+        },
+        {
+          "cve_id": "CVE-2025-53690",
+          "kev_added": "2025-09-04",
+          "best_rank": 160,
+          "best_day": "2025-09-03",
+          "likelihood_on_best_day": 0.37534794657872456,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-67038",
+          "kev_added": "2026-06-23",
+          "best_rank": 168,
+          "best_day": "2026-03-28",
+          "likelihood_on_best_day": 0.36505869246321704,
+          "days_positive": 16
+        },
+        {
+          "cve_id": "CVE-2026-34621",
+          "kev_added": "2026-04-13",
+          "best_rank": 169,
+          "best_day": "2026-04-12",
+          "likelihood_on_best_day": 0.3336867092843349,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2026-22719",
+          "kev_added": "2026-03-03",
+          "best_rank": 171,
+          "best_day": "2026-02-27",
+          "likelihood_on_best_day": 0.3545801417008333,
+          "days_positive": 6
+        },
+        {
+          "cve_id": "CVE-2026-34910",
+          "kev_added": "2026-06-23",
+          "best_rank": 206,
+          "best_day": "2026-06-13",
+          "likelihood_on_best_day": 0.358623880541216,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-34909",
+          "kev_added": "2026-06-23",
+          "best_rank": 216,
+          "best_day": "2026-05-22",
+          "likelihood_on_best_day": 0.3330912615507862,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-38352",
+          "kev_added": "2025-09-04",
+          "best_rank": 218,
+          "best_day": "2025-08-15",
+          "likelihood_on_best_day": 0.2954760677892363,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-5086",
+          "kev_added": "2025-09-11",
+          "best_rank": 233,
+          "best_day": "2025-07-01",
+          "likelihood_on_best_day": 0.2701399400122422,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-20133",
+          "kev_added": "2026-04-20",
+          "best_rank": 277,
+          "best_day": "2026-02-26",
+          "likelihood_on_best_day": 0.3140851919855942,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-0257",
+          "kev_added": "2026-05-29",
+          "best_rank": 326,
+          "best_day": "2026-05-14",
+          "likelihood_on_best_day": 0.3552157114536679,
+          "days_positive": 16
+        },
+        {
+          "cve_id": "CVE-2026-12569",
+          "kev_added": "2026-06-25",
+          "best_rank": 327,
+          "best_day": "2026-06-22",
+          "likelihood_on_best_day": 0.3169814588242886,
+          "days_positive": 7
+        },
+        {
+          "cve_id": "CVE-2026-55255",
+          "kev_added": "2026-07-07",
+          "best_rank": 332,
+          "best_day": "2026-06-23",
+          "likelihood_on_best_day": 0.3296763841686833,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2025-68461",
+          "kev_added": "2026-02-20",
+          "best_rank": 342,
+          "best_day": "2025-12-22",
+          "likelihood_on_best_day": 0.27748302073247033,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-32202",
+          "kev_added": "2026-04-28",
+          "best_rank": 366,
+          "best_day": "2026-04-14",
+          "likelihood_on_best_day": 0.32702727430395384,
+          "days_positive": 14
+        },
+        {
+          "cve_id": "CVE-2026-21385",
+          "kev_added": "2026-03-03",
+          "best_rank": 382,
+          "best_day": "2026-03-02",
+          "likelihood_on_best_day": 0.28805010141213955,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-14611",
+          "kev_added": "2025-12-15",
+          "best_rank": 393,
+          "best_day": "2025-12-12",
+          "likelihood_on_best_day": 0.2734835209667598,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2025-6205",
+          "kev_added": "2025-10-28",
+          "best_rank": 436,
+          "best_day": "2025-08-10",
+          "likelihood_on_best_day": 0.18076010410065718,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-6204",
+          "kev_added": "2025-10-28",
+          "best_rank": 446,
+          "best_day": "2025-08-08",
+          "likelihood_on_best_day": 0.18231103367102022,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-54420",
+          "kev_added": "2026-06-15",
+          "best_rank": 450,
+          "best_day": "2026-06-14",
+          "likelihood_on_best_day": 0.2889193917790476,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-25108",
+          "kev_added": "2026-02-24",
+          "best_rank": 451,
+          "best_day": "2026-02-17",
+          "likelihood_on_best_day": 0.23630870519674435,
+          "days_positive": 11
+        },
+        {
+          "cve_id": "CVE-2025-59689",
+          "kev_added": "2025-09-29",
+          "best_rank": 470,
+          "best_day": "2025-09-19",
+          "likelihood_on_best_day": 0.23500450461174444,
+          "days_positive": 10
+        },
+        {
+          "cve_id": "CVE-2026-48282",
+          "kev_added": "2026-07-07",
+          "best_rank": 477,
+          "best_day": "2026-06-30",
+          "likelihood_on_best_day": 0.4765429393181399,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-31431",
+          "kev_added": "2026-05-01",
+          "best_rank": 625,
+          "best_day": "2026-04-25",
+          "likelihood_on_best_day": 0.22660082410516405,
+          "days_positive": 9
+        },
+        {
+          "cve_id": "CVE-2026-8452",
+          "kev_added": "2026-08-26",
+          "best_rank": 649,
+          "best_day": "2026-06-30",
+          "likelihood_on_best_day": 0.37151197789635226,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-35273",
+          "kev_added": "2026-06-12",
+          "best_rank": 675,
+          "best_day": "2026-06-11",
+          "likelihood_on_best_day": 0.26793124347870895,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-53266",
+          "kev_added": "2026-09-18",
+          "best_rank": 709,
+          "best_day": "2026-06-29",
+          "likelihood_on_best_day": 0.2662482780684897,
+          "days_positive": 6
+        },
+        {
+          "cve_id": "CVE-2026-28318",
+          "kev_added": "2026-06-05",
+          "best_rank": 818,
+          "best_day": "2026-06-04",
+          "likelihood_on_best_day": 0.30599656290779426,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-3502",
+          "kev_added": "2026-04-02",
+          "best_rank": 882,
+          "best_day": "2026-03-30",
+          "likelihood_on_best_day": 0.23265179183832604,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2026-7473",
+          "kev_added": "2026-06-09",
+          "best_rank": 891,
+          "best_day": "2026-06-05",
+          "likelihood_on_best_day": 0.2804817890793369,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2026-34486",
+          "kev_added": "2026-08-04",
+          "best_rank": 1041,
+          "best_day": "2026-05-06",
+          "likelihood_on_best_day": 0.19710555758276294,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2026-7273",
+          "kev_added": "2026-09-21",
+          "best_rank": 2822,
+          "best_day": "2026-06-23",
+          "likelihood_on_best_day": 0.14656544254350862,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2025-66376",
+          "kev_added": "2026-03-18",
+          "best_rank": 3186,
+          "best_day": "2026-02-01",
+          "likelihood_on_best_day": 0.047629901938278936,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-42897",
+          "kev_added": "2026-05-15",
+          "best_rank": 3554,
+          "best_day": "2026-05-14",
+          "likelihood_on_best_day": 0.1132583174338329,
+          "days_positive": 1
+        }
+      ],
+      "false_alarms": [
+        {
+          "cve_id": "CVE-2025-25256",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-40554",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-53693",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-52694",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2026-2699",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-44823",
+          "days_in_top": 28,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-68926",
+          "days_in_top": 28,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-14558",
+          "days_in_top": 28,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-55184",
+          "days_in_top": 27,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2024-32444",
+          "days_in_top": 26,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-49844",
+          "days_in_top": 26,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-55752",
+          "days_in_top": 26,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-8730",
+          "days_in_top": 25,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2026-23550",
+          "days_in_top": 25,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-15467",
+          "days_in_top": 25,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2026-21902",
+          "days_in_top": 25,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-55183",
+          "days_in_top": 24,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2026-44578",
+          "days_in_top": 24,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-54769",
+          "days_in_top": 23,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-11749",
+          "days_in_top": 23,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2026-2413",
+          "days_in_top": 23,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2026-33032",
+          "days_in_top": 23,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2026-4257",
+          "days_in_top": 23,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2024-32640",
+          "days_in_top": 22,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2026-27944",
+          "days_in_top": 22,
+          "kev_added": null
+        }
+      ]
+    },
+    {
+      "name": "cvss",
+      "precision": 0.02383561643835616,
+      "precision_ci": {
+        "low": 0.013424657534246577,
+        "high": 0.03551912568306011
+      },
+      "recall": 0.07037486433319767,
+      "recall_ci": {
+        "low": 0.04301743557941905,
+        "high": 0.1011325009247447
+      },
+      "auc_pr": 0.006798801414309525,
+      "median_lead_days": 21.0,
+      "flagged": 10,
+      "positive_cves": 134,
+      "misses": [
+        {
+          "cve_id": "CVE-2025-54253",
+          "kev_added": "2025-10-15",
+          "best_rank": 24,
+          "best_day": "2025-08-06",
+          "likelihood_on_best_day": 10.0,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-47812",
+          "kev_added": "2025-07-14",
+          "best_rank": 25,
+          "best_day": "2025-07-13",
+          "likelihood_on_best_day": 10.0,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2026-48558",
+          "kev_added": "2026-06-29",
+          "best_rank": 35,
+          "best_day": "2026-06-14",
+          "likelihood_on_best_day": 10.0,
+          "days_positive": 17
+        },
+        {
+          "cve_id": "CVE-2025-10035",
+          "kev_added": "2025-09-29",
+          "best_rank": 43,
+          "best_day": "2025-09-28",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 11
+        },
+        {
+          "cve_id": "CVE-2026-48282",
+          "kev_added": "2026-07-07",
+          "best_rank": 47,
+          "best_day": "2026-06-30",
+          "likelihood_on_best_day": 10.0,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-49869",
+          "kev_added": "2026-09-02",
+          "best_rank": 47,
+          "best_day": "2026-06-29",
+          "likelihood_on_best_day": 10.0,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-11953",
+          "kev_added": "2026-02-05",
+          "best_rank": 53,
+          "best_day": "2025-12-01",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 26
+        },
+        {
+          "cve_id": "CVE-2025-25257",
+          "kev_added": "2025-07-18",
+          "best_rank": 91,
+          "best_day": "2025-07-17",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-21042",
+          "kev_added": "2025-11-10",
+          "best_rank": 111,
+          "best_day": "2025-09-13",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-21043",
+          "kev_added": "2025-10-02",
+          "best_rank": 112,
+          "best_day": "2025-09-13",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 20
+        },
+        {
+          "cve_id": "CVE-2025-67038",
+          "kev_added": "2026-06-23",
+          "best_rank": 137,
+          "best_day": "2026-04-04",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 16
+        },
+        {
+          "cve_id": "CVE-2026-20253",
+          "kev_added": "2026-06-18",
+          "best_rank": 157,
+          "best_day": "2026-06-11",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2026-25089",
+          "kev_added": "2026-07-16",
+          "best_rank": 168,
+          "best_day": "2026-06-11",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 22
+        },
+        {
+          "cve_id": "CVE-2025-40536",
+          "kev_added": "2026-02-12",
+          "best_rank": 176,
+          "best_day": "2026-02-01",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 15
+        },
+        {
+          "cve_id": "CVE-2025-40551",
+          "kev_added": "2026-02-03",
+          "best_rank": 177,
+          "best_day": "2026-02-01",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 6
+        },
+        {
+          "cve_id": "CVE-2026-35273",
+          "kev_added": "2026-06-12",
+          "best_rank": 192,
+          "best_day": "2026-06-11",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-1340",
+          "kev_added": "2026-04-08",
+          "best_rank": 211,
+          "best_day": "2026-02-27",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-14611",
+          "kev_added": "2025-12-15",
+          "best_rank": 212,
+          "best_day": "2025-12-14",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2025-54309",
+          "kev_added": "2025-07-22",
+          "best_rank": 214,
+          "best_day": "2025-07-20",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2025-54948",
+          "kev_added": "2025-08-18",
+          "best_rank": 214,
+          "best_day": "2025-08-17",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 13
+        },
+        {
+          "cve_id": "CVE-2026-39808",
+          "kev_added": "2026-07-16",
+          "best_rank": 215,
+          "best_day": "2026-05-10",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 27
+        },
+        {
+          "cve_id": "CVE-2025-58360",
+          "kev_added": "2025-12-11",
+          "best_rank": 216,
+          "best_day": "2025-12-07",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 16
+        },
+        {
+          "cve_id": "CVE-2026-12569",
+          "kev_added": "2026-06-25",
+          "best_rank": 235,
+          "best_day": "2026-06-21",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 7
+        },
+        {
+          "cve_id": "CVE-2026-21643",
+          "kev_added": "2026-04-13",
+          "best_rank": 246,
+          "best_day": "2026-03-01",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-37164",
+          "kev_added": "2026-01-07",
+          "best_rank": 249,
+          "best_day": "2025-12-17",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 22
+        },
+        {
+          "cve_id": "CVE-2026-46817",
+          "kev_added": "2026-07-15",
+          "best_rank": 259,
+          "best_day": "2026-06-14",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-59718",
+          "kev_added": "2025-12-16",
+          "best_rank": 269,
+          "best_day": "2025-12-09",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 7
+        },
+        {
+          "cve_id": "CVE-2025-57819",
+          "kev_added": "2025-08-29",
+          "best_rank": 270,
+          "best_day": "2025-08-28",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-59287",
+          "kev_added": "2025-10-24",
+          "best_rank": 280,
+          "best_day": "2025-10-23",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 10
+        },
+        {
+          "cve_id": "CVE-2026-48907",
+          "kev_added": "2026-06-16",
+          "best_rank": 284,
+          "best_day": "2026-06-14",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 11
+        },
+        {
+          "cve_id": "CVE-2025-61757",
+          "kev_added": "2025-11-21",
+          "best_rank": 289,
+          "best_day": "2025-11-09",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-66644",
+          "kev_added": "2025-12-08",
+          "best_rank": 299,
+          "best_day": "2025-12-07",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2026-48172",
+          "kev_added": "2026-05-26",
+          "best_rank": 304,
+          "best_day": "2026-05-24",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2026-45247",
+          "kev_added": "2026-06-03",
+          "best_rank": 306,
+          "best_day": "2026-05-26",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2026-8037",
+          "kev_added": "2026-08-07",
+          "best_rank": 333,
+          "best_day": "2026-06-14",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 27
+        },
+        {
+          "cve_id": "CVE-2025-61932",
+          "kev_added": "2025-10-22",
+          "best_rank": 340,
+          "best_day": "2025-10-20",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2026-1731",
+          "kev_added": "2026-02-13",
+          "best_rank": 341,
+          "best_day": "2026-02-12",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 7
+        },
+        {
+          "cve_id": "CVE-2025-9242",
+          "kev_added": "2025-11-12",
+          "best_rank": 344,
+          "best_day": "2025-09-21",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-48908",
+          "kev_added": "2026-07-07",
+          "best_rank": 347,
+          "best_day": "2026-06-28",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 11
+        },
+        {
+          "cve_id": "CVE-2026-48939",
+          "kev_added": "2026-07-10",
+          "best_rank": 349,
+          "best_day": "2026-06-28",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 11
+        },
+        {
+          "cve_id": "CVE-2026-41940",
+          "kev_added": "2026-04-30",
+          "best_rank": 359,
+          "best_day": "2026-04-29",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-61882",
+          "kev_added": "2025-10-06",
+          "best_rank": 361,
+          "best_day": "2025-10-05",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-39987",
+          "kev_added": "2026-04-23",
+          "best_rank": 364,
+          "best_day": "2026-04-19",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 14
+        },
+        {
+          "cve_id": "CVE-2026-20963",
+          "kev_added": "2026-03-18",
+          "best_rank": 368,
+          "best_day": "2026-02-01",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-8398",
+          "kev_added": "2026-05-27",
+          "best_rank": 373,
+          "best_day": "2026-05-25",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 12
+        },
+        {
+          "cve_id": "CVE-2025-12480",
+          "kev_added": "2025-11-12",
+          "best_rank": 381,
+          "best_day": "2025-11-10",
+          "likelihood_on_best_day": 9.1,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2026-3055",
+          "kev_added": "2026-03-30",
+          "best_rank": 384,
+          "best_day": "2026-03-29",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 7
+        },
+        {
+          "cve_id": "CVE-2026-35616",
+          "kev_added": "2026-04-06",
+          "best_rank": 411,
+          "best_day": "2026-04-05",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2026-45321",
+          "kev_added": "2026-05-27",
+          "best_rank": 426,
+          "best_day": "2026-05-24",
+          "likelihood_on_best_day": 9.6,
+          "days_positive": 15
+        },
+        {
+          "cve_id": "CVE-2026-23760",
+          "kev_added": "2026-01-26",
+          "best_rank": 435,
+          "best_day": "2026-01-25",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2026-24423",
+          "kev_added": "2026-02-05",
+          "best_rank": 435,
+          "best_day": "2026-02-01",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 13
+        },
+        {
+          "cve_id": "CVE-2026-24061",
+          "kev_added": "2026-01-26",
+          "best_rank": 441,
+          "best_day": "2026-01-21",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-54236",
+          "kev_added": "2025-10-24",
+          "best_rank": 444,
+          "best_day": "2025-10-05",
+          "likelihood_on_best_day": 9.1,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-9082",
+          "kev_added": "2026-05-22",
+          "best_rank": 455,
+          "best_day": "2026-05-21",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2025-48703",
+          "kev_added": "2025-11-04",
+          "best_rank": 460,
+          "best_day": "2025-10-05",
+          "likelihood_on_best_day": 9.0,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-56290",
+          "kev_added": "2026-07-07",
+          "best_rank": 462,
+          "best_day": "2026-06-29",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2025-13223",
+          "kev_added": "2025-11-19",
+          "best_rank": 510,
+          "best_day": "2025-11-17",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2026-0257",
+          "kev_added": "2026-05-29",
+          "best_rank": 516,
+          "best_day": "2026-05-24",
+          "likelihood_on_best_day": 9.1,
+          "days_positive": 16
+        },
+        {
+          "cve_id": "CVE-2026-8452",
+          "kev_added": "2026-08-26",
+          "best_rank": 520,
+          "best_day": "2026-06-30",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-33017",
+          "kev_added": "2026-03-25",
+          "best_rank": 534,
+          "best_day": "2026-03-22",
+          "likelihood_on_best_day": 9.8,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-6205",
+          "kev_added": "2025-10-28",
+          "best_rank": 563,
+          "best_day": "2025-08-12",
+          "likelihood_on_best_day": 9.1,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-5086",
+          "kev_added": "2025-09-11",
+          "best_rank": 604,
+          "best_day": "2025-07-01",
+          "likelihood_on_best_day": 9.0,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-53690",
+          "kev_added": "2025-09-04",
+          "best_rank": 637,
+          "best_day": "2025-09-03",
+          "likelihood_on_best_day": 9.0,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-49704",
+          "kev_added": "2025-07-22",
+          "best_rank": 659,
+          "best_day": "2025-07-10",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 14
+        },
+        {
+          "cve_id": "CVE-2025-68645",
+          "kev_added": "2026-01-22",
+          "best_rank": 659,
+          "best_day": "2026-01-18",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-68613",
+          "kev_added": "2026-03-11",
+          "best_rank": 677,
+          "best_day": "2026-01-17",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-8110",
+          "kev_added": "2026-01-12",
+          "best_rank": 744,
+          "best_day": "2025-12-10",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-6558",
+          "kev_added": "2025-07-22",
+          "best_rank": 751,
+          "best_day": "2025-07-21",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 7
+        },
+        {
+          "cve_id": "CVE-2026-42271",
+          "kev_added": "2026-06-08",
+          "best_rank": 794,
+          "best_day": "2026-05-24",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-8088",
+          "kev_added": "2025-08-12",
+          "best_rank": 811,
+          "best_day": "2025-08-11",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2026-25108",
+          "kev_added": "2026-02-24",
+          "best_rank": 816,
+          "best_day": "2026-02-23",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 11
+        },
+        {
+          "cve_id": "CVE-2026-2441",
+          "kev_added": "2026-02-17",
+          "best_rank": 838,
+          "best_day": "2026-02-15",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2026-45659",
+          "kev_added": "2026-07-01",
+          "best_rank": 871,
+          "best_day": "2026-05-24",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-34197",
+          "kev_added": "2026-04-16",
+          "best_rank": 993,
+          "best_day": "2026-04-12",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 9
+        },
+        {
+          "cve_id": "CVE-2025-6204",
+          "kev_added": "2025-10-28",
+          "best_rank": 1027,
+          "best_day": "2025-08-18",
+          "likelihood_on_best_day": 8.0,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-41244",
+          "kev_added": "2025-10-30",
+          "best_rank": 1039,
+          "best_day": "2025-10-26",
+          "likelihood_on_best_day": 7.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-38352",
+          "kev_added": "2025-09-04",
+          "best_rank": 1079,
+          "best_day": "2025-08-18",
+          "likelihood_on_best_day": 7.8,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-48384",
+          "kev_added": "2025-08-25",
+          "best_rank": 1110,
+          "best_day": "2025-07-10",
+          "likelihood_on_best_day": 8.0,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-32463",
+          "kev_added": "2025-09-29",
+          "best_rank": 1122,
+          "best_day": "2025-07-06",
+          "likelihood_on_best_day": 7.8,
+          "days_positive": 29
+        },
+        {
+          "cve_id": "CVE-2026-33634",
+          "kev_added": "2026-03-26",
+          "best_rank": 1128,
+          "best_day": "2026-03-23",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2025-6554",
+          "kev_added": "2025-07-02",
+          "best_rank": 1185,
+          "best_day": "2025-07-01",
+          "likelihood_on_best_day": 8.1,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-11371",
+          "kev_added": "2025-11-04",
+          "best_rank": 1202,
+          "best_day": "2025-10-26",
+          "likelihood_on_best_day": 7.5,
+          "days_positive": 26
+        },
+        {
+          "cve_id": "CVE-2026-22719",
+          "kev_added": "2026-03-03",
+          "best_rank": 1228,
+          "best_day": "2026-03-01",
+          "likelihood_on_best_day": 8.1,
+          "days_positive": 6
+        },
+        {
+          "cve_id": "CVE-2026-20230",
+          "kev_added": "2026-06-25",
+          "best_rank": 1273,
+          "best_day": "2026-06-14",
+          "likelihood_on_best_day": 8.6,
+          "days_positive": 22
+        },
+        {
+          "cve_id": "CVE-2025-43510",
+          "kev_added": "2026-03-20",
+          "best_rank": 1303,
+          "best_day": "2026-01-10",
+          "likelihood_on_best_day": 7.8,
+          "days_positive": 22
+        },
+        {
+          "cve_id": "CVE-2026-53266",
+          "kev_added": "2026-09-18",
+          "best_rank": 1339,
+          "best_day": "2026-06-28",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 6
+        },
+        {
+          "cve_id": "CVE-2026-54420",
+          "kev_added": "2026-06-15",
+          "best_rank": 1339,
+          "best_day": "2026-06-14",
+          "likelihood_on_best_day": 8.5,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-64328",
+          "kev_added": "2026-02-03",
+          "best_rank": 1345,
+          "best_day": "2025-11-30",
+          "likelihood_on_best_day": 7.2,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-34621",
+          "kev_added": "2026-04-13",
+          "best_rank": 1346,
+          "best_day": "2026-04-12",
+          "likelihood_on_best_day": 8.6,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2025-20352",
+          "kev_added": "2025-09-29",
+          "best_rank": 1379,
+          "best_day": "2025-09-28",
+          "likelihood_on_best_day": 7.7,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2026-7273",
+          "kev_added": "2026-09-21",
+          "best_rank": 1403,
+          "best_day": "2026-06-28",
+          "likelihood_on_best_day": 8.8,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2025-5777",
+          "kev_added": "2025-07-10",
+          "best_rank": 1432,
+          "best_day": "2025-07-06",
+          "likelihood_on_best_day": 7.5,
+          "days_positive": 9
+        },
+        {
+          "cve_id": "CVE-2025-61884",
+          "kev_added": "2025-10-20",
+          "best_rank": 1449,
+          "best_day": "2025-10-19",
+          "likelihood_on_best_day": 7.5,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2025-48595",
+          "kev_added": "2026-06-02",
+          "best_rank": 1497,
+          "best_day": "2026-06-01",
+          "likelihood_on_best_day": 8.4,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-21385",
+          "kev_added": "2026-03-03",
+          "best_rank": 1569,
+          "best_day": "2026-03-02",
+          "likelihood_on_best_day": 7.8,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-14847",
+          "kev_added": "2025-12-29",
+          "best_rank": 1581,
+          "best_day": "2025-12-21",
+          "likelihood_on_best_day": 7.5,
+          "days_positive": 10
+        },
+        {
+          "cve_id": "CVE-2026-20700",
+          "kev_added": "2026-02-12",
+          "best_rank": 1585,
+          "best_day": "2026-02-11",
+          "likelihood_on_best_day": 7.8,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-55255",
+          "kev_added": "2026-07-07",
+          "best_rank": 1661,
+          "best_day": "2026-06-28",
+          "likelihood_on_best_day": 8.4,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2026-31431",
+          "kev_added": "2026-05-01",
+          "best_rank": 1666,
+          "best_day": "2026-04-26",
+          "likelihood_on_best_day": 7.8,
+          "days_positive": 9
+        },
+        {
+          "cve_id": "CVE-2025-9377",
+          "kev_added": "2025-09-03",
+          "best_rank": 1687,
+          "best_day": "2025-08-31",
+          "likelihood_on_best_day": 7.2,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-15556",
+          "kev_added": "2026-02-12",
+          "best_rank": 1694,
+          "best_day": "2026-02-07",
+          "likelihood_on_best_day": 7.5,
+          "days_positive": 9
+        },
+        {
+          "cve_id": "CVE-2026-1603",
+          "kev_added": "2026-03-09",
+          "best_rank": 1762,
+          "best_day": "2026-02-22",
+          "likelihood_on_best_day": 7.5,
+          "days_positive": 27
+        },
+        {
+          "cve_id": "CVE-2026-20128",
+          "kev_added": "2026-04-20",
+          "best_rank": 1803,
+          "best_day": "2026-03-01",
+          "likelihood_on_best_day": 7.5,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-20133",
+          "kev_added": "2026-04-20",
+          "best_rank": 1804,
+          "best_day": "2026-03-01",
+          "likelihood_on_best_day": 7.5,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-33825",
+          "kev_added": "2026-04-22",
+          "best_rank": 1938,
+          "best_day": "2026-04-19",
+          "likelihood_on_best_day": 7.8,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2025-62215",
+          "kev_added": "2025-11-12",
+          "best_rank": 1965,
+          "best_day": "2025-11-11",
+          "likelihood_on_best_day": 7.0,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-20245",
+          "kev_added": "2026-06-09",
+          "best_rank": 2004,
+          "best_day": "2026-06-07",
+          "likelihood_on_best_day": 7.8,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-49706",
+          "kev_added": "2025-07-22",
+          "best_rank": 2034,
+          "best_day": "2025-07-20",
+          "likelihood_on_best_day": 6.5,
+          "days_positive": 14
+        },
+        {
+          "cve_id": "CVE-2026-34486",
+          "kev_added": "2026-08-04",
+          "best_rank": 2195,
+          "best_day": "2026-05-07",
+          "likelihood_on_best_day": 7.5,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2026-3502",
+          "kev_added": "2026-04-02",
+          "best_rank": 2244,
+          "best_day": "2026-03-30",
+          "likelihood_on_best_day": 7.8,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2025-59689",
+          "kev_added": "2025-09-29",
+          "best_rank": 2421,
+          "best_day": "2025-09-21",
+          "likelihood_on_best_day": 6.1,
+          "days_positive": 10
+        },
+        {
+          "cve_id": "CVE-2025-66376",
+          "kev_added": "2026-03-18",
+          "best_rank": 2435,
+          "best_day": "2026-01-18",
+          "likelihood_on_best_day": 6.1,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-68461",
+          "kev_added": "2026-02-20",
+          "best_rank": 2607,
+          "best_day": "2026-01-11",
+          "likelihood_on_best_day": 6.1,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-28318",
+          "kev_added": "2026-06-05",
+          "best_rank": 2796,
+          "best_day": "2026-06-04",
+          "likelihood_on_best_day": 7.5,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-43520",
+          "kev_added": "2026-03-20",
+          "best_rank": 2840,
+          "best_day": "2025-12-21",
+          "likelihood_on_best_day": 5.5,
+          "days_positive": 22
+        },
+        {
+          "cve_id": "CVE-2025-55177",
+          "kev_added": "2025-09-02",
+          "best_rank": 2879,
+          "best_day": "2025-08-31",
+          "likelihood_on_best_day": 5.4,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2026-20122",
+          "kev_added": "2026-04-20",
+          "best_rank": 3662,
+          "best_day": "2026-03-01",
+          "likelihood_on_best_day": 5.4,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-48710",
+          "kev_added": "2026-09-02",
+          "best_rank": 3916,
+          "best_day": "2026-06-14",
+          "likelihood_on_best_day": 6.5,
+          "days_positive": 21
+        },
+        {
+          "cve_id": "CVE-2026-42897",
+          "kev_added": "2026-05-15",
+          "best_rank": 4291,
+          "best_day": "2026-05-14",
+          "likelihood_on_best_day": 6.1,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-7473",
+          "kev_added": "2026-06-09",
+          "best_rank": 4821,
+          "best_day": "2026-06-07",
+          "likelihood_on_best_day": 5.8,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2026-32202",
+          "kev_added": "2026-04-28",
+          "best_rank": 5181,
+          "best_day": "2026-04-26",
+          "likelihood_on_best_day": 4.3,
+          "days_positive": 14
+        },
+        {
+          "cve_id": "CVE-2026-3909",
+          "kev_added": "2026-03-13",
+          "best_rank": 5407,
+          "best_day": "2026-03-12",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-3910",
+          "kev_added": "2026-03-13",
+          "best_rank": 5408,
+          "best_day": "2026-03-12",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-11645",
+          "kev_added": "2026-06-09",
+          "best_rank": 6828,
+          "best_day": "2026-06-08",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        }
+      ],
+      "false_alarms": [
+        {
+          "cve_id": "CVE-2025-34054",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-34060",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-34063",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-20309",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-30933",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-29009",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2014-125115",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2014-125121",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2014-125123",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2014-125124",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2012-10025",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2012-10026",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2012-10035",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2013-10066",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2013-10070",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2012-10044",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2012-10047",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2011-10011",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2011-10013",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2011-10017",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2012-10058",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2022-31491",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2023-7309",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2024-13980",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2024-13981",
+          "days_in_top": 30,
+          "kev_added": null
+        }
+      ]
+    },
+    {
+      "name": "epss",
+      "precision": 0.02945205479452055,
+      "precision_ci": {
+        "low": 0.01971014492753623,
+        "high": 0.040934065934065934
+      },
+      "recall": 0.1407468149134816,
+      "recall_ci": {
+        "low": 0.09496990821777146,
+        "high": 0.18967503217503218
+      },
+      "auc_pr": 0.011913882607160503,
+      "median_lead_days": 13,
+      "flagged": 21,
+      "positive_cves": 134,
+      "misses": [
+        {
+          "cve_id": "CVE-2026-48907",
+          "kev_added": "2026-06-16",
+          "best_rank": 22,
+          "best_day": "2026-06-14",
+          "likelihood_on_best_day": 0.03178,
+          "days_positive": 11
+        },
+        {
+          "cve_id": "CVE-2026-20963",
+          "kev_added": "2026-03-18",
+          "best_rank": 24,
+          "best_day": "2026-02-07",
+          "likelihood_on_best_day": 0.01417,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-42271",
+          "kev_added": "2026-06-08",
+          "best_rank": 24,
+          "best_day": "2026-06-03",
+          "likelihood_on_best_day": 0.04116,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-64328",
+          "kev_added": "2026-02-03",
+          "best_rank": 25,
+          "best_day": "2025-12-02",
+          "likelihood_on_best_day": 0.01703,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-54253",
+          "kev_added": "2025-10-15",
+          "best_rank": 36,
+          "best_day": "2025-08-11",
+          "likelihood_on_best_day": 0.01357,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-40551",
+          "kev_added": "2026-02-03",
+          "best_rank": 48,
+          "best_day": "2026-01-28",
+          "likelihood_on_best_day": 0.00866,
+          "days_positive": 6
+        },
+        {
+          "cve_id": "CVE-2025-59287",
+          "kev_added": "2025-10-24",
+          "best_rank": 56,
+          "best_day": "2025-10-21",
+          "likelihood_on_best_day": 0.00648,
+          "days_positive": 10
+        },
+        {
+          "cve_id": "CVE-2026-8037",
+          "kev_added": "2026-08-07",
+          "best_rank": 57,
+          "best_day": "2026-06-28",
+          "likelihood_on_best_day": 0.01869,
+          "days_positive": 27
+        },
+        {
+          "cve_id": "CVE-2025-11953",
+          "kev_added": "2026-02-05",
+          "best_rank": 61,
+          "best_day": "2025-11-30",
+          "likelihood_on_best_day": 0.00505,
+          "days_positive": 26
+        },
+        {
+          "cve_id": "CVE-2026-20131",
+          "kev_added": "2026-03-19",
+          "best_rank": 64,
+          "best_day": "2026-03-10",
+          "likelihood_on_best_day": 0.00575,
+          "days_positive": 15
+        },
+        {
+          "cve_id": "CVE-2025-59689",
+          "kev_added": "2025-09-29",
+          "best_rank": 67,
+          "best_day": "2025-09-28",
+          "likelihood_on_best_day": 0.00743,
+          "days_positive": 10
+        },
+        {
+          "cve_id": "CVE-2026-20253",
+          "kev_added": "2026-06-18",
+          "best_rank": 76,
+          "best_day": "2026-06-17",
+          "likelihood_on_best_day": 0.01731,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2025-55182",
+          "kev_added": "2025-12-05",
+          "best_rank": 78,
+          "best_day": "2025-12-04",
+          "likelihood_on_best_day": 0.00455,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2026-45659",
+          "kev_added": "2026-07-01",
+          "best_rank": 80,
+          "best_day": "2026-06-20",
+          "likelihood_on_best_day": 0.01693,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-24061",
+          "kev_added": "2026-01-26",
+          "best_rank": 99,
+          "best_day": "2026-01-25",
+          "likelihood_on_best_day": 0.00488,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2026-33017",
+          "kev_added": "2026-03-25",
+          "best_rank": 101,
+          "best_day": "2026-03-20",
+          "likelihood_on_best_day": 0.005,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2026-48710",
+          "kev_added": "2026-09-02",
+          "best_rank": 107,
+          "best_day": "2026-06-24",
+          "likelihood_on_best_day": 0.01384,
+          "days_positive": 21
+        },
+        {
+          "cve_id": "CVE-2025-54236",
+          "kev_added": "2025-10-24",
+          "best_rank": 120,
+          "best_day": "2025-10-04",
+          "likelihood_on_best_day": 0.00333,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-25108",
+          "kev_added": "2026-02-24",
+          "best_rank": 122,
+          "best_day": "2026-02-22",
+          "likelihood_on_best_day": 0.0033,
+          "days_positive": 11
+        },
+        {
+          "cve_id": "CVE-2025-54948",
+          "kev_added": "2025-08-18",
+          "best_rank": 126,
+          "best_day": "2025-08-17",
+          "likelihood_on_best_day": 0.0047,
+          "days_positive": 13
+        },
+        {
+          "cve_id": "CVE-2026-22719",
+          "kev_added": "2026-03-03",
+          "best_rank": 127,
+          "best_day": "2026-03-01",
+          "likelihood_on_best_day": 0.00333,
+          "days_positive": 6
+        },
+        {
+          "cve_id": "CVE-2025-9242",
+          "kev_added": "2025-11-12",
+          "best_rank": 133,
+          "best_day": "2025-10-16",
+          "likelihood_on_best_day": 0.00298,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-9377",
+          "kev_added": "2025-09-03",
+          "best_rank": 139,
+          "best_day": "2025-09-01",
+          "likelihood_on_best_day": 0.00505,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-32463",
+          "kev_added": "2025-09-29",
+          "best_rank": 149,
+          "best_day": "2025-07-10",
+          "likelihood_on_best_day": 0.00325,
+          "days_positive": 29
+        },
+        {
+          "cve_id": "CVE-2025-49704",
+          "kev_added": "2025-07-22",
+          "best_rank": 195,
+          "best_day": "2025-07-20",
+          "likelihood_on_best_day": 0.00287,
+          "days_positive": 14
+        },
+        {
+          "cve_id": "CVE-2025-21042",
+          "kev_added": "2025-11-10",
+          "best_rank": 206,
+          "best_day": "2025-10-10",
+          "likelihood_on_best_day": 0.00198,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-48908",
+          "kev_added": "2026-07-07",
+          "best_rank": 213,
+          "best_day": "2026-06-28",
+          "likelihood_on_best_day": 0.00786,
+          "days_positive": 11
+        },
+        {
+          "cve_id": "CVE-2026-48558",
+          "kev_added": "2026-06-29",
+          "best_rank": 241,
+          "best_day": "2026-06-28",
+          "likelihood_on_best_day": 0.00721,
+          "days_positive": 17
+        },
+        {
+          "cve_id": "CVE-2025-20337",
+          "kev_added": "2025-07-28",
+          "best_rank": 249,
+          "best_day": "2025-07-24",
+          "likelihood_on_best_day": 0.00208,
+          "days_positive": 12
+        },
+        {
+          "cve_id": "CVE-2026-49869",
+          "kev_added": "2026-09-02",
+          "best_rank": 252,
+          "best_day": "2026-06-29",
+          "likelihood_on_best_day": 0.00691,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-20352",
+          "kev_added": "2025-09-29",
+          "best_rank": 254,
+          "best_day": "2025-09-28",
+          "likelihood_on_best_day": 0.00177,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-48703",
+          "kev_added": "2025-11-04",
+          "best_rank": 259,
+          "best_day": "2025-10-17",
+          "likelihood_on_best_day": 0.00158,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-66644",
+          "kev_added": "2025-12-08",
+          "best_rank": 268,
+          "best_day": "2025-12-06",
+          "likelihood_on_best_day": 0.00152,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2026-21643",
+          "kev_added": "2026-04-13",
+          "best_rank": 294,
+          "best_day": "2026-02-15",
+          "likelihood_on_best_day": 0.00169,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-34621",
+          "kev_added": "2026-04-13",
+          "best_rank": 294,
+          "best_day": "2026-04-11",
+          "likelihood_on_best_day": 0.00235,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2025-20281",
+          "kev_added": "2025-07-28",
+          "best_rank": 316,
+          "best_day": "2025-07-06",
+          "likelihood_on_best_day": 0.00144,
+          "days_positive": 24
+        },
+        {
+          "cve_id": "CVE-2025-21043",
+          "kev_added": "2025-10-02",
+          "best_rank": 324,
+          "best_day": "2025-09-29",
+          "likelihood_on_best_day": 0.00137,
+          "days_positive": 20
+        },
+        {
+          "cve_id": "CVE-2025-6558",
+          "kev_added": "2025-07-22",
+          "best_rank": 354,
+          "best_day": "2025-07-20",
+          "likelihood_on_best_day": 0.00136,
+          "days_positive": 7
+        },
+        {
+          "cve_id": "CVE-2025-61757",
+          "kev_added": "2025-11-21",
+          "best_rank": 357,
+          "best_day": "2025-10-27",
+          "likelihood_on_best_day": 0.00114,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-10520",
+          "kev_added": "2026-06-11",
+          "best_rank": 404,
+          "best_day": "2026-06-10",
+          "likelihood_on_best_day": 0.00217,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2026-34909",
+          "kev_added": "2026-06-23",
+          "best_rank": 416,
+          "best_day": "2026-06-20",
+          "likelihood_on_best_day": 0.00623,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-6204",
+          "kev_added": "2025-10-28",
+          "best_rank": 436,
+          "best_day": "2025-08-10",
+          "likelihood_on_best_day": 0.00095,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-54309",
+          "kev_added": "2025-07-22",
+          "best_rank": 441,
+          "best_day": "2025-07-20",
+          "likelihood_on_best_day": 0.00101,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2025-49706",
+          "kev_added": "2025-07-22",
+          "best_rank": 454,
+          "best_day": "2025-07-21",
+          "likelihood_on_best_day": 0.001,
+          "days_positive": 14
+        },
+        {
+          "cve_id": "CVE-2026-24423",
+          "kev_added": "2026-02-05",
+          "best_rank": 460,
+          "best_day": "2026-01-29",
+          "likelihood_on_best_day": 0.00116,
+          "days_positive": 13
+        },
+        {
+          "cve_id": "CVE-2025-59718",
+          "kev_added": "2025-12-16",
+          "best_rank": 501,
+          "best_day": "2025-12-10",
+          "likelihood_on_best_day": 0.00089,
+          "days_positive": 7
+        },
+        {
+          "cve_id": "CVE-2026-34908",
+          "kev_added": "2026-06-23",
+          "best_rank": 522,
+          "best_day": "2026-06-20",
+          "likelihood_on_best_day": 0.00565,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-8110",
+          "kev_added": "2026-01-12",
+          "best_rank": 581,
+          "best_day": "2025-12-16",
+          "likelihood_on_best_day": 0.00092,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-45247",
+          "kev_added": "2026-06-03",
+          "best_rank": 588,
+          "best_day": "2026-06-01",
+          "likelihood_on_best_day": 0.00137,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2026-12569",
+          "kev_added": "2026-06-25",
+          "best_rank": 621,
+          "best_day": "2026-06-24",
+          "likelihood_on_best_day": 0.00499,
+          "days_positive": 7
+        },
+        {
+          "cve_id": "CVE-2025-13223",
+          "kev_added": "2025-11-19",
+          "best_rank": 631,
+          "best_day": "2025-11-18",
+          "likelihood_on_best_day": 0.00069,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2026-48939",
+          "kev_added": "2026-07-10",
+          "best_rank": 655,
+          "best_day": "2026-06-29",
+          "likelihood_on_best_day": 0.00478,
+          "days_positive": 11
+        },
+        {
+          "cve_id": "CVE-2026-32202",
+          "kev_added": "2026-04-28",
+          "best_rank": 669,
+          "best_day": "2026-04-26",
+          "likelihood_on_best_day": 0.00092,
+          "days_positive": 14
+        },
+        {
+          "cve_id": "CVE-2026-46817",
+          "kev_added": "2026-07-15",
+          "best_rank": 732,
+          "best_day": "2026-06-05",
+          "likelihood_on_best_day": 0.00114,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-61884",
+          "kev_added": "2025-10-20",
+          "best_rank": 740,
+          "best_day": "2025-10-19",
+          "likelihood_on_best_day": 0.0006,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2025-14611",
+          "kev_added": "2025-12-15",
+          "best_rank": 829,
+          "best_day": "2025-12-14",
+          "likelihood_on_best_day": 0.00061,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2025-68461",
+          "kev_added": "2026-02-20",
+          "best_rank": 1121,
+          "best_day": "2025-12-27",
+          "likelihood_on_best_day": 0.00057,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-67038",
+          "kev_added": "2026-06-23",
+          "best_rank": 1135,
+          "best_day": "2026-04-05",
+          "likelihood_on_best_day": 0.00069,
+          "days_positive": 16
+        },
+        {
+          "cve_id": "CVE-2026-20245",
+          "kev_added": "2026-06-09",
+          "best_rank": 1160,
+          "best_day": "2026-06-05",
+          "likelihood_on_best_day": 0.00083,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2026-33825",
+          "kev_added": "2026-04-22",
+          "best_rank": 1168,
+          "best_day": "2026-04-21",
+          "likelihood_on_best_day": 0.00062,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2025-61882",
+          "kev_added": "2025-10-06",
+          "best_rank": 1226,
+          "best_day": "2025-10-05",
+          "likelihood_on_best_day": 0.00043,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-0257",
+          "kev_added": "2026-05-29",
+          "best_rank": 1300,
+          "best_day": "2026-05-24",
+          "likelihood_on_best_day": 0.00065,
+          "days_positive": 16
+        },
+        {
+          "cve_id": "CVE-2025-66376",
+          "kev_added": "2026-03-18",
+          "best_rank": 1359,
+          "best_day": "2026-01-18",
+          "likelihood_on_best_day": 0.00043,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-20133",
+          "kev_added": "2026-04-20",
+          "best_rank": 1369,
+          "best_day": "2026-03-22",
+          "likelihood_on_best_day": 0.00064,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-6205",
+          "kev_added": "2025-10-28",
+          "best_rank": 1420,
+          "best_day": "2025-08-10",
+          "likelihood_on_best_day": 0.00039,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-61932",
+          "kev_added": "2025-10-22",
+          "best_rank": 1479,
+          "best_day": "2025-10-20",
+          "likelihood_on_best_day": 0.0004,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2025-55177",
+          "kev_added": "2025-09-02",
+          "best_rank": 1631,
+          "best_day": "2025-08-30",
+          "likelihood_on_best_day": 0.00039,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2026-20122",
+          "kev_added": "2026-04-20",
+          "best_rank": 1680,
+          "best_day": "2026-03-03",
+          "likelihood_on_best_day": 0.00042,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-14847",
+          "kev_added": "2025-12-29",
+          "best_rank": 1712,
+          "best_day": "2025-12-27",
+          "likelihood_on_best_day": 0.00041,
+          "days_positive": 10
+        },
+        {
+          "cve_id": "CVE-2025-38352",
+          "kev_added": "2025-09-04",
+          "best_rank": 1716,
+          "best_day": "2025-08-11",
+          "likelihood_on_best_day": 0.00032,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-54420",
+          "kev_added": "2026-06-15",
+          "best_rank": 1769,
+          "best_day": "2026-06-14",
+          "likelihood_on_best_day": 0.00063,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-15556",
+          "kev_added": "2026-02-12",
+          "best_rank": 1945,
+          "best_day": "2026-02-09",
+          "likelihood_on_best_day": 0.00038,
+          "days_positive": 9
+        },
+        {
+          "cve_id": "CVE-2026-2441",
+          "kev_added": "2026-02-17",
+          "best_rank": 2068,
+          "best_day": "2026-02-15",
+          "likelihood_on_best_day": 0.00035,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2026-7273",
+          "kev_added": "2026-09-21",
+          "best_rank": 2207,
+          "best_day": "2026-06-29",
+          "likelihood_on_best_day": 0.00315,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2026-33634",
+          "kev_added": "2026-03-26",
+          "best_rank": 2254,
+          "best_day": "2026-03-24",
+          "likelihood_on_best_day": 0.00043,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2026-45321",
+          "kev_added": "2026-05-27",
+          "best_rank": 2338,
+          "best_day": "2026-05-12",
+          "likelihood_on_best_day": 0.00041,
+          "days_positive": 15
+        },
+        {
+          "cve_id": "CVE-2026-8398",
+          "kev_added": "2026-05-27",
+          "best_rank": 2441,
+          "best_day": "2026-05-24",
+          "likelihood_on_best_day": 0.0004,
+          "days_positive": 12
+        },
+        {
+          "cve_id": "CVE-2026-48172",
+          "kev_added": "2026-05-26",
+          "best_rank": 2462,
+          "best_day": "2026-05-22",
+          "likelihood_on_best_day": 0.00041,
+          "days_positive": 5
+        },
+        {
+          "cve_id": "CVE-2025-12480",
+          "kev_added": "2025-11-12",
+          "best_rank": 2516,
+          "best_day": "2025-11-11",
+          "likelihood_on_best_day": 0.0003,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2025-8088",
+          "kev_added": "2025-08-12",
+          "best_rank": 2615,
+          "best_day": "2025-08-11",
+          "likelihood_on_best_day": 0.00018,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2025-6554",
+          "kev_added": "2025-07-02",
+          "best_rank": 3005,
+          "best_day": "2025-07-01",
+          "likelihood_on_best_day": 0.00024,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-48384",
+          "kev_added": "2025-08-25",
+          "best_rank": 3049,
+          "best_day": "2025-07-20",
+          "likelihood_on_best_day": 0.00016,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2026-35616",
+          "kev_added": "2026-04-06",
+          "best_rank": 3110,
+          "best_day": "2026-04-05",
+          "likelihood_on_best_day": 0.00034,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2025-57819",
+          "kev_added": "2025-08-29",
+          "best_rank": 3535,
+          "best_day": "2025-08-28",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-20128",
+          "kev_added": "2026-04-20",
+          "best_rank": 3563,
+          "best_day": "2026-03-03",
+          "likelihood_on_best_day": 0.00019,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-41244",
+          "kev_added": "2025-10-30",
+          "best_rank": 3573,
+          "best_day": "2025-10-22",
+          "likelihood_on_best_day": 8e-05,
+          "days_positive": 30
+        },
+        {
+          "cve_id": "CVE-2025-53690",
+          "kev_added": "2025-09-04",
+          "best_rank": 3662,
+          "best_day": "2025-09-03",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-25257",
+          "kev_added": "2025-07-18",
+          "best_rank": 3781,
+          "best_day": "2025-07-17",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-56290",
+          "kev_added": "2026-07-07",
+          "best_rank": 3902,
+          "best_day": "2026-06-30",
+          "likelihood_on_best_day": 0.00239,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2025-43520",
+          "kev_added": "2026-03-20",
+          "best_rank": 3909,
+          "best_day": "2025-12-21",
+          "likelihood_on_best_day": 0.00014,
+          "days_positive": 22
+        },
+        {
+          "cve_id": "CVE-2026-3055",
+          "kev_added": "2026-03-30",
+          "best_rank": 3944,
+          "best_day": "2026-03-24",
+          "likelihood_on_best_day": 0.00023,
+          "days_positive": 7
+        },
+        {
+          "cve_id": "CVE-2026-55255",
+          "kev_added": "2026-07-07",
+          "best_rank": 3981,
+          "best_day": "2026-06-29",
+          "likelihood_on_best_day": 0.00233,
+          "days_positive": 8
+        },
+        {
+          "cve_id": "CVE-2025-62215",
+          "kev_added": "2025-11-12",
+          "best_rank": 3986,
+          "best_day": "2025-11-11",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-43510",
+          "kev_added": "2026-03-20",
+          "best_rank": 4004,
+          "best_day": "2025-12-21",
+          "likelihood_on_best_day": 0.00013,
+          "days_positive": 22
+        },
+        {
+          "cve_id": "CVE-2026-7473",
+          "kev_added": "2026-06-09",
+          "best_rank": 4464,
+          "best_day": "2026-06-07",
+          "likelihood_on_best_day": 0.00029,
+          "days_positive": 4
+        },
+        {
+          "cve_id": "CVE-2026-22769",
+          "kev_added": "2026-02-18",
+          "best_rank": 4583,
+          "best_day": "2026-02-17",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-21385",
+          "kev_added": "2026-03-03",
+          "best_rank": 4781,
+          "best_day": "2026-03-02",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-35273",
+          "kev_added": "2026-06-12",
+          "best_rank": 5001,
+          "best_day": "2026-06-11",
+          "likelihood_on_best_day": 0.00025,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-20700",
+          "kev_added": "2026-02-12",
+          "best_rank": 5035,
+          "best_day": "2026-02-11",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-34486",
+          "kev_added": "2026-08-04",
+          "best_rank": 5221,
+          "best_day": "2026-05-08",
+          "likelihood_on_best_day": 9e-05,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2026-31431",
+          "kev_added": "2026-05-01",
+          "best_rank": 5367,
+          "best_day": "2026-04-26",
+          "likelihood_on_best_day": 7e-05,
+          "days_positive": 9
+        },
+        {
+          "cve_id": "CVE-2026-3909",
+          "kev_added": "2026-03-13",
+          "best_rank": 5402,
+          "best_day": "2026-03-12",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-3910",
+          "kev_added": "2026-03-13",
+          "best_rank": 5403,
+          "best_day": "2026-03-12",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-53266",
+          "kev_added": "2026-09-18",
+          "best_rank": 5730,
+          "best_day": "2026-06-27",
+          "likelihood_on_best_day": 0.00172,
+          "days_positive": 6
+        },
+        {
+          "cve_id": "CVE-2026-9082",
+          "kev_added": "2026-05-22",
+          "best_rank": 5783,
+          "best_day": "2026-05-21",
+          "likelihood_on_best_day": 0.00012,
+          "days_positive": 2
+        },
+        {
+          "cve_id": "CVE-2026-3502",
+          "kev_added": "2026-04-02",
+          "best_rank": 5799,
+          "best_day": "2026-03-31",
+          "likelihood_on_best_day": 9e-05,
+          "days_positive": 3
+        },
+        {
+          "cve_id": "CVE-2026-41940",
+          "kev_added": "2026-04-30",
+          "best_rank": 5856,
+          "best_day": "2026-04-29",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-42897",
+          "kev_added": "2026-05-15",
+          "best_rank": 6127,
+          "best_day": "2026-05-14",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2025-48595",
+          "kev_added": "2026-06-02",
+          "best_rank": 6708,
+          "best_day": "2026-06-01",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-11645",
+          "kev_added": "2026-06-09",
+          "best_rank": 6715,
+          "best_day": "2026-06-08",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-28318",
+          "kev_added": "2026-06-05",
+          "best_rank": 7478,
+          "best_day": "2026-06-04",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-48282",
+          "kev_added": "2026-07-07",
+          "best_rank": 7797,
+          "best_day": "2026-06-30",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        },
+        {
+          "cve_id": "CVE-2026-8452",
+          "kev_added": "2026-08-26",
+          "best_rank": 7927,
+          "best_day": "2026-06-30",
+          "likelihood_on_best_day": null,
+          "days_positive": 1
+        }
+      ],
+      "false_alarms": [
+        {
+          "cve_id": "CVE-2026-1149",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2026-1150",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-14558",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2026-5965",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2024-51092",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2024-45257",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-67888",
+          "days_in_top": 30,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-6798",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-6805",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-6796",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-6797",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-6799",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-6800",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-6803",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-6804",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-6793",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-36846",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-8426",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-2611",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-23317",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-47188",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2024-32640",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-55589",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2025-55590",
+          "days_in_top": 29,
+          "kev_added": null
+        },
+        {
+          "cve_id": "CVE-2024-48705",
+          "days_in_top": 29,
+          "kev_added": null
+        }
+      ]
+    }
+  ],
+  "burst_backtest": {
+    "alarms": 991,
+    "hits": 35,
+    "false_alarms": 956,
+    "median_lead_days": 14.0,
+    "base_rate": 0.015586857055969478,
+    "lift": 2.265874423554452
+  }
+}

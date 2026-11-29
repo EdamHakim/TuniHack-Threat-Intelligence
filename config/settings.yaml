@@ -27,7 +27,7 @@ ingest:
 # ranking (F5): not frozen; config/families.yaml itself is frozen (see its header)
 rank:
   families_path: config/families.yaml
-  likelihood: epss
+  likelihood: model
   plugin_weight: 0.5
   fuzzy_max_edits: 1
   fuzzy_min_len: 6

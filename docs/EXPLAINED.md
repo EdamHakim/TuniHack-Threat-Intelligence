@@ -150,8 +150,8 @@ score = likelihood × relevance × momentum
 
 **Likelihood** comes from a pluggable *likelihood source*, chosen by `rank.likelihood` in `config/settings.yaml`:
 
-- **On `main` today:** EPSS as of D (`likelihood: epss`).
-- **The F4 model**, on branch `feature/5-exploit-model`, plugs in at the same place (see step 7).
+- **The F4 model** (`likelihood: model`, the default; see step 7), read from `data/model/scores.parquet`.
+- **EPSS as of D**, on any day with no model scores, for example on a machine without that file.
 
 For a profile, the ranker:
 
@@ -187,7 +187,7 @@ curl "http://localhost:8000/rank?profile=ai-startup&as_of=2025-04-11"
 
 ### 7. The exploitation model (F4)
 
-The model replaces EPSS as the likelihood source once its scores are computed (`make model`, ~4 h) and `rank.likelihood: model` is set. Its design is in `docs/superpowers/specs/2026-11-28-f4-exploit-model-design.md`, with the boosted-model rerun in `docs/superpowers/specs/2026-11-29-f4-fair-gbm-rerun-design.md`. In short:
+The model is the likelihood source (`rank.likelihood: model`); where its scores (`make model`, ~4 h) are not on the machine, the ranking falls back to EPSS. Its design is in `docs/superpowers/specs/2026-11-28-f4-exploit-model-design.md`, with the boosted-model rerun in `docs/superpowers/specs/2026-11-29-f4-fair-gbm-rerun-design.md`. In short:
 
 - **Inputs, all as of D:**
   - the EPSS percentile, its 7-day change and its maximum so far, plus the EPSS model version;

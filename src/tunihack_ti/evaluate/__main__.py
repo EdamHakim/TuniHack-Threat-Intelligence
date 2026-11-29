@@ -8,6 +8,7 @@ import argparse
 from dataclasses import replace
 
 from tunihack_ti.evaluate.baselines import BASELINES
+from tunihack_ti.evaluate.guard import EVIDENCE_FILE, refuse_run
 from tunihack_ti.evaluate.harness import PROTOTYPE, Evaluator, windows
 from tunihack_ti.evaluate.report import write
 from tunihack_ti.evaluate.schema import EvalConfig
@@ -31,6 +32,10 @@ def main(argv: list[str] | None = None) -> None:
         bootstrap_reps=s.evaluate.bootstrap_reps,
         seed=s.evaluate.seed,
     )
+    # test: always, scored once by the model; validate: only when it claims to be the model
+    for name in (n for n in names if n == "test" or s.rank.likelihood == "model"):
+        once = s.evaluate.out_dir / EVIDENCE_FILE if name == "test" else None
+        refuse_run(s.rank.likelihood, s.model.dir / "scores.parquet", known[name], once)
     with Store.from_snapshot(s.snapshot_dir) as store:
         sources: dict[str, LikelihoodSource] = {
             PROTOTYPE: make_likelihood(s.rank.likelihood, store),

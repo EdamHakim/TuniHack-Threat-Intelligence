@@ -17,7 +17,9 @@ def test_trends_contract_shape():
     from tunihack_ti.store import Store
 
     s = get_settings()
-    ranker = make_ranker(Store.open(), s.rank, s.pool_days, s.trends)
+    ranker = make_ranker(
+        Store.open(), s.rank.model_copy(update={"likelihood": "epss"}), s.pool_days, s.trends
+    )
     app.dependency_overrides[get_ranker] = lambda: ranker
     try:
         r = TestClient(app).get("/trends", params={"as_of": D.isoformat()})

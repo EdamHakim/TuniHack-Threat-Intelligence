@@ -18,7 +18,8 @@ ingest:
 update:
 	uv run python -m tunihack_ti.ingest --update
 
-# final run: scores the test window, which happens once, with the chosen model (AGENTS.md)
+# final run: scores the test window, which happens once, with the chosen model (AGENTS.md).
+# Done on 29 Nov 2026: it now refuses while eval/evidence-test.json exists; use evidence-validate
 evidence: replay
 	uv run python -m tunihack_ti.evaluate --window validate --window test
 

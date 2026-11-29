@@ -13,6 +13,7 @@ from datetime import date, timedelta
 from pydantic import BaseModel
 
 from tunihack_ti.api.schemas import ReplayEvent
+from tunihack_ti.evaluate.guard import EVIDENCE_FILE, refuse_run
 from tunihack_ti.evaluate.harness import windows
 from tunihack_ti.evaluate.schema import Window
 from tunihack_ti.profiles import Profile, load_profiles
@@ -71,6 +72,12 @@ def replay_events(
 def main() -> None:
     s = get_settings()
     window = windows(s.split)["test"]
+    refuse_run(
+        s.rank.likelihood,
+        s.model.dir / "scores.parquet",
+        window,
+        s.evaluate.out_dir / EVIDENCE_FILE,
+    )
     readers: dict[str, Profile | None] = {GLOBAL: None, **load_profiles()}
     with Store.from_snapshot(s.snapshot_dir) as store:
         ranker = make_ranker(store, s.rank, s.pool_days, s.trends)

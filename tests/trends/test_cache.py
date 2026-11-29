@@ -40,7 +40,12 @@ def test_trends_lru_reuses_result():
     rows = [cve(f"CVE-Q{i}", D - timedelta(days=20 + i)) for i in range(3)]
     rows.extend(cve(f"CVE-B{i}", D) for i in range(6))
     store.replace_cves(rows)
-    ranker = make_ranker(store, get_settings().rank, pool_days=30, trends=CFG)
+    ranker = make_ranker(
+        store,
+        get_settings().rank.model_copy(update={"likelihood": "epss"}),
+        pool_days=30,
+        trends=CFG,
+    )
     first = ranker.trends(D, None)
     second = ranker.trends(D, None)
     assert first is second
