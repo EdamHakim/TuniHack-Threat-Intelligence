@@ -46,6 +46,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 - Tick the **product families** you use (e.g. WordPress, Fortinet VPN, Ollama, LangChain, Odoo) and mark each as internet-facing, internal or dev-only.
 - Three presets: *Tunisian e-commerce SME*, *AI startup*, *Accounting office*. Frozen before evaluation.
 - No file upload, no versions, no configs. The list says "threats to products like yours", never "you are vulnerable".
+- A first-visit setup (organisation type, then families) saves the ticked families in the browser and re-creates the profile on every load; no login, no personal data (#78).
 - `GET /families` lists the frozen vocabulary; `POST /profiles` rejects unknown family names (#25).
 
 ### F2. Collect

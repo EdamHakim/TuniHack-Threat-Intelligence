@@ -138,5 +138,15 @@
   "ask.loading": "Thinking…",
   "ask.unknown": "I don't know from the available data.",
   "ask.error": "The assistant is not available right now.",
-  "ask.sources": "Based on:"
+  "ask.sources": "Based on:",
+  "setup.title": "Set up your profile",
+  "setup.type": "What kind of organisation are you?",
+  "setup.scratch": "Start from scratch",
+  "setup.families": "Families only: no versions, no systems.",
+  "setup.back": "Back",
+  "setup.save": "Save my profile",
+  "setup.cancel": "Cancel",
+  "setup.reset": "Reset my profile",
+  "profile.mine": "My profile",
+  "mine.edit": "My profile"
 }

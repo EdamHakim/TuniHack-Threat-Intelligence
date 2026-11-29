@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   cveAsStory,
   getJson,
@@ -23,7 +23,9 @@ import { useT } from './i18n'
 import Assistant from './Assistant'
 import Logo from './Logo'
 import Mascot from './Mascot'
+import { clearMine, loadMine, MINE, saveMine } from './myProfile'
 import RankList from './RankList'
+import Setup from './Setup'
 import StoryPanel from './StoryPanel'
 import TimeMachine, { TEST_FROM, TEST_TO } from './TimeMachine'
 import TrendStrip from './TrendStrip'
@@ -70,6 +72,11 @@ export default function App() {
   const [families, setFamilies] = useState<string[]>([])
   const [whatif, setWhatif] = useState<{ base: string; assets: Asset[] } | null>(null)
   const [whatifFailed, setWhatifFailed] = useState(false)
+  const [mine, setMine] = useState<Asset[] | null>(loadMine)
+  const [mineId, setMineId] = useState<string | null>(null)
+  // a link naming a preset or Global wins; no link, or last visit's stale mine- id, opens my profile
+  const mineOpens = useRef(((h) => h === null || h.startsWith(MINE))(readHash().profile))
+  const [setup, setSetup] = useState(() => mine === null && mineOpens.current)
   const [watchman, setWatchmanState] = useState(() => {
     try {
       return localStorage.getItem('rassad.watchman') !== 'off'
@@ -159,6 +166,22 @@ export default function App() {
     getJson<string[]>('/families').then(setFamilies).catch(() => {})
   }, [])
 
+  // the server keeps profiles in memory only, so my saved families are posted again on every load and save
+  useEffect(() => {
+    if (mine === null || !families.length) return
+    const known = new Set(families) // a family dropped from the vocabulary would make the post fail with 422
+    const p: Profile = { id: `${MINE}${crypto.randomUUID().slice(0, 8)}`, name: 'My profile', assets: mine.filter((a) => known.has(a.family)) }
+    postJson<Profile>('/profiles', p)
+      .then((made) => {
+        const open = mineOpens.current // read now: the updater below runs later, after the reset
+        mineOpens.current = false
+        setMineId(made.id)
+        setProfiles((ps) => (typeof ps === 'object' ? [...ps, made] : ps))
+        setProfileId((cur) => (open || cur === null || cur.startsWith(MINE) ? made.id : cur))
+      })
+      .catch(() => {})
+  }, [mine, families])
+
   // every edit becomes a throwaway profile, so the ranking re-scores through the same /rank call
   // shortcut: each edit adds one in-memory profile on the server; fine for a demo, prune once profiles persist
   useEffect(() => {
@@ -238,7 +261,21 @@ export default function App() {
     select(id, true)
   }
   const top = rows.slice(0, 20)
-  const presets = typeof profiles === 'object' ? profiles.filter((p) => !p.id.startsWith(WHATIF)) : []
+  const presets = typeof profiles === 'object' ? profiles.filter((p) => !p.id.startsWith(WHATIF) && !p.id.startsWith(MINE)) : []
+  const saveSetup = (assets: Asset[]) => {
+    saveMine(assets)
+    mineOpens.current = true
+    setMine(assets)
+    setWhatif(null)
+    setSelected(null)
+    setSetup(false)
+  }
+  const resetSetup = () => {
+    clearMine()
+    setMine(null)
+    setMineId(null)
+    setProfileId(presets[0]?.id ?? GLOBAL)
+  }
   const current = typeof profiles === 'object' ? profiles.find((x) => x.id === profileId) : undefined
   const resetWhatif = () => {
     if (whatif) setProfileId(whatif.base)
@@ -270,6 +307,7 @@ export default function App() {
             }}
           >
             {profileId?.startsWith(WHATIF) && <option value={profileId}>{t('whatif.option')}</option>}
+            {mineId && <option value={mineId}>{t('profile.mine')}</option>}
             {typeof profiles === 'object' &&
               presets.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -279,6 +317,9 @@ export default function App() {
             <option value={GLOBAL}>{t('profile.global')}</option>
           </select>
         </label>
+        <button type="button" className="nav-pill cursor-pointer border-line bg-ice/3 text-ice-2 aria-pressed:text-teal" aria-pressed={setup} onClick={() => setSetup(!setup || mine === null)}>
+          {t('mine.edit')}
+        </button>
         <span className="nav-pill inline-flex items-center gap-2 border-line bg-ice/3 text-ice-2 [&_time]:text-ice" title={t('asof.help')}>
           <span className="size-1.75 rounded-[50%] bg-teal shadow-[0_0_0_3px_var(--color-teal-soft)]" aria-hidden="true" />
           {t('asof.label')} <time className="mono" dateTime={asOf}>{day(asOf, lang)}</time>
@@ -291,7 +332,7 @@ export default function App() {
         </button>
       </nav>
 
-      {watchman && typeof rank === 'object' && (
+      {watchman && !setup && typeof rank === 'object' && (
         <Mascot asOf={asOf} rows={rows} events={events} trends={trends} onHide={() => setWatchman(false)} />
       )}
 
@@ -309,6 +350,17 @@ export default function App() {
         />
       </div>
 
+      {setup ? (
+        <Setup
+          key={mine ? 'edit' : 'new'}
+          presets={presets}
+          families={families.length ? families : [...new Set(presets.flatMap((p) => p.assets.map((a) => a.family)))]}
+          initial={mine && families.length ? mine.filter((a) => families.includes(a.family)) : mine}
+          onSave={saveSetup}
+          onCancel={mine ? () => setSetup(false) : undefined}
+          onReset={mine ? resetSetup : undefined}
+        />
+      ) : (
       <main className={`mx-auto grid max-w-[1480px] [align-items:start] gap-4.5 px-[clamp(16px,3vw,40px)] pt-5.5 pb-10 max-[1023px]:grid-cols-[1fr] ${compare ? 'grid-cols-2' : 'grid-cols-[minmax(0,42fr)_minmax(0,58fr)]'}`}>
         <section className={`bezel sticky top-21 flex max-h-[calc(100dvh-100px)] flex-col [&>*]:rounded-none [&>:first-child]:rounded-t-panel [&>:last-child]:rounded-b-panel max-[1023px]:static max-[1023px]:max-h-none${open ? ' is-behind' : ''}`} aria-labelledby="list-title">
           <header className="grid gap-1.5 border-b border-line px-5.5 pt-5.5 pb-3.5">
@@ -451,6 +503,7 @@ export default function App() {
         </aside>
         )}
       </main>
+      )}
 
       <div className="px-[clamp(16px,3vw,40px)] pb-10">
         {profileId !== null && <Assistant profileId={profileId} asOf={asOf} onSelect={showCited} />}

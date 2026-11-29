@@ -138,5 +138,15 @@
   "ask.loading": "Réflexion…",
   "ask.unknown": "Je ne sais pas à partir des données disponibles.",
   "ask.error": "L'assistant n'est pas disponible pour le moment.",
-  "ask.sources": "Sur la base de :"
+  "ask.sources": "Sur la base de :",
+  "setup.title": "Configurez votre profil",
+  "setup.type": "Quel type d'organisation êtes-vous ?",
+  "setup.scratch": "Partir de zéro",
+  "setup.families": "Familles uniquement : ni versions, ni systèmes.",
+  "setup.back": "Retour",
+  "setup.save": "Enregistrer mon profil",
+  "setup.cancel": "Annuler",
+  "setup.reset": "Réinitialiser mon profil",
+  "profile.mine": "Mon profil",
+  "mine.edit": "Mon profil"
 }
