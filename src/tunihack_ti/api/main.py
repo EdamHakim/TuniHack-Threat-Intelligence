@@ -18,15 +18,17 @@ from tunihack_ti.api.schemas import (
     AskRequest,
     AskResponse,
     AskStatus,
+    BriefRequest,
     EvaluationResponse,
     GlobalRankResponse,
     GraphResponse,
     RankResponse,
     ReplayResponse,
+    StoryBrief,
     StoryDetail,
     TrendsResponse,
 )
-from tunihack_ti.assistant import AssistantError, LlmClient, answer_question
+from tunihack_ti.assistant import AssistantError, LlmClient, answer_question, write_story_brief
 from tunihack_ti.assistant.client import LiteLlmClient
 from tunihack_ti.correlate import StoryNotFoundError
 from tunihack_ti.evaluate.baselines import CvssBaseline
@@ -34,7 +36,7 @@ from tunihack_ti.evaluate.replay import FILE_NAME, GLOBAL, ReplayFile
 from tunihack_ti.profiles import Profile, load_profiles
 from tunihack_ti.rank import Ranker, known_family_names, make_ranker
 from tunihack_ti.settings import Settings, get_settings
-from tunihack_ti.store import Store
+from tunihack_ti.store import Store, read_brief, write_brief
 
 
 @asynccontextmanager
@@ -204,6 +206,38 @@ def story(story_id: str, as_of: AsOf, ranker: RankerDep) -> StoryDetail:
         return ranker.story(story_id, as_of)
     except StoryNotFoundError as e:
         raise HTTPException(404, f"unknown story: {story_id}") from e
+
+
+@app.post("/stories/{story_id}/brief")
+def story_brief(
+    story_id: str,
+    req: BriefRequest,
+    settings: Annotated[Settings, Depends(get_settings)],
+    ranker: RankerDep,
+    llm: Annotated[LlmClient | None, Depends(get_llm)],
+) -> StoryBrief:
+    """F15: an AI-written brief of one story from its texts as of D, written on request and
+    saved, so a brief written once is served offline and without an LLM key."""
+    as_of_date(req.as_of)  # body field: same future-date check as the query dependency
+    try:
+        detail = ranker.story(story_id, req.as_of)
+    except StoryNotFoundError as e:
+        raise HTTPException(404, f"unknown story: {story_id}") from e
+    folder = settings.assistant.briefs_dir
+    saved = read_brief(folder, story_id, req.as_of, req.lang)
+    if saved is not None:
+        return saved
+    if llm is None:
+        raise HTTPException(503, "assistant disabled: no LLM key set")
+    try:
+        brief = write_story_brief(
+            llm, ranker.store, story_id, req.as_of, req.lang, detail.matched_families
+        )
+    except AssistantError as e:
+        raise HTTPException(502, "assistant unavailable") from e
+    if brief.grounded:
+        write_brief(folder, story_id, req.as_of, req.lang, brief)
+    return brief
 
 
 @app.get("/trends")
