@@ -113,7 +113,9 @@ def select_only(store: Store, s: Settings) -> train.Selection:
         raise ValueError("the store has no CVEs")
     tr, va, _ = _comparison_frames(store, s)
     sel = train.select(tr, va, top_cwes(tr, s.model.top_cwes), s.split, s.k, s.label_days)
-    rows = {"train": _rows(tr), "val": _rows(va)}
+    m = s.model  # final rows are only counted (no fit): the kept model.joblib was fitted on them
+    fin = pool_frame(store, train.stride_days(m.train_start, m.final_train_end, m.stride_days), s)
+    rows = {"train": _rows(tr), "val": _rows(va), "final": _rows(fin)}
     _write_report(store, s, sel, sel.fitted[sel.winner].columns, rows, last)
     return sel
 

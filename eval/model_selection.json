@@ -37,6 +37,10 @@
     "ssvc": 0.9767
   },
   "rows": {
+    "final": {
+      "positives": 467,
+      "rows": 436867
+    },
     "train": {
       "positives": 298,
       "rows": 305135

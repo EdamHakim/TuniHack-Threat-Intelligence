@@ -211,5 +211,6 @@ def test_select_only_writes_json_and_leaves_scores(tiny_run, tmp_path):
     assert {n: (s.model.dir / n).stat().st_mtime_ns for n in kept} == before
     out = json.loads(s.model.selection_out.read_text("utf-8"))
     assert out["winner"] == sel.winner
+    assert set(out["rows"]) == {"train", "val", "final"}  # final: rows the kept model saw
     lo, hi = out["scores"][sel.winner]["precision_at_20_ci"]
     assert lo <= out["scores"][sel.winner]["precision_at_20"] <= hi
