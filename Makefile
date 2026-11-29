@@ -1,4 +1,4 @@
-.PHONY: fmt check test ingest update evidence evidence-validate replay model select
+.PHONY: fmt check test ingest update evidence evidence-validate replay model select llm-proxy
 
 fmt:
 	uv run ruff format .
@@ -36,3 +36,8 @@ model:
 
 select:
 	uv run python -m tunihack_ti.model select
+
+# PYTHONUTF8: the proxy prints a unicode banner, which crashes on a Windows cp1252 console
+llm-proxy: export PYTHONUTF8 = 1
+llm-proxy:
+	uv run --group proxy litellm --config config/litellm.yaml --port 4000
