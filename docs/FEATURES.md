@@ -65,6 +65,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 - Monotone constraints where the model supports them: obvious signals (more exploit code, higher EPSS) can only raise the score.
 - **Top 3 reason codes** per CVE, from the model itself.
 - **Contested flag** when CVSS, EPSS and the prototype strongly disagree.
+- Result (validation window, `eval/model_selection.json`): random forest wins with precision@20 0.052 [0.034, 0.070] against EPSS 0.039 [0.027, 0.051] and CVSS 0.014; eight candidates compared, including unweighted and per-day ranking LightGBM/XGBoost. Limits: the random forest has no monotone constraint, and only 298 training positives exist. `make select` re-runs the comparison without touching the saved model or scores.
 
 ### F5. Ranking
 - Score = exploitation likelihood × relevance to the profile × trend bonus.
