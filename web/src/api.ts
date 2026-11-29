@@ -56,3 +56,5 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
 // what-if edits are saved as throwaway profiles; the picker hides them
 export const WHATIF = 'whatif-'
 export type Asset = Profile['assets'][number]
+
+export type AskResponse = { answer: string; story_ids: string[]; grounded: boolean }

@@ -1,5 +1,5 @@
 """FastAPI app serving the DESIGN §5 contract: /rank, /stories, /trends, /graph, /replay and
-/evaluation are live over the snapshot; /ask is a stub until F10.
+/evaluation are live over the snapshot; /ask answers from the ranked list (F10).
 """
 
 import json
@@ -17,6 +17,7 @@ from tunihack_ti.api.evaluation import evaluation_view
 from tunihack_ti.api.schemas import (
     AskRequest,
     AskResponse,
+    AskStatus,
     EvaluationResponse,
     GlobalRankResponse,
     GraphResponse,
@@ -25,6 +26,8 @@ from tunihack_ti.api.schemas import (
     StoryDetail,
     TrendsResponse,
 )
+from tunihack_ti.assistant import AssistantError, LlmClient, answer_question
+from tunihack_ti.assistant.client import LiteLlmClient
 from tunihack_ti.correlate import StoryNotFoundError
 from tunihack_ti.evaluate.baselines import CvssBaseline
 from tunihack_ti.evaluate.replay import FILE_NAME, GLOBAL, ReplayFile
@@ -40,6 +43,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     get_ranker()
     yield
     reset_ranker()
+    reset_llm()
 
 
 app = FastAPI(title="RASSAD", lifespan=lifespan)
@@ -79,6 +83,27 @@ def get_ranker() -> Ranker:
                 Store.from_snapshot(s.snapshot_dir), s.rank, s.pool_days, s.trends
             )
         return _ranker
+
+
+_llm: LlmClient | None = None
+_llm_lock = Lock()
+
+
+def get_llm(settings: Annotated[Settings, Depends(get_settings)]) -> LlmClient | None:
+    """The one LLM client, or None when no key is set (the UI then hides the assistant)."""
+    global _llm
+    if settings.llm_api_key is None:
+        return None
+    with _llm_lock:
+        if _llm is None:
+            _llm = LiteLlmClient(settings.llm_api_key.get_secret_value(), settings.assistant)
+        return _llm
+
+
+def reset_llm() -> None:
+    global _llm
+    with _llm_lock:
+        _llm = None
 
 
 def reset_ranker() -> None:
@@ -232,12 +257,31 @@ def evaluation(settings: Annotated[Settings, Depends(get_settings)]) -> Evaluati
     return EvaluationResponse(metrics={}, misses=[])
 
 
+@app.get("/ask/status")
+def ask_status(settings: Annotated[Settings, Depends(get_settings)]) -> AskStatus:
+    """Lets the UI hide the assistant without spending an LLM call."""
+    return AskStatus(enabled=settings.llm_api_key is not None)
+
+
 @app.post("/ask")
-def ask(req: AskRequest, settings: Annotated[Settings, Depends(get_settings)]) -> AskResponse:
+def ask(
+    req: AskRequest,
+    settings: Annotated[Settings, Depends(get_settings)],
+    ranker: RankerDep,
+    llm: Annotated[LlmClient | None, Depends(get_llm)],
+) -> AskResponse:
+    """F10: answers only from the ranked list shown for this profile and day, citing story ids;
+    an uncited answer comes back with grounded=False and the UI shows its fallback."""
     # body fields, so the query dependencies can't run on them; same checks, same errors (#24)
     as_of_date(req.as_of)
     known_profile(req.profile)
-    if settings.anthropic_api_key is None:
+    if llm is None:
         raise HTTPException(503, "assistant disabled: no LLM key set")
-    # shortcut: empty stub, replaced by F10
-    raise HTTPException(501, "assistant not implemented yet")
+    if req.profile is None:
+        ranked = cached_global_rank(ranker, req.as_of, settings.k)
+    else:
+        ranked = cached_profile_rank(ranker, req.profile, req.as_of, settings.k)
+    try:
+        return answer_question(llm, req.question, ranked)
+    except AssistantError as e:
+        raise HTTPException(502, "assistant unavailable") from e

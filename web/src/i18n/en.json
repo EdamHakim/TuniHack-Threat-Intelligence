@@ -128,5 +128,15 @@
   "mascot.burst": "Look: {key} is getting about ×{stat} more new items than usual. A trend to watch.",
   "mascot.quiet": "Quiet day. Nothing new in the top 20, so I'm resting one eye.",
   "mascot.top": "Top threat to watch today: {title}.",
-  "trends.more": "+{n} more"
+  "trends.more": "+{n} more",
+  "ask.kicker": "Ask the assistant",
+  "ask.title": "Questions about this ranking",
+  "ask.note": "Answers come only from the list on screen for this day, with the stories they rely on. The assistant never changes the ranking.",
+  "ask.label": "Your question",
+  "ask.placeholder": "What should I look at first this week?",
+  "ask.submit": "Ask",
+  "ask.loading": "Thinking…",
+  "ask.unknown": "I don't know from the available data.",
+  "ask.error": "The assistant is not available right now.",
+  "ask.sources": "Based on:"
 }

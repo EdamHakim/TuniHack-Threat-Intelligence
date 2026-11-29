@@ -25,7 +25,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 | E1 | Evidence pack (`make evidence`) and misses list | AI | Must | — | 🟨 |
 | E2 | Four fixed acceptance cases (tests + demo) | AI | Must | Prioritise | ✅ |
 | F9 | Live Threat Map | FRONTEND | Should | Correlate | ✅ |
-| F10 | Ask the assistant (grounded Q&A) | AI | Should | — | ⬜ |
+| F10 | Ask the assistant (grounded Q&A) | AI | Should | — | 🟨 |
 | F10b | Bilingual UI (English / French) | FRONTEND | Should | — | ✅ |
 | F11 | AI-stack view | FRONTEND | Should | Prioritise / Trends | ✅ |
 | F12 | What-if profile edit | FRONTEND | Stretch | Prioritise | ✅ |

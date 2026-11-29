@@ -73,7 +73,7 @@ API (backend ↔ frontend contract; changes are agreed with the frontend owner):
 - `GET /graph?profile=&as_of=`
 - `GET /replay/events?profile=&from=&to=`
 - `GET /evaluation`
-- `POST /ask`
+- `POST /ask`, `GET /ask/status` (whether an LLM key is set, so the UI can hide the assistant)
 
 **Decided (28 Nov):** rankings are computed on demand (the first plan precomputed them) from the snapshot for the requested day and cached per API worker; the KEV events the Time Machine plays are precomputed by `evaluate.replay` into `eval/`, so playback runs offline.
 

@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ReasonCode(BaseModel):
@@ -109,11 +109,16 @@ class EvaluationResponse(BaseModel):
 
 
 class AskRequest(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=500)
     profile: str | None
     as_of: date
 
 
 class AskResponse(BaseModel):
-    answer: str
-    story_ids: list[str]
+    answer: str  # empty when grounded is False; the frontend shows its fallback text
+    story_ids: list[str]  # the ids the answer cites, all from the ranked list it was shown
+    grounded: bool
+
+
+class AskStatus(BaseModel):
+    enabled: bool  # False when no LLM key is set; the UI then hides the assistant
