@@ -22,7 +22,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 | F6 | Explanation panel | FRONTEND | Must | Prioritise | 🟨 |
 | F7 | Emerging-trend alarms | AI | Must | Trends | ✅ |
 | F8 | Time Machine replay | FRONTEND | Must | All four | 🟨 |
-| E1 | Evidence pack (`make evidence`) and misses list | AI | Must | — | 🟨 |
+| E1 | Evidence pack (`make evidence`) and misses list | AI | Must | — | ✅ |
 | E2 | Four fixed acceptance cases (tests + demo) | AI | Must | Prioritise | ✅ |
 | F9 | Live Threat Map | FRONTEND | Should | Correlate | ✅ |
 | F10 | Ask the assistant (grounded Q&A) | AI | Should | — | 🟨 |
@@ -96,7 +96,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 ### E1. Evidence pack
 - `make evidence` regenerates all metrics from code: precision@20, recall@20, lead times, false positives, false negatives, burst-alarm backtest, and the list of external tools.
 - Test window and success bar committed to git before results were seen.
-- **Status:** validation-window evidence and the burst backtest regenerate from code (`evaluate --window validate`). The test window is scored once, with the chosen F4 model.
+- **Status:** validation-window evidence and the burst backtest regenerate from code (`evaluate --window validate`); the test window was scored once, on 29 Nov 2026, with the F4 model (`eval/evidence-test.md`; a rerun is refused while `eval/evidence-test.json` exists).
 
 ### E2. Fixed acceptance cases
 Four real CVEs checked against a preset profile, as automated tests and as demo moments. They add to the held-out evaluation; they don't replace it.
