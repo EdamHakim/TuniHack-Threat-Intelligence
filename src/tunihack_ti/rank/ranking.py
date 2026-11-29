@@ -152,7 +152,7 @@ class Ranker:
                 cve_id=r.cve_id,
                 score=breakdown(r),
                 reasons=values[r.cve_id].reasons,
-                contested=False,
+                contested=values[r.cve_id].contested,
             )
             for r in top
         ]
