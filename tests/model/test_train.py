@@ -64,7 +64,12 @@ def test_select_refuses_test_window_days():
 def test_select_reports_all_models_and_baselines():
     s = select(TRAIN, VAL, ["CWE-79"], SPLIT, 20, 90)
     assert set(s.scores) == {*MODEL_NAMES, "baseline_cvss", "baseline_cvss_cna", "baseline_epss"}
-    assert set(s.scores["logreg"]) == {"precision_at_20", "recall_at_20", "auc_pr"}
+    assert set(s.scores["logreg"]) == {
+        "precision_at_20",
+        "precision_at_20_ci",
+        "recall_at_20",
+        "auc_pr",
+    }
     assert s.winner in MODEL_NAMES and set(s.fitted) == set(MODEL_NAMES)
     best = max(MODEL_NAMES, key=lambda m: s.scores[m]["precision_at_20"])
     assert s.scores[s.winner]["precision_at_20"] == s.scores[best]["precision_at_20"]

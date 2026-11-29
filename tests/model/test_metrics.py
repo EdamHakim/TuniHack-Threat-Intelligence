@@ -1,7 +1,10 @@
+from datetime import date
+
+import numpy as np
 import pandas as pd
 import pytest
 
-from tunihack_ti.model.metrics import auc_pr, precision_at_k, recall_at_k
+from tunihack_ti.model.metrics import auc_pr, precision_at_k, precision_ci, recall_at_k
 
 
 def _f(rows):
@@ -27,3 +30,23 @@ def test_ties_break_on_cve_id_and_null_last():
 def test_auc_pr_null_is_minimum():
     f = _f([("d", "A", 1, 0.9), ("d", "B", 0, 0.5), ("d", "C", 0, None)])
     assert auc_pr(f, "s") == 1.0
+
+
+def test_precision_ci_contains_mean_and_is_reproducible():
+    rng = np.random.default_rng(0)
+    days = pd.date_range("2025-01-01", periods=60).date
+    f = pd.DataFrame(
+        {
+            "day": np.repeat(days, 30),
+            "cve_id": [f"C{i}" for i in range(1800)],
+            "label": rng.random(1800) < 0.05,
+            "s": rng.random(1800),
+        }
+    )
+    lo, hi = precision_ci(f, "s", 20)
+    assert lo <= precision_at_k(f, "s", 20) <= hi and [lo, hi] == precision_ci(f, "s", 20)
+
+
+def test_precision_ci_single_week_without_positives():
+    f = pd.DataFrame({"day": [date(2025, 1, 1)] * 5, "cve_id": list("abcde"), "label": 0, "s": 1.0})
+    assert precision_ci(f, "s", 20) == [0.0, 0.0]

@@ -13,7 +13,7 @@ from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier, XGBRanker
 
 from tunihack_ti.model.features import MONOTONE, build_matrix
-from tunihack_ti.model.metrics import auc_pr, precision_at_k, recall_at_k
+from tunihack_ti.model.metrics import auc_pr, precision_at_k, precision_ci, recall_at_k
 from tunihack_ti.settings import Split
 
 # the first four as in the first run; the rest added 29 Nov, fixed before any of their results
@@ -124,7 +124,7 @@ def stride_days(start: date, end: date, stride: int) -> list[date]:
 @dataclass
 class Selection:
     winner: str
-    scores: dict[str, dict[str, float]]
+    scores: dict[str, dict[str, float | list[float]]]
     fitted: dict[str, Fitted]
 
 
@@ -143,9 +143,10 @@ def select(
     if (vdays.dt.date < split.validate_start).any() or (vdays.dt.date > split.validate_end).any():
         raise ValueError("validation days outside the validation window")
 
-    def report(frame: pd.DataFrame) -> dict[str, float]:
+    def report(frame: pd.DataFrame) -> dict[str, float | list[float]]:
         return {
             f"precision_at_{k}": precision_at_k(frame, "score", k),
+            f"precision_at_{k}_ci": precision_ci(frame, "score", k),
             f"recall_at_{k}": recall_at_k(frame, "score", k),
             "auc_pr": auc_pr(frame, "score"),
         }

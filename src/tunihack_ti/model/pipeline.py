@@ -75,8 +75,10 @@ def _rows(frame: pd.DataFrame) -> dict[str, int]:
     return {"rows": len(frame), "positives": int(frame["label"].to_numpy().sum())}
 
 
-def _round(d: dict) -> dict:
-    return {k: _round(v) if isinstance(v, dict) else round(v, 4) for k, v in d.items()}
+def _round(v):
+    if isinstance(v, dict):
+        return {k: _round(x) for k, x in v.items()}
+    return [_round(x) for x in v] if isinstance(v, list) else round(v, 4)
 
 
 def run(store: Store, s: Settings) -> train.Selection:
@@ -87,9 +89,7 @@ def run(store: Store, s: Settings) -> train.Selection:
         raise ValueError("the store has no CVEs")
     if m.final_train_end + timedelta(days=s.label_days) >= sp.test_start:
         raise ValueError("final training labels reach into the test window")
-    tr = pool_frame(store, train.stride_days(m.train_start, m.select_train_end, m.stride_days), s)
-    val_days = _span(sp.validate_start, sp.validate_end)
-    va = pool_frame(store, val_days, s)
+    tr, va, val_days = _comparison_frames(store, s)
     fin = pool_frame(store, train.stride_days(m.train_start, m.final_train_end, m.stride_days), s)
     sel = train.select(tr, va, top_cwes(tr, m.top_cwes), sp, s.k, s.label_days)
     final = train.fit(sel.winner, fin, top_cwes(fin, m.top_cwes))
@@ -102,19 +102,50 @@ def run(store: Store, s: Settings) -> train.Selection:
     write_scores(score_days(sel.fitted[sel.winner], store, val_days, s, "selection"), path)
     write_scores(score_days(final, store, _span(sp.test_start, last), s, "final"), path)
 
+    _write_report(store, s, sel, final.columns, rows, last)
+    return sel
+
+
+def select_only(store: Store, s: Settings) -> train.Selection:
+    """The validation comparison and its JSON only; never touches the model or score files."""
+    last = store.last_cve_day()
+    if last is None:
+        raise ValueError("the store has no CVEs")
+    tr, va, _ = _comparison_frames(store, s)
+    sel = train.select(tr, va, top_cwes(tr, s.model.top_cwes), s.split, s.k, s.label_days)
+    rows = {"train": _rows(tr), "val": _rows(va)}
+    _write_report(store, s, sel, sel.fitted[sel.winner].columns, rows, last)
+    return sel
+
+
+def _comparison_frames(store: Store, s: Settings) -> tuple[pd.DataFrame, pd.DataFrame, list[date]]:
+    m, sp = s.model, s.split
+    tr = pool_frame(store, train.stride_days(m.train_start, m.select_train_end, m.stride_days), s)
+    val_days = _span(sp.validate_start, sp.validate_end)
+    return tr, pool_frame(store, val_days, s), val_days
+
+
+def _write_report(
+    store: Store,
+    s: Settings,
+    sel: train.Selection,
+    columns: list[str],
+    rows: dict[str, dict[str, int]],
+    last: date,
+) -> None:
     report = {
         "winner": sel.winner,
         "scores": _round(sel.scores),
-        "features": final.columns,
+        "features": columns,
         "rows": rows,
         "redated_shares": _round(store.redated_shares()),
         "edited_cve_count_30d": store.edited_cve_count(30),
         "vendor_match_rate": round(store.kev_vendor_match_rate(), 4),
         "generated_from": last.isoformat(),
     }
-    m.selection_out.parent.mkdir(parents=True, exist_ok=True)
-    m.selection_out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", "utf-8")
-    return sel
+    out = s.model.selection_out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", "utf-8")
 
 
 def score_new(store: Store, s: Settings) -> int:

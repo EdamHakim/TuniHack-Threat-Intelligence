@@ -1,4 +1,4 @@
-.PHONY: fmt check test ingest update evidence evidence-validate replay model
+.PHONY: fmt check test ingest update evidence evidence-validate replay model select
 
 fmt:
 	uv run ruff format .
@@ -32,3 +32,6 @@ evidence-validate:
 
 model:
 	uv run python -m tunihack_ti.model
+
+select:
+	uv run python -m tunihack_ti.model select

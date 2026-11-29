@@ -12,7 +12,7 @@ import pyarrow.parquet as pq
 import pytest
 
 from tunihack_ti.model import train
-from tunihack_ti.model.pipeline import run, score_new
+from tunihack_ti.model.pipeline import run, score_new, select_only
 from tunihack_ti.settings import Settings, get_settings
 from tunihack_ti.store import Store, read_scores
 from tunihack_ti.store.schema import CveRecord, KevRecord
@@ -200,3 +200,16 @@ def test_selection_json(tiny_run):
     assert out["generated_from"] == LAST.isoformat()
     assert set(out["rows"]) == {"train", "val", "final"}
     assert out["rows"]["val"]["positives"] > 0
+    assert all("precision_at_20_ci" in v for v in out["scores"].values())
+
+
+def test_select_only_writes_json_and_leaves_scores(tiny_run, tmp_path):
+    s = _copy(tiny_run, tmp_path)
+    kept = ("scores.parquet", "model.joblib")
+    before = {n: (s.model.dir / n).stat().st_mtime_ns for n in kept}
+    sel = select_only(tiny_run.store, s)
+    assert {n: (s.model.dir / n).stat().st_mtime_ns for n in kept} == before
+    out = json.loads(s.model.selection_out.read_text("utf-8"))
+    assert out["winner"] == sel.winner
+    lo, hi = out["scores"][sel.winner]["precision_at_20_ci"]
+    assert lo <= out["scores"][sel.winner]["precision_at_20"] <= hi
