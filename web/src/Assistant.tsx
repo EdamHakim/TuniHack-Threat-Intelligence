@@ -2,11 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { getJson, postJson, type AskResponse } from './api'
 import { useT } from './i18n'
 
-type Props = { profileId: string | null; asOf: string; onSelect: (id: string) => void }
+type Props = {
+  profileId: string | null
+  asOf: string
+  rankedIds: Set<string>
+  onSelect: (id: string) => void
+}
 type State = AskResponse | 'idle' | 'loading' | 'error'
 
 // F10: answers only from the ranked list on screen; the backend blocks uncited answers
-export default function Assistant({ profileId, asOf, onSelect }: Props) {
+export default function Assistant({ profileId, asOf, rankedIds, onSelect }: Props) {
   const { t } = useT()
   const [enabled, setEnabled] = useState(false)
   const [question, setQuestion] = useState('')
@@ -69,11 +74,18 @@ export default function Assistant({ profileId, asOf, onSelect }: Props) {
               <p className="m-0 whitespace-pre-line text-ice">{state.answer}</p>
               <p className="small m-0 flex flex-wrap items-center gap-1.5 text-ice-2">
                 {t('ask.sources')}
-                {state.story_ids.map((id) => (
-                  <button key={id} type="button" className="pill mono" onClick={() => onSelect(id)}>
-                    {id}
-                  </button>
-                ))}
+                {state.story_ids.map((id) =>
+                  id === 'EVIDENCE' ? (
+                    <span key={id} className="pill">{t('ask.evidence')}</span>
+                  ) : rankedIds.has(id) ? (
+                    <button key={id} type="button" className="pill mono" onClick={() => onSelect(id)}>
+                      {id}
+                    </button>
+                  ) : (
+                    // a miss from the evidence: it has no story to open on this day
+                    <span key={id} className="pill mono">{id}</span>
+                  ),
+                )}
               </p>
             </div>
           )}

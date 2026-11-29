@@ -36,7 +36,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 | F15 | Plain-language story brief (LLM) | AI | Should | Correlate | ✅ |
 | F16 | Assistant compares two threats | AI | Should | Prioritise | ✅ |
 | F17 | Morning briefing (daily digest) | AI | Should | Trends | ⬜ |
-| F18 | Assistant answers from the evidence | AI | Should | — | ⬜ |
+| F18 | Assistant answers from the evidence | AI | Should | — | ✅ |
 | F19 | Profile from a sentence | AI | Stretch | Prioritise | ⬜ |
 | F20 | Read advisories without a CVE ID (LLM) | DATA | Stretch | Correlate | ⬜ |
 
