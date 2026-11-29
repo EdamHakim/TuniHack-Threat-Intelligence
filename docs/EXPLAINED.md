@@ -1,6 +1,6 @@
 # RASSAD explained
 
-A plain-language walkthrough of the whole project for a reader new to it. For how to run it, see the [README](../README.md). For the decisions and why we made them, see [DESIGN.md](DESIGN.md). For the feature list and status, see [FEATURES.md](FEATURES.md). The terms are explained in the [glossary](#glossary) at the end.
+A plain-language walkthrough of the whole project for a reader new to it. For how to run it, see the [README](../README.md). For the decisions and why we made them, see [DESIGN.md](DESIGN.md). The terms are explained in the [glossary](#glossary) at the end.
 
 ## In one paragraph
 
@@ -187,7 +187,7 @@ curl "http://localhost:8000/rank?profile=ai-startup&as_of=2025-04-11"
 
 ### 7. The exploitation model (F4)
 
-The model is the likelihood source (`rank.likelihood: model`); where its scores (`make model`, ~4 h) are not on the machine, the ranking falls back to EPSS. Its design is in `docs/superpowers/specs/2026-11-28-f4-exploit-model-design.md`, with the boosted-model rerun in `docs/superpowers/specs/2026-11-29-f4-fair-gbm-rerun-design.md`. In short:
+The model is the likelihood source (`rank.likelihood: model`); where its scores (`make model`, ~4 h) are not on the machine, the ranking falls back to EPSS. Its design decisions are in [DESIGN.md §3](DESIGN.md#3-key-decisions). In short:
 
 - **Inputs, all as of D:**
   - the EPSS percentile, its 7-day change and its maximum so far, plus the EPSS model version;
@@ -232,7 +232,7 @@ The ranker sees only data public on each day; only the KEV dates look ahead, and
 | `/graph` | The nodes and links of the Threat Map |
 | `/replay/events` | The Time Machine events |
 | `/evaluation` | The evidence |
-| `/ask` | Not built yet (returns 503 without an LLM key) |
+| `/ask` | A grounded answer citing stories from the ranked list (503 without an LLM key) |
 
 The ranking, story, trends and graph endpoints require `as_of`. Dates in the future are refused. Every value in a response carries its source and date.
 
@@ -251,14 +251,14 @@ The rules were committed to git **before** anyone looked at the test results; th
 - **The test year is scored once**, by the model chosen on validation.
 - **Four fixed acceptance cases** on real CVEs run as automated tests (`tests/acceptance/`). For example, on 15 Apr 2025 for the AI startup, an exploited Langflow CVE must reach the top 20. A Next.js CVE, which the profile doesn't use, must rank low with the reason "not in your products". A CVSS 9.8 vLLM CVE with no exploitation signal must rank below the Langflow one.
 
-All numbers come from code. `uv run python -m tunihack_ti.evaluate --window validate` writes `eval/evidence-validate.md`, and the final `make evidence` adds the test year. None is typed by hand, in this file or anywhere else. While EPSS stands in for the model, the prototype's ranking equals the EPSS baseline by construction. The model is what has to beat it.
+All numbers come from code. `uv run python -m tunihack_ti.evaluate --window validate` writes `eval/evidence-validate.md`, and the final `make evidence` added the test year on 29 Nov 2026 (`eval/evidence-test.md`). None is typed by hand, in this file or anywhere else. Where the model's scores are missing and EPSS stands in, the prototype's ranking equals the EPSS baseline by construction. The results, the false positives and four explained misses are in [EVIDENCE.md](EVIDENCE.md).
 
 ## What works today
 
 See [What works and what does not](../README.md#what-works-and-what-does-not) in the README. In short:
 
-- **Works:** the data store, threat stories, ranking, explanation panel, trend alarms, Time Machine, Threat Map, bilingual UI and acceptance tests, all on real data.
-- **Not on `main` yet:** the trained model (EPSS stands in) and the assistant.
+- **Works:** the data store, threat stories, the trained model, ranking, explanation panel, trend alarms, Time Machine, Threat Map, bilingual UI and acceptance tests, all on real data. The assistant and story briefs work when an LLM key is set.
+- **On a fresh clone:** the model's scores are not committed (too large), so the ranking uses EPSS until `make model` rebuilds them.
 
 ## What RASSAD will never do
 

@@ -31,7 +31,7 @@ from tunihack_ti.settings import Trends
 from tunihack_ti.store import Store
 from tunihack_ti.trends import alarms_as_of
 
-# F11's AI and LLM tooling families (FEATURES.md); names not in families.yaml match nothing
+# F11's AI and LLM tooling families; names not in families.yaml match nothing
 AI_FAMILIES = frozenset({"Langflow", "Ollama", "vLLM", "LangChain", "ComfyUI", "MLflow", "Gradio"})
 CONFIRMED_DAYS = 14  # the map keeps a CVE CISA confirmed this recently, so its node turns red
 

@@ -23,3 +23,7 @@ web/dist/
 
 # local AI-assistant config (per machine)
 .claude/
+
+# per-session planning notes from AI-assistant skills (not project docs)
+docs/superpowers/
+PRODUCT.md

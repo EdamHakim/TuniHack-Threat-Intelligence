@@ -49,7 +49,7 @@ These are fixed and committed before anyone sees test results:
 - **Model selection:** on validation only, by precision@20.
 - **Success bar:** beat both baselines on precision@20, confirmed by the team on 28 Nov. We report the real numbers, whatever they are.
 - **Evidence:** `make evidence` regenerates every number from code. Nothing is typed by hand.
-- **Acceptance cases:** four fixed real-CVE cases run as tests (listed in `FEATURES.md` E2). They add to the held-out evaluation, never replace it.
+- **Acceptance cases:** four fixed real-CVE cases run as tests (`tests/acceptance/test_acceptance_cases.py`). They add to the held-out evaluation, never replace it.
 
 ## 5. Architecture and API
 
