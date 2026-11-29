@@ -34,7 +34,7 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | React, Vite | Frontend | MIT / MIT | 28 Nov 2026 |
 | Geist, Geist Mono (Vercel, via @fontsource-variable) | UI typefaces, self-hosted so the offline demo keeps them | SIL OFL 1.1 | 28 Nov 2026 |
 | react-force-graph-2d 1.29.2 (vasturiano, with force-graph and d3-force) | Live Threat Map (F9): force layout and canvas drawing | MIT | 28 Nov 2026 |
-| LiteLLM, openai (Python SDK) | Provider-neutral LLM calls for the assistant (F10), with retries; price list kept local so nothing is fetched at import | MIT / Apache-2.0 | 29 Nov 2026 |
+| LiteLLM, openai (Python SDK), tenacity | Provider-neutral LLM calls for the assistant (F10), retried by LiteLLM through tenacity; offline mode so nothing is fetched at import | MIT (core; `enterprise/` unused) / Apache-2.0 / Apache-2.0 | 29 Nov 2026 |
 
 ## Development tools
 

@@ -61,7 +61,7 @@ def test_question_length_is_bounded(client):
         assert r.status_code == 422
 
 
-def test_key_builds_a_claude_client():
+def test_key_builds_a_litellm_client():
     s = get_settings().model_copy(update={"llm_api_key": SecretStr("test-key")})
     reset_llm()
     try:

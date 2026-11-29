@@ -63,6 +63,20 @@ def test_connection_error_is_wrapped(monkeypatch):
 
 
 def test_offline_price_list():
-    import os
+    from litellm.litellm_core_utils.get_model_cost_map import _uses_bundled_map_only
 
-    assert os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] == "True"
+    assert _uses_bundled_map_only()
+
+
+def test_no_choices_is_none(monkeypatch):
+    monkeypatch.setattr(litellm, "completion", lambda **_: SimpleNamespace(choices=[]))  # pyright: ignore[reportUnknownLambdaType]
+    assert client().complete("s", "u") is None
+
+
+def test_real_call_to_a_dead_host_is_wrapped(monkeypatch):
+    """No stub: retries and timeouts run through litellm for real, against a closed local port."""
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("OPENAI_API_BASE", "http://127.0.0.1:9")
+    s = get_settings().assistant.model_copy(update={"timeout_s": 1.0, "max_retries": 1})
+    with pytest.raises(AssistantError):
+        LiteLlmClient("test-key", s).complete("s", "u")

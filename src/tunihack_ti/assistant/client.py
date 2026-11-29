@@ -5,6 +5,7 @@ from abc import ABC, abstractmethod
 
 # LiteLLM downloads its model price list at import unless told not to; the demo runs offline
 os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+os.environ.setdefault("LITELLM_OFFLINE_MODE", "True")  # also tokenizers and header lists
 
 import litellm  # noqa: E402  # must follow the env var above
 import litellm.exceptions  # noqa: E402
@@ -12,6 +13,8 @@ import openai  # noqa: E402  # LiteLLM's exceptions subclass openai.APIError
 
 from tunihack_ti.assistant.exceptions import AssistantError  # noqa: E402
 from tunihack_ti.settings import Assistant  # noqa: E402
+
+litellm.suppress_debug_info = True  # no "Give Feedback" banners on stdout
 
 # finish reasons with no usable answer: cut off mid-sentence, or blocked by the provider
 NO_ANSWER = frozenset({"length", "content_filter"})
@@ -42,7 +45,10 @@ class LiteLlmClient(LlmClient):
             return None
         except openai.APIError as e:
             raise AssistantError(f"LLM error: {type(e).__name__}") from e
-        choice = resp.choices[0]  # pyright: ignore[reportAttributeAccessIssue]  # non-streaming
+        choices = resp.choices  # pyright: ignore[reportAttributeAccessIssue]  # non-streaming
+        if not choices:
+            return None
+        choice = choices[0]
         if choice.finish_reason in NO_ANSWER:
             return None
         return choice.message.content or None
