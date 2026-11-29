@@ -1,6 +1,6 @@
 # LiteLLM proxy for the assistant (F10, F15). Copy to config/litellm.yaml (git-ignored) and fill in.
 # Switch provider by editing litellm_params only; the app always asks for "assistant".
-# Run it with `make llm-proxy` (or `uv run --group proxy litellm --config config/litellm.yaml --port 4000`).
+# Run it with `make llm-proxy` (or `uv run --group proxy litellm --config config/litellm.yaml --host 127.0.0.1 --port 4000`).
 model_list:
   - model_name: assistant            # the app always asks for this name
     litellm_params:

@@ -223,7 +223,7 @@ The assistant (F10) talks to a local [LiteLLM](https://docs.litellm.ai/) proxy, 
 
 1. `cp config/litellm.example.yaml config/litellm.yaml`, then set `model` (e.g. `openai/gpt-5-mini`, `anthropic/...`, `gemini/...`), the provider's `api_key`, and a `master_key` of your choice.
 2. Put that same master key in `.env` as `LLM_API_KEY`.
-3. Start the proxy with `make llm-proxy` (or `uv run --group proxy litellm --config config/litellm.yaml --port 4000`; on Windows set `PYTHONUTF8=1` first), then restart the API. `GET /ask/status` should report it enabled.
+3. Start the proxy with `make llm-proxy` (or `uv run --group proxy litellm --config config/litellm.yaml --host 127.0.0.1 --port 4000`; on Windows set `PYTHONUTF8=1` first), then restart the API. `GET /ask/status` should report it enabled.
 
 To call a provider directly instead, delete `api_base` in `config/settings.yaml` and set `model` to the provider's model string, with the provider key as `LLM_API_KEY`. Without a key, `GET /ask/status` reports it disabled, the panel is hidden and `POST /ask` answers 503; nothing else depends on it. Answers that cite no story, or a story outside the list on screen, come back with `grounded: false` and the panel shows "I don't know from the available data".
 

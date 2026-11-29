@@ -40,4 +40,4 @@ select:
 # PYTHONUTF8: the proxy prints a unicode banner, which crashes on a Windows cp1252 console
 llm-proxy: export PYTHONUTF8 = 1
 llm-proxy:
-	uv run --group proxy litellm --config config/litellm.yaml --port 4000
+	uv run --group proxy litellm --config config/litellm.yaml --host 127.0.0.1 --port 4000
