@@ -292,6 +292,7 @@ export default function App() {
     if (openSheet) setOpen(true)
   }, [])
   // a cited story may sit in the other tab, or be hidden by the AI filter
+  const rankedIds = new Set(typeof rank === 'object' ? [...rank.mine, ...rank.watch].map((r) => r.id) : [])
   const showCited = (id: string) => {
     if (typeof rank === 'object') setTab(rank.watch.some((r) => r.id === id) ? 'watch' : 'mine')
     setAiOnly(false)
@@ -554,7 +555,7 @@ export default function App() {
       )}
 
       <div className="px-[clamp(16px,3vw,40px)] pb-10">
-        {profileId !== null && <Assistant profileId={profileId} asOf={asOf} onSelect={showCited} />}
+        {profileId !== null && <Assistant profileId={profileId} asOf={asOf} rankedIds={rankedIds} onSelect={showCited} />}
       </div>
     </>
   )

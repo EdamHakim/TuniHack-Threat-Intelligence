@@ -5,6 +5,7 @@ from datetime import date
 import pytest
 
 from tunihack_ti.api.schemas import (
+    AskResponse,
     GlobalRankResponse,
     RankedCve,
     RankResponse,
@@ -137,3 +138,76 @@ def test_lowercase_ids_in_the_question_are_enforced():
 
 def test_lowercase_unlisted_cve_in_the_answer_is_blocked():
     assert not ground("Like cve-2020-0001 [CVE-2025-3248].", ALLOWED).grounded
+
+
+# F18: evidence answers, cut at as_of, with a number check
+def block(ev):
+    from tunihack_ti.assistant.evidence import evidence_block
+
+    return evidence_block(ev, date(2025, 8, 1))
+
+
+def ask_evidence(reply: str, ev) -> tuple[FakeLlm, AskResponse]:
+    llm = FakeLlm(reply)
+    return llm, answer_question(llm, "How often are you right?", ranked(), block(ev))
+
+
+def test_evidence_answer_with_quoted_numbers_passes(evidence):
+    _, r = ask_evidence("Precision@20 is 3.9% over the test window [EVIDENCE].", evidence)
+    assert r.grounded and r.story_ids == ["EVIDENCE"]
+
+
+def test_french_decimal_comma_passes(evidence):
+    _, r = ask_evidence("La précision@20 est de 3,9 % [EVIDENCE].", evidence)
+    assert r.grounded
+
+
+def test_made_up_number_falls_back(evidence):
+    _, r = ask_evidence("Precision is about 10% [EVIDENCE].", evidence)
+    assert not r.grounded and r.answer == ""
+
+
+def test_visible_miss_can_be_cited(evidence):
+    _, r = ask_evidence("We missed [CVE-2025-1111], added to KEV on 2025-07-20.", evidence)
+    assert r.grounded and r.story_ids == ["CVE-2025-1111"]
+
+
+def test_future_miss_cannot_be_cited(evidence):
+    _, r = ask_evidence("We missed [CVE-2026-2222].", evidence)
+    assert not r.grounded
+
+
+def test_ranked_answer_skips_the_number_check(evidence):
+    _, r = ask_evidence("Top item [CVE-2025-3248] with score 0.5, roughly 42 days.", evidence)
+    assert r.grounded
+
+
+def test_prompt_carries_the_evidence_block(evidence):
+    llm, _ = ask_evidence("UNKNOWN", evidence)
+    system, user = llm.prompts[0]
+    assert "<evidence>" in user and "prototype.precision = 3.9%" in user
+    assert "[EVIDENCE]" in system and "never compute" in system
+
+
+def test_no_evidence_block_still_says_so():
+    llm = FakeLlm("Langflow first [CVE-2025-3248].")
+    assert answer_question(llm, "Which first?", ranked()).grounded
+    assert "No evaluation evidence is available." in llm.prompts[0][1]
+
+
+def test_dates_do_not_vouch_for_made_up_numbers(evidence):
+    # real evidence lists many KEV dates; their day/month parts must not count as shown numbers
+    evidence["sources"][0]["misses"].append({"cve_id": "CVE-2025-3333", "kev_added": "2025-07-10"})
+    _, r = ask_evidence("Precision is about 10% [EVIDENCE].", evidence)
+    assert not r.grounded
+
+
+def test_bare_number_cannot_borrow_a_percentage(evidence):
+    # burst.base_rate is "1.6%": a derived "1.6 times" ratio is not a quoted number
+    _, r = ask_evidence("Precision@20 is 3.9%, about 1.6 times EPSS [EVIDENCE].", evidence)
+    assert not r.grounded
+
+
+def test_made_up_date_falls_back(evidence):
+    _, r = ask_evidence("We missed [CVE-2025-1111], added to KEV on 2025-07-21.", evidence)
+    assert not r.grounded

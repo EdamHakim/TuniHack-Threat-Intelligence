@@ -9,7 +9,7 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 
@@ -30,6 +30,7 @@ from tunihack_ti.api.schemas import (
 )
 from tunihack_ti.assistant import AssistantError, LlmClient, answer_question, write_story_brief
 from tunihack_ti.assistant.client import LiteLlmClient
+from tunihack_ti.assistant.evidence import evidence_block
 from tunihack_ti.correlate import StoryNotFoundError
 from tunihack_ti.evaluate.baselines import CvssBaseline
 from tunihack_ti.evaluate.replay import FILE_NAME, GLOBAL, ReplayFile
@@ -278,15 +279,26 @@ def load_replay(path: Path) -> ReplayFile:
     return ReplayFile.model_validate_json(path.read_text("utf-8"))
 
 
-@app.get("/evaluation")
-def evaluation(settings: Annotated[Settings, Depends(get_settings)]) -> EvaluationResponse:
+def evidence_file(settings: Settings) -> dict[str, Any] | None:
     """E1 evidence from `make evidence`: the test window once it is scored, else validation;
-    empty until either file exists (never synthetic)."""
+    None until either file exists (never synthetic)."""
     for window in ("test", "validate"):
         path = settings.evaluate.out_dir / f"evidence-{window}.json"
         if path.exists():
-            return evaluation_view(json.loads(path.read_text("utf-8")))
-    return EvaluationResponse(metrics={}, misses=[])
+            try:
+                evidence = json.loads(path.read_text("utf-8"))
+            except ValueError:
+                return None  # a half-written file must not take /ask down with it
+            return evidence if isinstance(evidence, dict) else None
+    return None
+
+
+@app.get("/evaluation")
+def evaluation(settings: Annotated[Settings, Depends(get_settings)]) -> EvaluationResponse:
+    evidence = evidence_file(settings)
+    if evidence is None:
+        return EvaluationResponse(metrics={}, misses=[])
+    return evaluation_view(evidence)
 
 
 @app.get("/ask/status")
@@ -314,6 +326,10 @@ def ask(
     else:
         ranked = cached_profile_rank(ranker, req.profile, req.as_of, settings.k)
     try:
-        return answer_question(llm, req.question, ranked)
+        try:
+            evidence = evidence_block(evidence_file(settings), req.as_of)
+        except (KeyError, TypeError, ValueError):
+            evidence = evidence_block(None, req.as_of)  # a partial file: answer from the list
+        return answer_question(llm, req.question, ranked, evidence)
     except AssistantError as e:
         raise HTTPException(502, "assistant unavailable") from e
