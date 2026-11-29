@@ -212,6 +212,7 @@ make evidence                                         # planned: final run, scor
 # exploitation model (F4)
 uv run python -m tunihack_ti.model                    # fit, select on validation, refit, write data/model/scores.parquet; ~4 h on the full snapshot (same as `make model`)
 uv run python -m tunihack_ti.model score              # score only the days added since the last run
+uv run python -m tunihack_ti.model select             # re-run only the validation comparison; keeps the model and scores (same as `make select`)
 
 # rebuild or refresh the data (network; not needed for the demo)
 uv run python -m tunihack_ti.ingest                  # rebuild data/snapshot/ from CVE.org, KEV, EPSS, PoC-in-GitHub, Vulnrichment, NVD CVSS, CERT-FR, ANCS; ~3 GB download, resumable (same as `make ingest`)
