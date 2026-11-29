@@ -217,7 +217,7 @@ uv run python -m tunihack_ti.ingest                  # rebuild data/snapshot/ fr
 uv run python -m tunihack_ti.ingest --update         # add new rows on top of the snapshot (same as `make update`)
 ```
 
-The assistant (F10) needs `LLM_API_KEY` in `.env` (an OpenAI key for the default `openai/gpt-4.1-mini`; any [LiteLLM](https://docs.litellm.ai/) model string works in `config/settings.yaml`). Without it, `GET /ask/status` reports it disabled, the panel is hidden and `POST /ask` answers 503; nothing else depends on it. Answers that cite no story, or a story outside the list on screen, come back with `grounded: false` and the panel shows "I don't know from the available data".
+The assistant (F10) needs `LLM_API_KEY` in `.env` (an OpenAI key for the default `openai/gpt-5-mini`; any [LiteLLM](https://docs.litellm.ai/) model string works in `config/settings.yaml`). Without it, `GET /ask/status` reports it disabled, the panel is hidden and `POST /ask` answers 503; nothing else depends on it. Answers that cite no story, or a story outside the list on screen, come back with `grounded: false` and the panel shows "I don't know from the available data".
 
 ### Fresh data
 

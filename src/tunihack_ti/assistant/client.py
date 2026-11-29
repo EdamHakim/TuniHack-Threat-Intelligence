@@ -40,6 +40,8 @@ class LiteLlmClient(LlmClient):
                 timeout=self._settings.timeout_s,
                 num_retries=self._settings.max_retries,
                 api_key=self._api_key,
+                reasoning_effort=self._settings.reasoning_effort,
+                drop_params=True,  # a swapped-in model without reasoning_effort ignores it
             )
         except litellm.exceptions.ContentPolicyViolationError:
             return None

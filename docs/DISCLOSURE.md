@@ -22,7 +22,7 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | Name | Type | Use | Licence / terms | First used |
 |---|---|---|---|---|
 | scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models (compared on validation) and reason codes | BSD-3 / MIT / Apache-2.0 / MIT | Not yet |
-| OpenAI API, model `gpt-4.1-mini` (any LiteLLM model, set in `config/settings.yaml`) | External LLM API | Grounded Q&A panel (F10) only: it sees only the ranked list on screen and never ranks | OpenAI terms of use | 29 Nov 2026 |
+| OpenAI API, model `gpt-5-mini` (any LiteLLM model, set in `config/settings.yaml`) | External LLM API | Grounded Q&A panel (F10) only: it sees only the ranked list on screen and never ranks | OpenAI terms of use | 29 Nov 2026 |
 
 ## Application libraries
 

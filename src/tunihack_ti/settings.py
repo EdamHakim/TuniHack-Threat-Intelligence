@@ -1,6 +1,7 @@
 from datetime import date
 from functools import cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, Field, FiniteFloat, SecretStr, field_validator
 from pydantic_settings import (
@@ -90,6 +91,7 @@ class Assistant(BaseModel):
     max_tokens: int = Field(ge=256)
     timeout_s: FiniteFloat = Field(gt=0)
     max_retries: int = Field(ge=0)
+    reasoning_effort: Literal["minimal", "low", "medium", "high"]
 
 
 class Settings(BaseSettings):

@@ -33,6 +33,7 @@ def test_answer_text_and_settings_reach_the_call(monkeypatch):
     kw = calls[0]
     s = get_settings().assistant
     assert kw["model"] == s.model and kw["api_key"] == "test-key"
+    assert kw["reasoning_effort"] == s.reasoning_effort and kw["drop_params"] is True
     assert kw["messages"] == [
         {"role": "system", "content": "sys"},
         {"role": "user", "content": "user"},
