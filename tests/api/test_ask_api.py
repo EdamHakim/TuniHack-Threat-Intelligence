@@ -1,5 +1,6 @@
 """F10 over HTTP: /ask with a fake LLM, never the real API."""
 
+import json
 from collections.abc import Iterator
 
 import pytest
@@ -78,3 +79,30 @@ def test_status_follows_the_key(client):
             assert client.get("/ask/status").json() == {"enabled": enabled}
         finally:
             app.dependency_overrides.pop(get_settings)
+
+
+def ask_with_evidence_dir(client, out_dir) -> StubLlm:
+    s = get_settings()
+    evaluate = s.evaluate.model_copy(update={"out_dir": out_dir})
+    app.dependency_overrides[get_settings] = lambda: s.model_copy(update={"evaluate": evaluate})
+    llm = StubLlm()
+    app.dependency_overrides[get_llm] = lambda: llm
+    try:
+        body = {"question": "How often are you right?", "profile": None, "as_of": "2025-08-01"}
+        assert client.post("/ask", json=body).status_code == 200
+    finally:
+        app.dependency_overrides.pop(get_settings)
+    return llm
+
+
+def test_prompt_includes_evidence_cut_at_as_of(client, tmp_path, evidence):
+    (tmp_path / "evidence-test.json").write_text(json.dumps(evidence), "utf-8")
+    llm = ask_with_evidence_dir(client, tmp_path)
+    assert "<evidence>" in llm.user and "prototype.precision = 3.9%" in llm.user
+    # point in time: a miss added to KEV after the replayed day never reaches the prompt
+    assert "CVE-2025-1111" in llm.user and "CVE-2026-2222" not in llm.user
+
+
+def test_no_evidence_file_still_answers(client, tmp_path):
+    llm = ask_with_evidence_dir(client, tmp_path)
+    assert "No evaluation evidence is available." in llm.user
