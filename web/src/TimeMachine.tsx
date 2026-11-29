@@ -8,6 +8,7 @@ export const TEST_FROM = '2025-07-01'
 export const TEST_TO = '2026-06-30'
 const SPAN = daysBetween(TEST_FROM, TEST_TO)
 const TICK_MS = 650
+const FAST_MS = 220 // the real-case replay crosses ~90 days, so it runs faster to fit the demo
 export const BANNER_DAYS = 4 // keep a confirmation on screen for a few replay days
 
 const BTN =
@@ -30,6 +31,11 @@ type Props = {
   setCompare: (c: boolean) => void
   showMisses: boolean
   setShowMisses: (m: boolean) => void
+  stopAt: string | null // a real-case replay pauses on its KEV date
+  ready: boolean // the day's lists have loaded; playback waits so every day is actually seen
+  scenario: 'idle' | 'loading' | 'error'
+  scenarioCve: string
+  onScenario: () => void
 }
 
 export default function TimeMachine(p: Props) {
@@ -39,17 +45,20 @@ export default function TimeMachine(p: Props) {
 
   useEffect(() => {
     if (!playing) return
-    if (asOf >= TEST_TO) return setPlaying(false)
-    const id = setTimeout(() => setAsOf(addDays(asOf, 1)), TICK_MS)
+    if (asOf >= (p.stopAt ?? TEST_TO)) return setPlaying(false)
+    if (!p.ready) return
+    const id = setTimeout(() => setAsOf(addDays(asOf, 1)), p.stopAt ? FAST_MS : TICK_MS)
     return () => clearTimeout(id)
-  }, [playing, asOf, setAsOf, setPlaying])
+  }, [playing, asOf, setAsOf, setPlaying, p.stopAt, p.ready])
 
   const past = useMemo(() => (typeof p.events === 'object' ? p.events.filter((e) => e.kev_date <= asOf) : []), [p.events, asOf])
   const caught = past.filter((e) => e.lead_days !== null)
   const missed = past.filter((e) => e.lead_days === null)
   const leads = caught.map((e) => e.lead_days!).sort((a, b) => a - b)
   const median = leads.length ? leads[Math.floor(leads.length / 2)] : null
-  const latest = [...past].reverse().find((e) => daysBetween(e.kev_date, asOf) < BANNER_DAYS)
+  const recent = [...past].reverse().filter((e) => daysBetween(e.kev_date, asOf) < BANNER_DAYS)
+  // several CVEs can share a KEV date; the real case's punchline must be its own banner
+  const latest = recent.find((e) => e.cve_id === p.scenarioCve && e.kev_date === recent[0].kev_date) ?? recent[0]
 
   return (
     <section
@@ -131,6 +140,9 @@ export default function TimeMachine(p: Props) {
             <input type="checkbox" checked={p.showMisses} onChange={(e) => p.setShowMisses(e.target.checked)} />
             <span>{fill(t('tm.misses'), { n: missed.length })}</span>
           </label>
+          <button type="button" className={`${PLAY} border-line bg-ice/3 text-ice-2`} onClick={p.onScenario} disabled={p.scenario === 'loading'} title={t('tm.scenario_help')}>
+            {fill(t(p.scenario === 'error' ? 'tm.scenario_error' : 'tm.scenario'), { cve: p.scenarioCve })}
+          </button>
         </div>
       </div>
 
