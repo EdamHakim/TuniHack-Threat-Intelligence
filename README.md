@@ -65,7 +65,7 @@ flowchart TB
     AI["AI-stack · What-if"]
   end
 
-  LLM["assistant<br/>external LLM<br/><i>F10, not built</i>"]
+  LLM["assistant<br/>external LLM<br/><i>F10</i>"]
 
   CVE & EPSS & POC & ADV & VR & KEV & NVD --> ING --> STORE
   STORE --> COR & LIK & TR
@@ -85,7 +85,7 @@ flowchart TB
   class KEV label
   class ING,STORE,API core
   class COR,TR,RK,LIK,PROF,LIST,TM,MAP,AI,EV step
-  class LLM todo
+  class LLM step
   style SRC fill:transparent,stroke:#0f766e
   style ENG fill:transparent,stroke:#14b8a6,stroke-width:2px
   style WEB fill:transparent,stroke:#0f766e
@@ -97,7 +97,7 @@ flowchart TB
 | **Engine** | Python 3.12, uv, rapidfuzz, httpx; scikit-learn, LightGBM, XGBoost, SHAP on the F4 branch |
 | **API** | FastAPI + pydantic, settings from `config/settings.yaml` |
 | **Web** | React + Vite + TypeScript, Tailwind CSS v4, react-force-graph, English / French |
-| **AI** | Exploitation model trained by us (F4 branch); an external LLM only for the grounded Q&A panel (F10, not built) |
+| **AI** | Exploitation model trained by us (F4 branch); an external LLM only for the grounded Q&A panel (F10) |
 | **Checks** | ruff, basedpyright, pytest (leakage tests and acceptance cases) |
 
 <details>
@@ -217,7 +217,7 @@ uv run python -m tunihack_ti.ingest                  # rebuild data/snapshot/ fr
 uv run python -m tunihack_ti.ingest --update         # add new rows on top of the snapshot (same as `make update`)
 ```
 
-There is no assistant panel yet (F10). `POST /ask` answers 503 without `ANTHROPIC_API_KEY` and 501 with one; nothing else depends on it.
+The assistant (F10) needs `ANTHROPIC_API_KEY` in `.env`. Without it, `GET /ask/status` reports it disabled, the panel is hidden and `POST /ask` answers 503; nothing else depends on it. Answers that cite no story, or a story outside the list on screen, come back with `grounded: false` and the panel shows "I don't know from the available data".
 
 ### Fresh data
 
@@ -229,7 +229,7 @@ git checkout origin/data/daily-snapshot -- data/snapshot
 git restore --source=HEAD --staged --worktree data/snapshot   # back to the committed snapshot
 ```
 
-Every endpoint in the DESIGN §5 contract except `/ask` serves real data from the snapshot: `/profiles`, `/families`, `/rank` (global, per profile, or `baseline=cvss`), `/stories/{id}`, `/trends` and `/graph`; the last four require `as_of`. Profiles added with `POST /profiles` live in memory and are lost on restart. `/evaluation` and `/replay/events` read the files that the evidence and replay commands write to `eval/`, and stay empty until those commands have run (never synthetic). `/ask` is not built yet (F10). The demo runs offline from the snapshot, so no live API calls are needed.
+Every endpoint in the DESIGN §5 contract serves real data from the snapshot: `/profiles`, `/families`, `/rank` (global, per profile, or `baseline=cvss`), `/stories/{id}`, `/trends` and `/graph`; the last four require `as_of`. Profiles added with `POST /profiles` live in memory and are lost on restart. `/evaluation` and `/replay/events` read the files that the evidence and replay commands write to `eval/`, and stay empty until those commands have run (never synthetic). `/ask` answers from the ranked list for the given profile and day (F10). The demo runs offline from the snapshot, so no live API calls are needed.
 
 ## What works and what does not
 
@@ -241,9 +241,10 @@ Status as of 28 Nov 2026, from [docs/FEATURES.md](docs/FEATURES.md).
 - **Threat stories (F3):** one story per CVE, with its CERT-FR, ANCS, PoC and KEV timeline. Stories are not grouped by product family.
 - **Ranking (F5)** and **explanation panel (F6):** real CVEs, relevance and trend bonus, with source and date on every fact. Likelihood is EPSS as of the day, so the reasons are EPSS as of the day, the matched product families (or "not in your products") and the AI-stack tag, not the model's SHAP factors. The contested flag waits on F4.
 - **Time Machine (F8):** slider, CVSS side-by-side, KEV banner and misses list (CVE and KEV date; the "why" is not shown yet). Before `evaluate.replay` has run, the misses list reads "No misses so far". It replays the EPSS-based ranking until F4 lands, Its events need `evaluate.replay` to have run.
+- **Assistant (F10):** grounded Q&A over the ranked list on screen, in English or French, with citation checks; tested with a stubbed LLM, not yet against the live API.
 - **Evidence (E1):** the validation-window evidence and burst backtest regenerate from code. The test window has not been scored: that happens once, with the chosen model.
 
-**Does not work yet:** the trained exploitation model (F4, on its own branch); the grounded assistant (F10) and the other LLM features (F15–F19); the Tunisian scam-trend panel (F13); meaning-based links (S1); ATT&CK mapping (S2); reading advisories without a CVE ID (F20).
+**Does not work yet:** the trained exploitation model (F4, on its own branch); the other LLM features (F15–F19); the Tunisian scam-trend panel (F13); meaning-based links (S1); ATT&CK mapping (S2); reading advisories without a CVE ID (F20).
 
 ## Repository layout
 
@@ -273,7 +274,7 @@ Kept up to date from hour one, as the rules require. Full list, with licences an
 | CERT-FR advisories and alerts | Public API | Correlation and trend signals (French) |
 | ANCS / tunCERT vulnerability bulletins | Public web pages | Local Tunisian signals (French / Arabic) |
 | scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models and reason codes (F4 branch; not on `main` yet) |
-| Claude API (swappable) | External LLM API | Grounded Q&A panel only; it never ranks (not built yet) |
+| Claude API (swappable) | External LLM API | Grounded Q&A panel only; it never ranks |
 | Claude Code (Anthropic) | Development tool (AI coding assistant) | Helped write code, tests and docs, all reviewed by the team |
 
 ## What we built vs reused

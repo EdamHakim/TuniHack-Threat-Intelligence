@@ -22,7 +22,7 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | Name | Type | Use | Licence / terms | First used |
 |---|---|---|---|---|
 | scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models (compared on validation) and reason codes | BSD-3 / MIT / Apache-2.0 / MIT | Not yet |
-| Claude API (swappable) | External LLM API | Grounded Q&A panel only; it never ranks | Anthropic commercial terms | Not yet |
+| Claude API, model `claude-opus-5-5` (swappable in `config/settings.yaml`) | External LLM API | Grounded Q&A panel (F10) only: it sees only the ranked list on screen and never ranks. Server-side refusal fallback (`fallbacks: "default"`) is on | Anthropic commercial terms | 29 Nov 2026 |
 
 ## Application libraries
 
@@ -34,6 +34,7 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | React, Vite | Frontend | MIT / MIT | 28 Nov 2026 |
 | Geist, Geist Mono (Vercel, via @fontsource-variable) | UI typefaces, self-hosted so the offline demo keeps them | SIL OFL 1.1 | 28 Nov 2026 |
 | react-force-graph-2d 1.29.2 (vasturiano, with force-graph and d3-force) | Live Threat Map (F9): force layout and canvas drawing | MIT | 28 Nov 2026 |
+| anthropic (Python SDK) | Calls the Claude API for the assistant (F10), with retries on connection errors, 429 and 5xx | MIT | 29 Nov 2026 |
 
 ## Development tools
 
