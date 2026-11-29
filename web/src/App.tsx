@@ -20,6 +20,7 @@ import {
 } from './api'
 import { addDays, day, fill } from './format'
 import { useT } from './i18n'
+import Assistant from './Assistant'
 import Logo from './Logo'
 import Mascot from './Mascot'
 import RankList from './RankList'
@@ -225,6 +226,13 @@ export default function App() {
     setSelected(id)
     if (openSheet) setOpen(true)
   }, [])
+  // a cited story may sit in the other tab, or be hidden by the AI filter
+  const showCited = (id: string) => {
+    if (typeof rank === 'object') setTab(rank.watch.some((r) => r.id === id) ? 'watch' : 'mine')
+    setAiOnly(false)
+    setCompare(false)
+    select(id, true)
+  }
   const leaveCompare = (id: string) => {
     setCompare(false)
     select(id, true)
@@ -443,6 +451,10 @@ export default function App() {
         </aside>
         )}
       </main>
+
+      <div className="px-[clamp(16px,3vw,40px)] pb-10">
+        <Assistant profileId={profileId} asOf={asOf} onSelect={showCited} />
+      </div>
     </>
   )
 }
