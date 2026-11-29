@@ -2,11 +2,15 @@
 
 **TuniHack 12.0 · Threat Intelligence track** · Theme: *Smart Threats, Smarter Defense*
 
-> **Status (28 Nov 2026): working prototype.** The data store, ranking, threat stories, trend alarms, Time Machine, Threat Map and bilingual UI run offline from the committed snapshot. The ranking uses the exploitation model (F4) as its likelihood (`rank.likelihood: model`). On a machine without `data/model/scores.parquet` (it is not committed: ~4 h to compute with `make model`), it falls back to EPSS as of each day. The assistant (F10) runs when `LLM_API_KEY` is set in `.env`. See [What works and what does not](#what-works-and-what-does-not). Commands marked *planned* have not been run yet.
+> **Status (29 Nov 2026): working prototype.** On the held-out test window (Jul 2025 → Jun 2026) it beats sorting by CVSS and by EPSS on precision@20 and catches 60 of 134 later-exploited CVEs; see [Results](#results-on-unseen-data). The data store, ranking, threat stories, trend alarms, Time Machine, Threat Map and bilingual UI run offline from the committed snapshot. The ranking uses the exploitation model (F4) as its likelihood (`rank.likelihood: model`). On a machine without `data/model/scores.parquet` (it is not committed: ~4 h to compute with `make model`), it falls back to EPSS as of each day. The assistant (F10) runs when `LLM_API_KEY` is set in `.env`. See [What works and what does not](#what-works-and-what-does-not).
 
 ## The problem
 
 Every day, 100+ new vulnerabilities (CVEs), advisories and exploit releases are published. Only a few will be exploited in the coming weeks, and more and more of them hit AI tooling (LLM servers, agent frameworks, model hubs). The IT lead of a Tunisian SME has no security team and no budget for commercial tools. Sorting by severity (CVSS) gives them dozens of "critical" items and no way to choose.
+
+**Smart threats.** The hackathon theme is attacks that grow faster and more automated, and AI systems becoming targets themselves. Both show up in this flood. Exploitation is getting faster: some CVEs are confirmed exploited within days of disclosure, and these are exactly the ones our model misses ([docs/EVIDENCE.md](docs/EVIDENCE.md#false-negatives-exploited-cves-we-missed)). AI tooling is a growing share of new CVEs, so the AI-stack view (F11) lets a reader watch only those. Our answer is a trained model that ranks the whole flood every day and explains each rank. We do not claim that the attacks behind these CVEs were AI-generated; the data cannot show that.
+
+**Why Tunisia.** Tunisian SMEs run the same software as everyone else (WordPress, Fortinet VPNs, Odoo) but rarely have a security team. The prototype reads the Tunisian national CERT's bulletins (ANCS/tunCERT) next to the global feeds, ships presets for typical Tunisian organisations, and runs in French and English.
 
 ## What the prototype does
 
@@ -97,7 +101,7 @@ flowchart TB
 | **Engine** | Python 3.12, uv, rapidfuzz, httpx; scikit-learn, LightGBM, XGBoost, SHAP for F4 |
 | **API** | FastAPI + pydantic, settings from `config/settings.yaml` |
 | **Web** | React + Vite + TypeScript, Tailwind CSS v4, react-force-graph, English / French |
-| **AI** | Exploitation model trained by us (F4); an external LLM only for the grounded Q&A panel (F10) |
+| **AI** | Exploitation model trained by us (F4); an external LLM only for the grounded assistant and story briefs (F10, F15, F16, F18), never for ranking |
 | **Checks** | ruff, basedpyright, pytest (leakage tests and acceptance cases) |
 
 <details>
@@ -182,6 +186,19 @@ Fixed and committed before anyone sees test results (the commit timestamp is the
 
 The median lead time is N days, where N is the unknown the evaluation will measure. The preset profiles are frozen in `config/profiles.yaml` in the same commit.
 
+## Results on unseen data
+
+Test window 2025-07-01 → 2026-06-30, scored once with the F4 model. From `eval/evidence-test.md`, written by `make evidence`:
+
+| Ranking | precision@20 [95% CI] | recall@20 [95% CI] | AUC-PR | median lead (days) | positives flagged |
+|---|---|---|---|---|---|
+| **prototype (F4 model)** | **0.039** [0.031, 0.049] | **0.183** [0.141, 0.233] | **0.015** | 8.0 | **60 / 134** |
+| sort by EPSS | 0.029 [0.020, 0.041] | 0.141 [0.095, 0.190] | 0.012 | 13.0 | 21 / 134 |
+| sort by CVSS | 0.024 [0.013, 0.036] | 0.070 [0.043, 0.101] | 0.007 | 21.0 | 10 / 134 |
+| oracle ceiling | 0.245 | 1.000 | 1.000 | — | — |
+
+The success bar is met. The weak points: absolute precision is low (fewer than one real hit per top 20 on an average day), the CI overlaps EPSS, and our median lead time is the shortest of the three. [docs/EVIDENCE.md](docs/EVIDENCE.md) explains the method, the false positives, and four exploited CVEs the model missed, with the reasons.
+
 ## Track boundary
 
 The prototype stays inside Threat Intelligence. It does **not** decide whether a message, URL or file is malicious (Detection), inspect anyone's code, files or configs (Smart Auditing), block anything (Protection), or triage incidents (Response). It never downloads or shows exploit code: proof-of-concept data is metadata only. It uses public data only and no personal data.
@@ -190,7 +207,9 @@ The prototype stays inside Threat Intelligence. It does **not** decide whether a
 
 Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js 20+. `make` is optional: every target has its `uv run` form below. On Windows, run the `&&` chains in Git Bash or PowerShell 7.
 
-A fresh clone already contains the frozen public data in `data/snapshot/` (about 47 MB), so the demo and the evaluation run with no data download (`uv sync` and `npm install` still fetch packages). We checked every command below from a fresh clone on 28 Nov 2026, apart from the ones marked *planned* and the two `ingest` commands, which need the network.
+> **On a fresh clone the ranking uses EPSS, not the model.** The model's scores (`data/model/scores.parquet`, 142 MB) are over GitHub's file limit, so they are not committed. Without them the app runs and ranks by EPSS as of each day, with EPSS-based reasons. The demo video uses the model's scores; `make model` rebuilds them in ~4 h.
+
+A fresh clone already contains the frozen public data in `data/snapshot/` (about 47 MB), so the demo and the evaluation run with no data download (`uv sync` and `npm install` still fetch packages). We checked every command below from a fresh clone on 28 Nov 2026, apart from the two `ingest` commands, which need the network, and the model and final evidence runs, which ran on 29 Nov.
 
 ```bash
 # backend
@@ -206,7 +225,8 @@ uv run ruff check . && uv run ruff format --check . && uv run basedpyright && uv
 # evidence: precision@20, recall@20, lead time, AUC-PR vs CVSS/EPSS, misses → eval/
 uv run python -m tunihack_ti.evaluate --window validate   # validation window, ~1.5 min (same as `make evidence-validate`); fills /evaluation
 uv run python -m tunihack_ti.evaluate.replay          # Time Machine events → eval/replay-test.json, ~20 min (same as `make replay`); fills /replay/events
-make evidence                                         # planned: final run, scores the test window once, with the F4 model
+make evidence                                         # final run, done on 29 Nov: scored the test window once with the F4 model;
+                                                      # now refused while eval/evidence-test.json exists
                                                       # = uv run python -m tunihack_ti.evaluate.replay && uv run python -m tunihack_ti.evaluate --window validate --window test
 
 # exploitation model (F4)
@@ -235,9 +255,9 @@ Every endpoint in the DESIGN §5 contract serves real data from the snapshot: `/
 
 ## What works and what does not
 
-Status as of 28 Nov 2026, from [docs/FEATURES.md](docs/FEATURES.md).
+Status as of 29 Nov 2026, from [docs/FEATURES.md](docs/FEATURES.md).
 
-**Works:** company profiles and presets (F1); the point-in-time data store and 3-hourly refresh (F2); emerging-trend alarms with a backtest (F7); the four acceptance cases as tests (E2); the Live Threat Map (F9); English / French UI (F10b); the AI-stack view (F11); What-if profile edits (F12); the mascot (F14).
+**Works:** company profiles and presets, with a first-visit setup kept in the browser (F1); the point-in-time data store and 3-hourly refresh (F2); emerging-trend alarms with a backtest (F7); the four acceptance cases as tests (E2); the Live Threat Map (F9); English / French UI (F10b); the AI-stack view (F11); What-if profile edits (F12); the mascot (F14).
 
 **Partly works:**
 - **Threat stories (F3):** one story per CVE, with its CERT-FR, ANCS, PoC and KEV timeline. Stories are not grouped by product family.
@@ -249,7 +269,7 @@ Status as of 28 Nov 2026, from [docs/FEATURES.md](docs/FEATURES.md).
 
 **Exploitation model (F4):** random forest, validation precision@20 0.052 against EPSS 0.039 (`eval/model_selection.json`). It needs `data/model/scores.parquet` from `make model`; without it the ranking falls back to EPSS.
 
-**Does not work yet:** the other LLM features (F15–F19); the Tunisian scam-trend panel (F13); meaning-based links (S1); ATT&CK mapping (S2); reading advisories without a CVE ID (F20).
+**Does not work yet:** the morning briefing (F17) and profile from a sentence (F19); the Tunisian scam-trend panel (F13); meaning-based links (S1); ATT&CK mapping (S2); reading advisories without a CVE ID (F20).
 
 ## Repository layout
 
@@ -279,20 +299,55 @@ Kept up to date from hour one, as the rules require. Full list, with licences an
 | CERT-FR advisories and alerts | Public API | Correlation and trend signals (French) |
 | ANCS / tunCERT vulnerability bulletins | Public web pages | Local Tunisian signals (French / Arabic) |
 | scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models and reason codes (F4) |
-| OpenAI API via LiteLLM (swappable) | External LLM API | Grounded Q&A panel only; it never ranks |
+| OpenAI API via LiteLLM (swappable) | External LLM API | Grounded assistant and story briefs only; it never ranks |
 | Claude Code (Anthropic) | Development tool (AI coding assistant) | Helped write code, tests and docs, all reviewed by the team |
 
 ## What we built vs reused
 
-- **Reused:** public datasets above, open-source ML libraries, an external LLM for the Q&A panel.
+- **Reused:** public datasets above, open-source ML libraries, an external LLM for the assistant and story briefs.
 - **Built by us:** the point-in-time data store, the exploitation model and its features (F4), correlation into threat stories, burst detection, the ranking and reason codes, the Time Machine, the Live Threat Map, the bilingual UI, and the evaluation pipeline.
 
-## Limitations (summary)
+## Limitations and responsible AI
 
-- A low rank is not "safe": the prototype supports a human decision and lists its own misses.
-- CISA KEV is US-centric and incomplete; some real threats never reach it.
+**Limitations and failure cases**
+- A low rank is not "safe". The model misses CVEs that are exploited at or right after disclosure, before public signals build up; [docs/EVIDENCE.md](docs/EVIDENCE.md#false-negatives-exploited-cves-we-missed) walks through four of them. The prototype supports a human decision and lists its own misses.
+- Precision is low in absolute terms, and the model flags exploited CVEs later than EPSS does (median 8 days before KEV, against 13).
+- CISA KEV is US-centric and incomplete; some real threats never reach it, so some of our "false positives" may be real.
 - The newest CVEs are "not yet" exploited rather than "never" (right-censoring).
-- Matching is by product family, so the prototype says "threats to products like yours", never "you are vulnerable".
+- CNA records can be edited after publication, and we use the record in the snapshot, not the one on day D. We report how many were edited (`eval/evidence-test.md`) but did not measure the effect.
+- The model's scores (`data/model/scores.parquet`, 142 MB) are too large for GitHub. Without them the ranking falls back to EPSS as of each day until `make model` rebuilds them.
+
+**Privacy**
+- Public data only, no personal data. The reader's profile is a ticked list of product families, kept in their browser; there is no login or account.
+- The LLM only sees public data: the ranked list on screen, the evaluation evidence, or one story's CVE description and advisory titles. It never receives anything about the reader beyond their question.
+
+**Fairness**
+- KEV records what CISA confirms, mostly for widely used Western products. The model learns from it, and one feature counts a vendor's earlier KEV entries, so vendors with past KEV entries can rank higher. Local or niche vendors, including Tunisian ones, are likely under-ranked; we have not measured by how much. The ANCS/tunCERT feed adds local signal but does not fix the label.
+- Missing data (no EPSS yet, no CWE) is shown as "unknown", never filled in.
+- The UI is in French and English only. There is no Arabic or Tunisian-dialect interface yet; ANCS bulletins in Arabic are read as they are.
+
+**Risk of false accusations**
+- Matching is by product family, so the prototype says "threats to products like yours", never "you are vulnerable", and "priority", never "threat detected".
+- Every rank shows its top 3 reasons, each with its source and date. A rank is a prediction about a CVE, not a claim about a vendor or an organisation.
+- The LLM never ranks. Its answers must cite story IDs from the list on screen; uncited answers are replaced by "I don't know from the available data".
+
+## Path to real-world use
+
+The prototype already runs like a small service: a GitHub Actions job refreshes the public feeds every 3 hours, and the app runs offline from the resulting snapshot. To put it in front of real users:
+
+- **Who hosts it.** A national or sector CERT (for example tunCERT/ANCS) runs one instance and offers the ranked list to the SMEs it serves; a larger company can run its own.
+- **Packaging.** Containers with multi-stage builds, the LLM key as a mounted secret, and the model retrained on a schedule as KEV grows.
+- **Many users.** Profiles move from the browser to Postgres behind the existing `store` module, with login. Today a profile is a list of product families kept in the reader's browser, so nothing personal is stored on our side.
+- **Cost.** All data sources are public and free. The only paid part is the optional LLM, and the app works without it.
+
+## Future work
+
+- **Lead time:** flag exploited CVEs earlier; today the model's median lead before KEV (8 days) is shorter than EPSS's (13).
+- **Faster signals** for CVEs exploited at disclosure: vendor "exploited in the wild" notes and advisories without a CVE ID (F20).
+- **CNA record history,** so features use the record as it was on day D, and a measure of how much the current approach leaks.
+- **Fairness check:** measure how vendors without past KEV entries are ranked, and add local exploitation signals beyond KEV.
+- **Arabic and Tunisian-dialect UI,** a Tunisian scam-trend panel (F13) and a daily briefing (F17).
+- **Meaning-based links between stories** (S1) and MITRE ATT&CK techniques per story (S2).
 
 ## Team
 
