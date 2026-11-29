@@ -11,6 +11,7 @@ import pyarrow as pa
 from pydantic import BaseModel
 
 from tunihack_ti.store.exceptions import StoreError
+from tunihack_ti.store.pool import POOL_MACRO, POOL_SQL
 from tunihack_ti.store.schema import (
     KEYS,
     TABLES,
@@ -102,6 +103,29 @@ ORDER BY c.cve_id
 """
 
 
+ADVISORY_REDATED_QUERY = """
+WITH a AS (
+  SELECT k.cve_id,
+         bool_and(v.published < k.first_seen AND k.first_seen <= v.first_seen) AS redated
+  FROM kev k JOIN (SELECT unnest(cve_ids) AS cve_id, published, first_seen FROM advisory) v
+    ON v.cve_id = k.cve_id
+  GROUP BY k.cve_id
+)
+SELECT avg(redated::INTEGER) FROM a
+"""
+
+KEV_VENDOR_MATCH_QUERY = """
+WITH k AS (SELECT DISTINCT norm(vendor) AS nv FROM kev WHERE norm(vendor) <> ''),
+c AS (SELECT DISTINCT norm(unnest(vendors)) AS nv FROM cve)
+SELECT avg((k.nv IN (SELECT nv FROM c))::INTEGER) FROM k
+"""
+
+SSVC_REDATED_QUERY = """
+SELECT avg((s.first_seen >= k.first_seen)::INTEGER)
+FROM kev k JOIN ssvc s ON s.cve_id = k.cve_id
+"""
+
+
 class Store:
     """Point-in-time store: a read on day D sees only rows first seen on or before D."""
 
@@ -188,6 +212,17 @@ class Store:
         self._run(EPSS_INSERT, params)
         return self.count("epss") - before
 
+    def last_cve_day(self) -> date | None:
+        """The newest CVE publication date in the store."""
+        return self._read("SELECT max(first_seen) FROM cve", None).column(0)[0].as_py()
+
+    def kev_vendor_match_rate(self) -> float:
+        """Share of distinct KEV vendors that match some CVE vendor after `norm`."""
+        with self._con.cursor() as cur:
+            cur.execute(POOL_MACRO)  # norm() is a temp macro, so it needs its own cursor
+            rate = cur.sql(KEV_VENDOR_MATCH_QUERY).to_arrow_table().column(0)[0].as_py()
+        return float(rate or 0.0)
+
     def epss_days(self) -> set[date]:
         rows = self._run("SELECT DISTINCT first_seen FROM epss")
         return {r[0] for r in rows}  # pyright: ignore[reportReturnType]
@@ -213,6 +248,33 @@ class Store:
         """CVEs that can be ranked on `day`: published in the `days` up to it, not in KEV on it.
         A CVE added to KEV after `day` stays: it is a future positive, not a known one."""
         return self._read(POOL_QUERY, {"day": day, "days": days})
+
+    def model_pool(self, days: Sequence[date], pool_days: int, label_days: int) -> pa.Table:
+        """One row per (day, cve_id) in each day's pool, with its `label_days` KEV label."""
+        params = {"days": list(days), "pool_days": pool_days, "label_days": label_days}
+        with self._con.cursor() as cur:
+            cur.execute(POOL_MACRO)  # a temp macro lives on its own connection
+            return cur.sql(POOL_SQL, params=params).to_arrow_table()
+
+    def truncated(self, day: date) -> Self:
+        """A new in-memory store holding only what was public on `day`."""
+        cut = type(self).open()
+        for table in TABLES:
+            cut._con.register("cut_rows", self.as_of(table, day))
+            cut._run(f"INSERT INTO {table} SELECT * FROM cut_rows")
+            cut._con.unregister("cut_rows")
+        return cut
+
+    def redated_shares(self) -> dict[str, float]:
+        """Share of KEV CVEs whose advisory/SSVC rows only became visible after the KEV date."""
+        (adv,) = self._read(ADVISORY_REDATED_QUERY, None).column(0).to_pylist()
+        (ssvc,) = self._read(SSVC_REDATED_QUERY, None).column(0).to_pylist()
+        return {"advisory": adv or 0.0, "ssvc": ssvc or 0.0}
+
+    def edited_cve_count(self, days: int) -> int:
+        """CVEs whose record was edited more than `days` after publication."""
+        sql = "SELECT count(*) FROM cve WHERE date_updated > first_seen + to_days($d)"
+        return self._read(sql, {"d": days}).column(0)[0].as_py()
 
     def epss_as_of(self, cve_ids: Sequence[str], day: date) -> pa.Table:
         """Each CVE's latest EPSS row first seen on or before `day`; CVEs with none are absent."""

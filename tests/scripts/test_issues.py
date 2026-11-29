@@ -27,11 +27,9 @@ def by_id(tickets):
 
 
 def test_parses_every_open_feature():
-    assert {"F4", "F8", "F10", "E1"} <= set(IDS)  # guards against an empty or broken table
+    assert {"F8", "F10", "E1"} <= set(IDS)  # guards against an empty or broken table
     assert [issue_key(t.title) for t in parse_features(MD)] == IDS
-    assert by_id(parse_features(MD))["F4"].title == (
-        "[AI] F4: Exploitation-likelihood model with reason codes"
-    )
+    assert by_id(parse_features(MD))["F10"].title == "[AI] F10: Ask the assistant (grounded Q&A)"
 
 
 def test_priority_and_area_labels():
@@ -112,7 +110,7 @@ def test_issue_key_ignores_several_prefixes():
 
 def test_titles_carry_area_but_no_priority_text():
     titles = {issue_key(t.title): t.title for t in all_tickets(MD)}
-    assert titles["F4"] == "[AI] F4: Exploitation-likelihood model with reason codes"
+    assert titles["F10"] == "[AI] F10: Ask the assistant (grounded Q&A)"
     for t in all_tickets(MD):
         assert not t.title.startswith(("[MUST]", "[SHOULD]", "[STRETCH]")), t.title
 

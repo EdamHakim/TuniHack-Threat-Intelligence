@@ -2,5 +2,6 @@
 
 from tunihack_ti.store.db import Store
 from tunihack_ti.store.exceptions import StoreError
+from tunihack_ti.store.scores import SCORES_SCHEMA, read_scores, scored_days, write_scores
 
-__all__ = ["Store", "StoreError"]
+__all__ = ["SCORES_SCHEMA", "Store", "StoreError", "read_scores", "scored_days", "write_scores"]

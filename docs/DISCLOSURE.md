@@ -11,8 +11,8 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | NVD CVE JSON 2.0 yearly feeds | Public dataset | CVSS for the CVSS baseline only (never a feature) | US government work; NVD terms of use: "This product uses data from the NVD API but is not endorsed or certified by the NVD" (checked 28 Nov 2026) | 28 Nov 2026 |
 | CVE.org `cvelistV5` (`cna` container only) | Public dataset | CNA-provided affected products, CWE, CVSS as published | CVE Program Terms of Use (cve.org/Legal/TermsOfUse, checked 28 Nov 2026): free licence from MITRE; copies must reproduce MITRE's copyright designation and the licence (see `data/snapshot/NOTICE.md`) | 28 Nov 2026 |
 | CISA KEV catalog | Public dataset | Label: CVEs confirmed exploited and the date added | CC0 1.0 (cisa.gov/sites/default/files/licenses/kev/license.txt, checked 28 Nov 2026); no CISA logo or DHS seal | 28 Nov 2026 |
-| CISA Vulnrichment (SSVC) | Public dataset | `automatable` and `technical impact` features (never `exploitation`) | CC0 1.0 (github.com/cisagov/vulnrichment, checked 28 Nov 2026) | 28 Nov 2026 |
-| FIRST EPSS (daily history) | Public API / dataset | Likelihood until F4 lands, then a model feature; and a baseline | Free to use, no named licence; attribution requested (first.org/epss/faq, checked 28 Nov 2026) | 28 Nov 2026 |
+| CISA Vulnrichment (SSVC) | Public dataset | Missing-data check only (re-dated share reported in `eval/model_selection.json`); not a model feature, never `exploitation` | CC0 1.0 (github.com/cisagov/vulnrichment, checked 28 Nov 2026) | 28 Nov 2026 |
+| FIRST EPSS (daily history) | Public API / dataset | Feature and baseline | Free to use, no named licence; attribution requested (first.org/epss/faq, checked 28 Nov 2026) | 28 Nov 2026 |
 | PoC-in-GitHub index | Public dataset | Proof-of-concept metadata only (URL, `created_at`, fork flag); no code, no stars | CC0 1.0 (github.com/nomi-sec/PoC-in-GitHub, checked 28 Nov 2026) | 28 Nov 2026 |
 | CERT-FR advisories and alerts (public JSON API) | Public API | Correlation and trend signals: reference, title (French), dates, CVE IDs; no solution text | Licence Ouverte / Etalab 2.0 (cert.cyber.gouv.fr footer, checked 28 Nov 2026) | 28 Nov 2026 |
 | ANCS / tunCERT vulnerability bulletins (www.ancs.tn pages; no API) | Public web pages | Local Tunisian signals: reference, title (French), dates, CVE IDs; no solution text | to confirm: the site says "Copyright © ANCS" with no open licence; we keep facts and links only | 28 Nov 2026 |
@@ -21,7 +21,10 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 
 | Name | Type | Use | Licence / terms | First used |
 |---|---|---|---|---|
-| scikit-learn, LightGBM, XGBoost, SHAP | Open-source libraries | Candidate models (compared on validation) and reason codes | BSD-3 / MIT / Apache-2.0 / MIT | Not yet |
+| scikit-learn | Open-source library | Logistic regression and random forest candidates; preprocessing | BSD-3-Clause (checked 28 Nov 2026) | 28 Nov 2026 |
+| LightGBM | Open-source library | Gradient-boosting candidate (monotone constraints) | MIT (checked 28 Nov 2026) | 28 Nov 2026 |
+| XGBoost | Open-source library | Gradient-boosting candidate (monotone constraints) | Apache-2.0 (checked 28 Nov 2026) | 28 Nov 2026 |
+| SHAP | Open-source library | Top-3 reason codes for each ranked CVE | MIT (checked 28 Nov 2026) | 28 Nov 2026 |
 | OpenAI API, model `gpt-5-mini` (any LiteLLM model, set in `config/settings.yaml`) | External LLM API | Grounded Q&A panel (F10) only: it sees only the ranked list on screen and never ranks | OpenAI terms of use | 29 Nov 2026 |
 
 ## Application libraries
@@ -31,6 +34,7 @@ Updated the moment a new model, API or dataset is used. The README table is the 
 | FastAPI, pydantic, pydantic-settings, uvicorn, PyYAML, httpx | Backend API, settings, HTTP | MIT / MIT / MIT / BSD-3 / MIT / BSD-3 | 28 Nov 2026 |
 | DuckDB, PyArrow | Point-in-time store and Parquet snapshot | MIT / Apache-2.0 | 28 Nov 2026 |
 | rapidfuzz | Typo fallback when matching CVE products to the profile's product families (F5) | MIT | 28 Nov 2026 |
+| pandas, joblib | Feature frames for the model; saving the fitted model and spreading SHAP across cores (F4) | BSD-3 / BSD-3 | 28 Nov 2026 |
 | React, Vite | Frontend | MIT / MIT | 28 Nov 2026 |
 | Geist, Geist Mono (Vercel, via @fontsource-variable) | UI typefaces, self-hosted so the offline demo keeps them | SIL OFL 1.1 | 28 Nov 2026 |
 | react-force-graph-2d 1.29.2 (vasturiano, with force-graph and d3-force) | Live Threat Map (F9): force layout and canvas drawing | MIT | 28 Nov 2026 |

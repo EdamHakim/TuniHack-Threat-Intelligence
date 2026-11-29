@@ -72,6 +72,24 @@ class Evaluate(BaseModel):
         return p if p.is_absolute() else REPO_ROOT / p
 
 
+class ModelConfig(BaseModel):
+    """F4 exploitation model. Not frozen."""
+
+    dir: Path
+    train_start: date
+    select_train_end: date
+    final_train_end: date
+    stride_days: int = Field(ge=1)
+    top_cwes: int = Field(ge=0)
+    contested_spread: FiniteFloat = Field(gt=0, le=1)
+    selection_out: Path
+
+    @field_validator("dir", "selection_out")
+    @classmethod
+    def _under_repo(cls, p: Path) -> Path:
+        return p if p.is_absolute() else REPO_ROOT / p
+
+
 class Trends(BaseModel):
     """F7 burst detection. Not frozen; tune on validation behaviour only."""
 
@@ -108,6 +126,7 @@ class Settings(BaseSettings):
     evaluate: Evaluate
     trends: Trends
     assistant: Assistant
+    model: ModelConfig
     llm_api_key: SecretStr | None = Field(default=None, validation_alias="LLM_API_KEY")
 
     @field_validator("snapshot_dir", "profiles_path")
