@@ -57,4 +57,7 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
 export const WHATIF = 'whatif-'
 export type Asset = Profile['assets'][number]
 
+export type BriefSentence = { text: string; source_id: string; source: string; date: string }
+export type StoryBrief = { sentences: BriefSentence[]; grounded: boolean; cached: boolean }
+
 export type AskResponse = { answer: string; story_ids: string[]; grounded: boolean }

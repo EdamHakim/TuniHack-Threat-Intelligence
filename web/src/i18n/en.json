@@ -148,5 +148,12 @@
   "setup.cancel": "Cancel",
   "setup.reset": "Reset my profile",
   "profile.mine": "My profile",
-  "mine.edit": "My profile"
+  "mine.edit": "My profile",
+  "brief.title": "AI summary",
+  "brief.button": "Write AI summary",
+  "brief.loading": "Writing…",
+  "brief.label": "AI-written summary",
+  "brief.note": "Written only from the texts dated on or before this day. It never changes the ranking.",
+  "brief.fallback": "No summary could be written from the available texts.",
+  "brief.error": "The summary is not available right now."
 }

@@ -62,4 +62,5 @@ assistant:
   reasoning_effort: low  # gpt-5 reasons before answering; low keeps the panel fast. Dropped for models without it
   max_tokens: 4000
   timeout_s: 30
+  briefs_dir: data/briefs  # F15 saved story briefs, committed for the offline demo
   max_retries: 1  # LiteLLM retries; kept low so the UI never waits minutes

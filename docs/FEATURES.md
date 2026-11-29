@@ -33,7 +33,7 @@ Area (the `[PREFIX]` in each GitHub issue title, plus an `area:` label; priority
 | S1 | Meaning-based links (multilingual embeddings) | AI | Stretch | Correlate | ⬜ |
 | S2 | MITRE ATT&CK techniques per story | DATA | Stretch | Correlate | ⬜ |
 | F14 | Mascot (pixel watchman) | FRONTEND | Stretch | — | ✅ |
-| F15 | Plain-language story brief (LLM) | AI | Should | Correlate | ⬜ |
+| F15 | Plain-language story brief (LLM) | AI | Should | Correlate | ✅ |
 | F16 | Assistant compares two threats | AI | Should | Prioritise | ✅ |
 | F17 | Morning briefing (daily digest) | AI | Should | Trends | ⬜ |
 | F18 | Assistant answers from the evidence | AI | Should | — | ⬜ |

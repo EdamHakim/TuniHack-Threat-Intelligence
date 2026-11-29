@@ -496,6 +496,7 @@ export default function App() {
               criticality={criticality}
               onClose={() => setOpen(false)}
               onRetry={() => setRetry((n) => n + 1)}
+              asOf={asOf}
             />
           ) : (
             <p className={`${STATE} muted`}>{rank === 'loading' ? t('list.loading') : t('panel.empty')}</p>

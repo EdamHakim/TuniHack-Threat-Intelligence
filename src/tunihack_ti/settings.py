@@ -110,6 +110,12 @@ class Assistant(BaseModel):
     timeout_s: FiniteFloat = Field(gt=0)
     max_retries: int = Field(ge=0)
     reasoning_effort: Literal["minimal", "low", "medium", "high"]
+    briefs_dir: Path  # F15 saved story briefs, committed so the demo runs offline
+
+    @field_validator("briefs_dir")
+    @classmethod
+    def _under_repo(cls, p: Path) -> Path:
+        return p if p.is_absolute() else REPO_ROOT / p
 
 
 class Settings(BaseSettings):
