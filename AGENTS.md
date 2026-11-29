@@ -12,7 +12,6 @@ The prototype ranks new CVEs by how likely they are to be confirmed exploited (a
 Read these before changing anything; they are the source of truth:
 
 - [docs/DESIGN.md](docs/DESIGN.md): the key decisions and why.
-- [docs/FEATURES.md](docs/FEATURES.md): feature IDs (F1–F20, E1, E2, S1, S2), areas, priorities and status.
 - [README.md](README.md): purpose, how to run, and the disclosure summary.
 
 If this file and DESIGN.md disagree, DESIGN.md wins. Fix this file.
@@ -112,7 +111,7 @@ uv run pytest
 ## Required tests
 
 - Leakage tests for every point-in-time feature.
-- The **four acceptance cases** (FEATURES.md E2), run against a preset profile with real CVEs:
+- The **four acceptance cases** (`tests/acceptance/test_acceptance_cases.py`), run against a preset profile with real CVEs:
   1. An exploited CVE in a product the profile uses ranks in the top 20.
   2. A CVE in a product the profile doesn't use ranks low, with the reason "not in your products".
   3. A CVSS ≥ 9 CVE with no exploitation signal ranks below case 1.
@@ -128,8 +127,7 @@ uv run pytest
 
 ## Bookkeeping
 
-- When a feature lands, update its status in `docs/FEATURES.md` (⬜ 🟨 ✅ ❌).
-- Work is tracked as GitHub issues, created from FEATURES.md by `uv run python scripts/issues.py --apply` (dry run without the flag); priority and area labels mirror FEATURES.md; the title starts with the area only, e.g. `[AI] F4: ...` (priority is a label, never title text). Issues carry no owner: assign yourself to the issue you take on.
+- Work is tracked as GitHub issues; the title starts with the area only, e.g. `[AI] F4: ...` (priority is a label, never title text). Issues carry no owner: assign yourself to the issue you take on.
 - Remove a *planned* marker from the README only after actually running that command.
 - Build the smallest thing that works end to end first. Must features before Should; Stretch only after 04:00 on 29 Nov.
 

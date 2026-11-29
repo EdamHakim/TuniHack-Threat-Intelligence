@@ -1,6 +1,6 @@
 # RASSAD explained
 
-A plain-language walkthrough of the whole project for a reader new to it. For how to run it, see the [README](../README.md). For the decisions and why we made them, see [DESIGN.md](DESIGN.md). For the feature list and status, see [FEATURES.md](FEATURES.md). The terms are explained in the [glossary](#glossary) at the end.
+A plain-language walkthrough of the whole project for a reader new to it. For how to run it, see the [README](../README.md). For the decisions and why we made them, see [DESIGN.md](DESIGN.md). The terms are explained in the [glossary](#glossary) at the end.
 
 ## In one paragraph
 
@@ -187,7 +187,7 @@ curl "http://localhost:8000/rank?profile=ai-startup&as_of=2025-04-11"
 
 ### 7. The exploitation model (F4)
 
-The model is the likelihood source (`rank.likelihood: model`); where its scores (`make model`, ~4 h) are not on the machine, the ranking falls back to EPSS. Its design is in `docs/superpowers/specs/2026-11-28-f4-exploit-model-design.md`, with the boosted-model rerun in `docs/superpowers/specs/2026-11-29-f4-fair-gbm-rerun-design.md`. In short:
+The model is the likelihood source (`rank.likelihood: model`); where its scores (`make model`, ~4 h) are not on the machine, the ranking falls back to EPSS. Its design decisions are in [DESIGN.md §3](DESIGN.md#3-key-decisions). In short:
 
 - **Inputs, all as of D:**
   - the EPSS percentile, its 7-day change and its maximum so far, plus the EPSS model version;
