@@ -5,7 +5,7 @@ Guidance for AI coding agents working in this repo.
 ## Project
 
 TuniHack 12.0 (OSSEC, ENSI), **Threat Intelligence track**. One working AI prototype, built in 24 hours.
-Hard deadline: **29 Nov 2026, 10:00**, for the repo, a demo video of at most 3:00, and the written report. **Feature freeze: 29 Nov, 06:00.** After the freeze, only fixes go in.
+Hard deadline: **29 Nov 2026, 10:00**, for the repo, a demo video of at most 3:00, and the written report.
 
 The prototype ranks new CVEs by how likely they are to be confirmed exploited (added to CISA KEV) within 90 days. It weights them by the product families a reader cares about and explains every rank. It also links items into threat stories and raises burst alarms for emerging trends. The **Time Machine** replays past days using only the data that existed on each day.
 
