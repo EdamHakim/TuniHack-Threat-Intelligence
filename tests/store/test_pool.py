@@ -1,4 +1,4 @@
-"""Pool membership and 90-day KEV labels (frozen label rule, AGENTS.md)."""
+"""Pool membership and 90-day KEV labels (frozen label rule)."""
 
 from datetime import date, timedelta
 

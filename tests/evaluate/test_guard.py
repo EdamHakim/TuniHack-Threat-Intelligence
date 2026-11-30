@@ -1,4 +1,4 @@
-"""The test window is scored once, by the F4 model, with every day scored (AGENTS.md)."""
+"""The test window is scored once, by the F4 model, with every day scored."""
 
 from datetime import date, timedelta
 from pathlib import Path

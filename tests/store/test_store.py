@@ -1,4 +1,4 @@
-"""Leakage tests: no read on day D may see a row first seen after D (AGENTS.md)."""
+"""Leakage tests: no read on day D may see a row first seen after D."""
 
 import gzip
 from datetime import date

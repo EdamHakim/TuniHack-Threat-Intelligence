@@ -83,7 +83,7 @@ def parse_record(doc: dict[str, Any]) -> CveRecord | None:
     published = meta.get("datePublished")
     if meta.get("state") != "PUBLISHED" or not published:
         return None
-    cna = doc.get("containers", {}).get("cna", {})  # never "adp" (AGENTS.md)
+    cna = doc.get("containers", {}).get("cna", {})  # never "adp"
     affected = cna.get("affected", [])
     score, version = _cvss(cna.get("metrics", []))
     return CveRecord(

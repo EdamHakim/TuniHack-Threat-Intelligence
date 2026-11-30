@@ -1,4 +1,4 @@
-# frozen: split, k, label_days, pool_days — do not change (AGENTS.md)
+# frozen: split, k, label_days, pool_days — do not change
 split:
   train_end: 2024-12-31
   validate_start: 2025-01-01

@@ -1,4 +1,4 @@
-"""NVD CVSS, for the CVSS baseline only (AGENTS.md): today's score, added weeks after publication.
+"""NVD CVSS, for the CVSS baseline only: today's score, added weeks after publication.
 
 Read from NVD's yearly JSON 2.0 feeds: about ten files instead of a hundred rate-limited API pages.
 """

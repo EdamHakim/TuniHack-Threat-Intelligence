@@ -10,7 +10,7 @@ from tunihack_ti.store import Store
 
 
 class CvssBaseline(LikelihoodSource):
-    """Today's NVD CVSS (allowed for this baseline only, AGENTS.md), else the CNA's CVSS.
+    """Today's NVD CVSS (allowed for this baseline only), else the CNA's CVSS.
     Not a probability: only the order matters, which is all the metrics read."""
 
     def __init__(self, store: Store) -> None:

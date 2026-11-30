@@ -33,7 +33,7 @@ import WhatIf from './WhatIf'
 
 const ThreatMap = lazy(() => import('./ThreatMap')) // the graph library only loads with the map
 
-const LABEL_DAYS = 90 // frozen label window (AGENTS.md), used only for the hindsight marks
+const LABEL_DAYS = 90 // frozen label window, used only for the hindsight marks
 const GLOBAL = ''
 // n8n: 24 days in our top 20 from 19 Dec 2025, 82 days before CISA KEV; the CVSS baseline never had it
 // (eval/replay-test.json, eval/evidence-test.json). Picked over one-day hits so it stays on screen.

@@ -1,4 +1,4 @@
-# FROZEN on 2026-11-28. Never edit after anyone has looked at test-window KEV entries (AGENTS.md).
+# FROZEN on 2026-11-28. Never edit after anyone has looked at test-window KEV entries.
 # Written from family and project names and training-window CVEs (<= 2024-12-31) only.
 # A rule matches when some CNA vendor string contains `vendor` and some product string contains
 # `product` (case-insensitive; an unset key always holds). `plugin` rules count at plugin_weight.

@@ -1,6 +1,6 @@
 """`uv run python -m tunihack_ti.evaluate [--window validate|test ...]`: E1 evidence files.
 
-The test window is scored once, by the chosen model (AGENTS.md): pass `--window test` only
+The test window is scored once, by the chosen model: pass `--window test` only
 for the final run.
 """
 

@@ -1,5 +1,5 @@
-"""Why an evaluation run must not happen. The test window is scored once, by the chosen model
-(AGENTS.md); ModelLikelihood silently falls back to EPSS on a day with no scores, so a missing
+"""Why an evaluation run must not happen. The test window is scored once, by the chosen model;
+ModelLikelihood silently falls back to EPSS on a day with no scores, so a missing
 day would make the "model" evidence partly EPSS."""
 
 import sys

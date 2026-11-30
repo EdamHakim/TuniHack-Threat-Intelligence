@@ -13,7 +13,7 @@ Closes #
 - [ ] `uv run pytest`
 - [ ] Ran it for real (command and result below), or not needed
 
-## Rules (AGENTS.md)
+## Rules
 
 - [ ] Stays inside the TI track: anticipates or prioritises threats from outside signals
 - [ ] Point-in-time: every new feature or query only uses rows with `first_seen ≤ D`, with a leakage test

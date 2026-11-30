@@ -1,6 +1,6 @@
 """CERT-FR advisories (`avis`) and alerts (`alerte`) from its public JSON API (openapi.json).
 
-Keeps the reference, title (in French), dates and CVE IDs; never the solution text (AGENTS.md).
+Keeps the reference, title (in French), dates and CVE IDs; never the solution text.
 """
 
 import json

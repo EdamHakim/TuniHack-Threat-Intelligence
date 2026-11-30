@@ -1,4 +1,4 @@
-"""CISA Known Exploited Vulnerabilities. The label only, never a feature (AGENTS.md)."""
+"""CISA Known Exploited Vulnerabilities. The label only, never a feature."""
 
 import json
 from pathlib import Path

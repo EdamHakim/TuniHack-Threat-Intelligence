@@ -3,7 +3,7 @@
 Design doc · TuniHack 12.0, Threat Intelligence track · 28 Nov 2026
 Status: in force. Decisions changed while building are marked **Decided (date)** in place.
 
-This doc keeps only the decisions that shape the project. Details (weights, thresholds, feature lists, exact linking rules) are worked out while building and recorded in the code, tests and `AGENTS.md`. The earlier, longer version is in git history.
+This doc keeps only the decisions that shape the project. Details (weights, thresholds, feature lists, exact linking rules) are worked out while building and recorded in the code and tests. The earlier, longer version is in git history.
 
 ## 1. Problem and promise
 
@@ -26,7 +26,7 @@ This doc keeps only the decisions that shape the project. Details (weights, thre
    - *Accounting office:* Microsoft Exchange Server, Windows Server, Progress MOVEit Transfer, Citrix NetScaler ADC, Palo Alto PAN-OS.
    They are frozen before anyone looks at test-window KEV entries.
 3. **Data:** public sources only: NVD, CVE.org `cvelistV5`, CISA KEV, CISA Vulnrichment, FIRST EPSS history, PoC-in-GitHub (metadata only), CERT-FR, ANCS/tunCERT. Pulled early into a snapshot, so the demo and evaluation run offline.
-4. **Point-in-time rule:** every query takes a date D and uses only data that existed on D. One leak destroys the evidence. The rules that follow from it (KEV never a feature, no NVD enrichment, `cna` container only, no PoC stars, EPSS as of D…) are listed in `AGENTS.md` and each gets a leakage test.
+4. **Point-in-time rule:** every query takes a date D and uses only data that existed on D. One leak destroys the evidence. The rules that follow from it (KEV never a feature, no NVD enrichment, `cna` container only, no PoC stars, EPSS as of D…) each get a leakage test.
 5. **Model:** compare several models instead of betting on one: at least logistic regression, LightGBM, XGBoost and a random forest. Pick the winner on the validation window only; the test window is used once, by the chosen model. Reasons come from SHAP on the chosen model, so they come from the model itself, never invented. Monotone constraints where a model supports them.
 6. **Threat stories:** items that share a CVE ID (CVE, advisory, PoC, KEV) are linked into one story with a source timeline. **Decided (28 Nov):** one story per CVE (story ID = CVE ID); no product-family grouping. Chaining CVEs through shared advisories was rejected: CERT-FR bulletins list about 45 CVEs on average, so stories merged into unstable blobs.
 7. **Trends:** burst detection (CUSUM / EWMA) on daily counts per product family and CWE, backtested against KEV.

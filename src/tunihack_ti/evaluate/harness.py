@@ -67,7 +67,7 @@ class Evaluator:
     ) -> int:
         pool = self._store.pool(day, self._config.pool_days).to_pylist()
         ids = [r["cve_id"] for r in pool]
-        # matching may have used a post-D CNA edit (no history kept): counted, AGENTS.md
+        # matching may have used a post-D CNA edit (no history kept): counted
         edited_after.update(
             r["cve_id"] for r in pool if r["date_updated"] and r["date_updated"] > day
         )

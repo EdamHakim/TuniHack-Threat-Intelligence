@@ -1,6 +1,6 @@
 """PoC-in-GitHub index (nomi-sec, CC0): one JSON file per CVE listing public PoC repos.
 
-Metadata only (AGENTS.md): the repo URL, its `created_at` and the fork flag. The index holds no
+Metadata only: the repo URL, its `created_at` and the fork flag. The index holds no
 code, and we never clone or open the repos it lists.
 """
 

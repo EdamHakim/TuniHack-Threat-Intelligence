@@ -1,7 +1,7 @@
 """ANCS / tunCERT vulnerability bulletins (www.ancs.tn). No API or feed, so we read its HTML.
 
 shortcut: regexes over the site's Drupal markup; switch to an HTML parser if the layout changes.
-Keeps the reference, title (in French), dates and CVE IDs; never the solution text (AGENTS.md).
+Keeps the reference, title (in French), dates and CVE IDs; never the solution text.
 """
 
 import html

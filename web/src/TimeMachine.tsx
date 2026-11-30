@@ -3,7 +3,7 @@ import type { ReplayEvent } from './api'
 import { addDays, day, daysBetween, fill } from './format'
 import { useT } from './i18n'
 
-// the frozen test window (AGENTS.md); the replay never leaves it
+// the frozen test window; the replay never leaves it
 export const TEST_FROM = '2025-07-01'
 export const TEST_TO = '2026-06-30'
 const SPAN = daysBetween(TEST_FROM, TEST_TO)

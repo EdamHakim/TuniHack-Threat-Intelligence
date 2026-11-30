@@ -248,7 +248,7 @@ class Ranker:
 
     def edited_after_count(self, as_of: date) -> int:
         """Pool records whose CNA edit is later than `as_of`: their matching may use post-D
-        product names (no history kept), so E1 reports the count (AGENTS.md)."""
+        product names (no history kept), so E1 reports the count."""
         updated = self._store.pool(as_of, self._config.pool_days).column("date_updated")
         return sum(1 for d in updated.to_pylist() if d is not None and d > as_of)
 
@@ -308,7 +308,7 @@ class Ranker:
         if records and (title := record_title(records[0])):
             return title
         advisories = self._store.as_of_for_cve("advisory", cve_id, as_of).to_pylist()
-        # advisory titles stay in their original language (AGENTS.md)
+        # advisory titles stay in their original language
         return advisories[0]["title"] if advisories else cve_id
 
 

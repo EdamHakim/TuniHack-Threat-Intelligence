@@ -1,7 +1,7 @@
 """CISA Vulnrichment (CC0): SSVC `Automatable` and `Technical Impact` per CVE.
 
 Reads only the CISA-ADP SSVC block, and from it never `Exploitation`: that one is partly derived
-from KEV, our label (AGENTS.md). The KEV block next to it is skipped too.
+from KEV, our label. The KEV block next to it is skipped too.
 """
 
 import json

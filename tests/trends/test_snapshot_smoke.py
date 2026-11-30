@@ -10,7 +10,7 @@ from tunihack_ti.rank.ranking import Ranker
 from tunihack_ti.settings import get_settings
 from tunihack_ti.store import Store
 
-# validation-window days: never chosen by peeking at test-window KEV (AGENTS.md)
+# validation-window days: never chosen by peeking at test-window KEV
 SMOKE_DAYS = (date(2025, 3, 15), date(2025, 4, 15), date(2025, 5, 1), date(2025, 6, 15))
 
 

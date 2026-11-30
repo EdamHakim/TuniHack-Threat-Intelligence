@@ -1,4 +1,4 @@
-"""Rows the store accepts. Every row carries `first_seen`: the day it became public (AGENTS.md)."""
+"""Rows the store accepts. Every row carries `first_seen`: the day it became public."""
 
 from dataclasses import dataclass
 from datetime import date
@@ -23,7 +23,7 @@ KEYS: dict[Table, tuple[str, ...]] = {
 @dataclass(frozen=True, slots=True)
 class AddResult:
     """What an add-only load did: rows inserted, and known rows whose source content changed
-    (kept as first seen, only counted; AGENTS.md: report how many records changed)."""
+    (kept as first seen, only counted)."""
 
     added: int
     changed: int
@@ -36,7 +36,7 @@ class CveRecord(BaseModel):
 
     cve_id: str
     first_seen: date
-    # last CNA edit; the record may differ from what was public on first_seen (AGENTS.md)
+    # last CNA edit; the record may differ from what was public on first_seen
     date_updated: date | None
     assigner: str | None
     vendors: list[str]
@@ -72,7 +72,7 @@ class EpssFile(BaseModel):
 
 class PocRecord(BaseModel):
     """A public proof-of-concept repo from the PoC-in-GitHub index. Metadata only: no code, no
-    stars (today's count grows after exploitation news, AGENTS.md). `first_seen` = `created_at`."""
+    stars (today's count grows after exploitation news). `first_seen` = `created_at`."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -83,8 +83,8 @@ class PocRecord(BaseModel):
 
 
 class SsvcRecord(BaseModel):
-    """CISA Vulnrichment SSVC decision points. Never `Exploitation`: it is partly derived from KEV
-    (AGENTS.md). `first_seen` = the assessment timestamp; a re-assessment moves it later."""
+    """CISA Vulnrichment SSVC decision points. Never `Exploitation`: it is partly derived from KEV.
+    `first_seen` = the assessment timestamp; a re-assessment moves it later."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -96,7 +96,7 @@ class SsvcRecord(BaseModel):
 
 class NvdCvssRecord(BaseModel):
     """Today's NVD CVSS, for the CVSS baseline only: NVD added it weeks after publication, so it
-    is never a feature (AGENTS.md). `first_seen` = the CVE's NVD publication date."""
+    is never a feature. `first_seen` = the CVE's NVD publication date."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -108,7 +108,7 @@ class NvdCvssRecord(BaseModel):
 
 class AdvisoryRecord(BaseModel):
     """A national CERT advisory (CERT-FR or ANCS/tunCERT), for threat stories. Title stays in its
-    original language. No solution text: remediation is out of the TI track (AGENTS.md).
+    original language. No solution text: remediation is out of the TI track.
     `first_seen` = the latest revision date, since the CVE list may have grown in revisions."""
 
     model_config = ConfigDict(frozen=True)

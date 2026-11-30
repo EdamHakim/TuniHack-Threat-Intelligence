@@ -1,4 +1,4 @@
-# FROZEN on 2026-11-28. Never edit after anyone has looked at test-window KEV entries (AGENTS.md).
+# FROZEN on 2026-11-28. Never edit after anyone has looked at test-window KEV entries.
 # Criticality weights: internet-facing 1.0, internal 0.6, dev-only 0.3.
 
 - id: ecommerce-sme
