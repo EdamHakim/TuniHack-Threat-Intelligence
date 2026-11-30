@@ -93,7 +93,6 @@ API (backend ↔ frontend contract; changes are agreed with the frontend owner):
 | 21:00 | Baselines and first models; real `/rank` |
 | 01:00 | Evaluation numbers; Time Machine on real data |
 | 04:00 | Map, trends and assistant wired; `make evidence` clean. Stretch features only after this |
-| 06:00 | **Feature freeze** |
 | 08:00 | Video recorded (≤ 3:00) |
 | 09:30 | Report submitted; deadline 10:00 |
 
