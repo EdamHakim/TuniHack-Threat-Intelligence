@@ -7,6 +7,14 @@ from abc import ABC, abstractmethod
 os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 os.environ.setdefault("LITELLM_OFFLINE_MODE", "True")  # also tokenizers and header lists
 
+# Windows / corporate TLS inspection: use the OS trust store so tiktoken + Groq HTTPS work
+try:
+    import truststore  # noqa: E402
+
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
+
 import litellm  # noqa: E402  # must follow the env var above
 import litellm.exceptions  # noqa: E402
 import openai  # noqa: E402  # LiteLLM's exceptions subclass openai.APIError
@@ -54,4 +62,13 @@ class LiteLlmClient(LlmClient):
         choice = choices[0]
         if choice.finish_reason in NO_ANSWER:
             return None
-        return choice.message.content or None
+        text = choice.message.content or None
+        # some Groq "gpt-oss" replies put the final answer in a provider field when content is empty
+        if not text:
+            extra = getattr(choice.message, "model_extra", None) or {}
+            for key in ("reasoning_content", "answer"):
+                val = extra.get(key)
+                if isinstance(val, str) and val.strip():
+                    text = val
+                    break
+        return text

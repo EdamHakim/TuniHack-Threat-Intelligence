@@ -84,6 +84,22 @@ export default function App() {
   // a link naming a preset or Global wins; no link, or last visit's stale mine- id, opens my profile
   const mineOpens = useRef(((h) => h === null || h.startsWith(MINE))(readHash().profile))
   const [setup, setSetup] = useState(() => mine === null && mineOpens.current)
+  const [askAvailable, setAskAvailable] = useState(false)
+  const [askOpen, setAskOpenState] = useState(() => {
+    try {
+      return localStorage.getItem('rassad.ask') !== 'off'
+    } catch {
+      return true
+    }
+  })
+  const setAskOpen = (on: boolean) => {
+    setAskOpenState(on)
+    try {
+      localStorage.setItem('rassad.ask', on ? 'on' : 'off')
+    } catch {
+      // storage blocked: the choice lasts for this visit only
+    }
+  }
   const [watchman, setWatchmanState] = useState(() => {
     try {
       return localStorage.getItem('rassad.watchman') !== 'off'
@@ -370,6 +386,11 @@ export default function App() {
         <button type="button" className="nav-pill inline-flex items-center gap-2 border-line bg-ice/3 text-ice-2 cursor-pointer aria-[pressed=false]:text-ice-3" aria-pressed={watchman} onClick={() => setWatchman(!watchman)}>
           {t('mascot.toggle')}
         </button>
+        {askAvailable && (
+          <button type="button" className="nav-pill inline-flex items-center gap-2 border-line bg-ice/3 text-ice-2 cursor-pointer aria-[pressed=false]:text-ice-3" aria-pressed={askOpen} onClick={() => setAskOpen(!askOpen)}>
+            {t('ask.toggle')}
+          </button>
+        )}
         <button type="button" className="nav-pill cursor-pointer border-transparent bg-teal font-semibold text-[#052421] hover:bg-[#5ee0d1]" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')} lang={lang === 'en' ? 'fr' : 'en'}>
           {t('lang.toggle')}
         </button>
@@ -410,7 +431,7 @@ export default function App() {
         />
       ) : (
       <main className={`mx-auto grid max-w-[1480px] [align-items:start] gap-4.5 px-[clamp(16px,3vw,40px)] pt-5.5 pb-10 max-[1023px]:grid-cols-[1fr] ${compare ? 'grid-cols-2' : 'grid-cols-[minmax(0,42fr)_minmax(0,58fr)]'}`}>
-        <section className={`bezel sticky top-21 flex max-h-[calc(100dvh-100px)] flex-col [&>*]:rounded-none [&>:first-child]:rounded-t-panel [&>:last-child]:rounded-b-panel max-[1023px]:static max-[1023px]:max-h-none${open ? ' is-behind' : ''}`} aria-labelledby="list-title">
+        <section className={`bezel sticky top-21 flex max-h-[calc(100dvh-100px)] flex-col overflow-hidden [&>*]:rounded-none [&>:first-child]:rounded-t-panel [&>:last-child]:rounded-b-panel max-[1023px]:static max-[1023px]:max-h-none${open ? ' is-behind' : ''}`} aria-labelledby="list-title">
           <header className="grid gap-1.5 border-b border-line px-5.5 pt-5.5 pb-3.5">
             <p className="kicker">{t('app.tagline_short')}</p>
             <h1 id="list-title" className="text-[clamp(20px,2vw,25px)]">{profileId === GLOBAL ? t('list.title_global') : t('list.title')}</h1>
@@ -551,12 +572,22 @@ export default function App() {
           )}
         </aside>
         )}
+
       </main>
       )}
 
-      <div className="px-[clamp(16px,3vw,40px)] pb-10">
-        {profileId !== null && <Assistant profileId={profileId} asOf={asOf} rankedIds={rankedIds} onSelect={showCited} />}
-      </div>
+      {!setup && profileId !== null && (
+        <Assistant
+          profileId={profileId}
+          asOf={asOf}
+          rankedIds={rankedIds}
+          open={askOpen}
+          onOpen={() => setAskOpen(true)}
+          onClose={() => setAskOpen(false)}
+          onAvailable={setAskAvailable}
+          onSelect={showCited}
+        />
+      )}
     </>
   )
 }

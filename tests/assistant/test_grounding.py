@@ -69,6 +69,19 @@ def test_unbracketed_cve_outside_the_list_is_blocked():
     assert ground("CVE-2025-29927 follows [CVE-2025-3248].", ALLOWED).grounded
 
 
+def test_bare_cve_ids_on_the_list_are_accepted():
+    # Groq gpt-oss often lists ids without brackets
+    r = ground("Watch CVE-2025-3248 and CVE-2025-29927 this week.", ALLOWED)
+    assert r.grounded
+    assert r.story_ids == ["CVE-2025-3248", "CVE-2025-29927"]
+
+
+def test_unicode_dashes_in_cve_ids_are_normalized():
+    r = ground("Priority: CVE\u20112025\u20113248 for products like yours.", ALLOWED)
+    assert r.grounded
+    assert r.story_ids == ["CVE-2025-3248"]
+
+
 def test_profile_ids_include_global_watch():
     score = ScoreBreakdown(likelihood=0.5, relevance=1, momentum=1, score=0.5)
     s = StorySummary(

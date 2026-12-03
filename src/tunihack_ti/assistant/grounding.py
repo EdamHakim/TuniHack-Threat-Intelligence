@@ -51,15 +51,25 @@ def cited_ids(answer: str) -> list[str]:
     return list(dict.fromkeys(i for i in ids if i))
 
 
+def _normalize(answer: str) -> str:
+    # Groq / some tokenizers emit non-breaking or en/em dashes inside CVE ids
+    return answer.replace("\u2011", "-").replace("\u2013", "-").replace("\u2014", "-")
+
+
 def ground(answer: str | None, allowed: set[str]) -> AskResponse:
     if answer is None or answer.strip() == UNKNOWN:
         return AskResponse(answer="", story_ids=[], grounded=False)
+    answer = _normalize(answer.strip())
     cited = cited_ids(answer)
     # unbracketed CVE ids count too, so outside knowledge cannot ride along with one good citation
-    named = set(cited) | {i.upper() for i in CVE_ID.findall(answer)}
+    bare = [i.upper() for i in CVE_ID.findall(answer)]
+    named = set(cited) | set(bare)
+    # some models list CVE ids without brackets; accept bare ids when every one is on the list
+    if not cited and bare and set(bare) <= allowed:
+        cited = list(dict.fromkeys(bare))
     if not cited or not named <= allowed:
         return AskResponse(answer="", story_ids=[], grounded=False)
-    return AskResponse(answer=answer.strip(), story_ids=cited, grounded=True)
+    return AskResponse(answer=answer, story_ids=cited, grounded=True)
 
 
 def numbers(text: str) -> set[str]:
