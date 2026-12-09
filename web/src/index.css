@@ -75,9 +75,9 @@ FORM: brief-pinned (brand tile + heliopt.com finish); no seed.
   & > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, rgb(52 209 191 / 0.55), var(--color-teal)); }
 }
 
-/* fixed viewport height so the canvas cannot collapse when the column only has max-height */
+/* the map box, shared by the lazy map and its loading placeholder in App */
 @utility map {
-  position: relative; display: flex; flex-direction: column; height: min(58vh, 600px); min-height: 360px; overflow: hidden;
+  position: relative; height: min(64vh, 640px); min-height: 360px; overflow: hidden;
   & canvas { display: block; }
 }
 
