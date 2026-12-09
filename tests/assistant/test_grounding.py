@@ -69,6 +69,29 @@ def test_unbracketed_cve_outside_the_list_is_blocked():
     assert ground("CVE-2025-29927 follows [CVE-2025-3248].", ALLOWED).grounded
 
 
+# models and chat users also write CVE ids with dashes that only look like "-"
+DASHES = ["­", "‐", "‑", "‒", "–", "—", "−", "－"]
+
+
+@pytest.mark.parametrize("d", DASHES)
+def test_odd_dashes_cannot_hide_a_cve_outside_the_list(d):
+    assert not ground(f"CVE{d}2021{d}44228 is worse than [CVE-2025-3248].", ALLOWED).grounded
+
+
+@pytest.mark.parametrize("d", DASHES)
+def test_listed_cve_with_odd_dashes_can_be_cited(d):
+    r = ground(f"Urgent — [CVE{d}2025{d}3248].", ALLOWED)
+    assert r.grounded and r.story_ids == ["CVE-2025-3248"]
+    assert r.answer == "Urgent — [CVE-2025-3248]."  # dashes in the prose stay
+
+
+@pytest.mark.parametrize("d", DASHES)
+def test_odd_dashes_in_the_question_are_enforced(d):
+    q = f"Why is CVE{d}2025{d}3248 above CVE{d}2025{d}29927?"
+    r = answer_question(FakeLlm("It ranks first [CVE-2025-3248]."), q, ranked())
+    assert not r.grounded
+
+
 def test_profile_ids_include_global_watch():
     score = ScoreBreakdown(likelihood=0.5, relevance=1, momentum=1, score=0.5)
     s = StorySummary(

@@ -11,6 +11,9 @@ from tunihack_ti.assistant.evidence import EVIDENCE_ID, NO_EVIDENCE, EvidenceBlo
 UNKNOWN = "UNKNOWN"
 BRACKET = re.compile(r"\[([^\[\]]+)\]")
 CVE_ID = re.compile(r"\bCVE-\d{4}-\d{4,}\b", re.IGNORECASE)  # chat users type cve-…
+# an id written with a look-alike dash (soft hyphen, en dash, minus...) must not slip past CVE_ID
+_DASH = r"[-\u00ad\u2010-\u2015\u2043\u2212\ufe58\ufe63\uff0d]"
+ODD_CVE_ID = re.compile(rf"\b(CVE){_DASH}(\d{{4}}){_DASH}(\d{{4,}})\b", re.IGNORECASE)
 # whole dates and numbers with their % sign: a KEV date's "07" never vouches for "7",
 # and "1.6%" never for "1.6"
 NUMBER = re.compile(r"\d{4}-\d{2}-\d{2}|\d+(?:[.,]\d+)?(?:\s*%)?")
@@ -45,6 +48,11 @@ def ranked_ids(ranked: RankResponse | GlobalRankResponse) -> list[str]:
     return [s.id for s in [*ranked.stories, *ranked.global_watch]]
 
 
+def plain_cve_ids(text: str) -> str:
+    """The text with look-alike dashes inside CVE ids turned into "-"; prose keeps its own."""
+    return ODD_CVE_ID.sub(r"\1-\2-\3", text)
+
+
 def cited_ids(answer: str) -> list[str]:
     """Bracketed ids in order of first appearance, without repeats; "[A, B]" counts as two."""
     ids = (i.strip() for group in BRACKET.findall(answer) for i in re.split(r"[,;]", group))
@@ -54,6 +62,7 @@ def cited_ids(answer: str) -> list[str]:
 def ground(answer: str | None, allowed: set[str]) -> AskResponse:
     if answer is None or answer.strip() == UNKNOWN:
         return AskResponse(answer="", story_ids=[], grounded=False)
+    answer = plain_cve_ids(answer)
     cited = cited_ids(answer)
     # unbracketed CVE ids count too, so outside knowledge cannot ride along with one good citation
     named = set(cited) | {i.upper() for i in CVE_ID.findall(answer)}
@@ -83,7 +92,7 @@ def answer_question(
     allowed = set(ranked_ids(ranked)) | block.miss_ids | {EVIDENCE_ID}
     r = ground(llm.complete(SYSTEM, user), allowed)
     # a comparison must cite every listed story the question names, not just one side
-    asked = {i.upper() for i in CVE_ID.findall(question)} & allowed
+    asked = {i.upper() for i in CVE_ID.findall(plain_cve_ids(question))} & allowed
     if r.grounded and not asked <= set(r.story_ids):
         return AskResponse(answer="", story_ids=[], grounded=False)
     # an evidence answer may only quote numbers it was shown, never compute new ones

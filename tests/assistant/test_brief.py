@@ -97,6 +97,16 @@ def test_bad_replies_are_not_grounded(store, reply):
     assert not r.grounded and r.sentences == []
 
 
+def test_odd_dashes_cannot_hide_a_cve_outside_the_texts(store):
+    r, _ = brief(store, f"Like CVE‑2021‑44228 [{CVE}].")
+    assert not r.grounded
+
+
+def test_cited_cve_with_odd_dashes_passes(store):
+    r, _ = brief(store, "Acme Gateway flaw [CVE‑2025‑0001].")
+    assert r.grounded and r.sentences[0].source_id == CVE
+
+
 def test_no_texts_skips_the_llm():
     s = Store.open()
     s.replace_cves([RECORD.model_copy(update={"description": None})])

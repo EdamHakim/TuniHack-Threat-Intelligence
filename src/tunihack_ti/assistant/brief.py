@@ -8,7 +8,7 @@ from datetime import date
 
 from tunihack_ti.api.schemas import BriefSentence, StoryBrief
 from tunihack_ti.assistant.client import LlmClient
-from tunihack_ti.assistant.grounding import BRACKET, CVE_ID, UNKNOWN
+from tunihack_ti.assistant.grounding import BRACKET, CVE_ID, UNKNOWN, plain_cve_ids
 from tunihack_ti.store import Store
 
 LANGUAGES = {"en": "English", "fr": "French"}
@@ -58,7 +58,7 @@ def ground_brief(answer: str | None, texts: list[BriefText]) -> StoryBrief:
         return withheld
     by_id = {t.id: t for t in texts}
     known = {i.upper() for i in by_id}
-    parts = [p.strip() for p in SENTENCE_END.split(answer.strip()) if p.strip()]
+    parts = [p.strip() for p in SENTENCE_END.split(plain_cve_ids(answer).strip()) if p.strip()]
     if not parts or len(parts) > MAX_SENTENCES:
         return withheld
     sentences = []
